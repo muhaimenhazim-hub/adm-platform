@@ -341,11 +341,12 @@
   let serverTransactionsData = [];
   let isLeaderEligible = true;
   let isReleasedToday = false;
+  let currentTrendPct = '0.0%';
 
   let currentLang = localStorage.getItem('platform_lang') || 'en';
   if (!translations[currentLang]) currentLang = 'en';
 
-  let activeGenerationTab = "L1";
+  let activeGenerationTab = null;
   let currentFilterGen = "ALL";
   let currentFilterType = "ALL";
 
@@ -404,12 +405,21 @@
   }
 
   function renderGenerationsTab(genKey) {
-    const data = serverGenerationsData[genKey] || { members: 0, activeMembers: 0, inactiveMembers: 0, membersList: [] };
     activeGenerationTab = genKey;
+    const genDetailsWrapper = document.getElementById('genDetailsWrapper');
 
     document.querySelectorAll('.b-tab-btn').forEach(btn => {
-      btn.classList.toggle('active', btn.getAttribute('data-gen') === genKey);
+      btn.classList.toggle('active', Boolean(genKey) && btn.getAttribute('data-gen') === genKey);
     });
+
+    if (!genKey) {
+      if (genDetailsWrapper) genDetailsWrapper.classList.add('hidden');
+      return;
+    }
+
+    if (genDetailsWrapper) genDetailsWrapper.classList.remove('hidden');
+
+    const data = serverGenerationsData[genKey] || { members: 0, activeMembers: 0, inactiveMembers: 0, membersList: [] };
 
     const genTotalMembersCount = document.getElementById('genTotalMembersCount');
     const genActiveMembersCount = document.getElementById('genActiveMembersCount');
@@ -559,6 +569,12 @@
       }
     });
 
+    const trendLabel = document.getElementById('trendLabel');
+    if (trendLabel) {
+      const t = translations[lang] || translations.en;
+      trendLabel.innerHTML = `${escapeHtml(currentTrendPct)} <span data-i18n="from_last_month">${escapeHtml(t.from_last_month)}</span>`;
+    }
+
     updateFilterDropdownLabels();
     renderGenerationsTab(activeGenerationTab);
     renderTable();
@@ -621,6 +637,7 @@
         if (d.stats) {
           isLeaderEligible = Boolean(d.stats.is_eligible);
           isReleasedToday = Boolean(d.stats.is_released !== undefined ? d.stats.is_released : d.stats.isReleased);
+          currentTrendPct = d.stats.trend_pct || '0.0%';
 
           const totalNetworkEarnings = document.getElementById('totalNetworkEarnings');
           const todayReferralIncome = document.getElementById('todayReferralIncome');
@@ -631,15 +648,12 @@
             totalNetworkEarnings.textContent = (Number(d.stats.total_network_earnings) || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
           }
 
-          // نمایش وضعیت پاداش امروز شبکه هماهنگ با ساعت ۲۱:۰۰ افغانستان
           if (todayReferralIncome) {
             const todayInc = Number(d.stats.today_referral_income) || 0;
-            if (!isLeaderEligible) {
-              todayReferralIncome.textContent = '+0.00';
-            } else if (isReleasedToday) {
-              todayReferralIncome.textContent = `+${todayInc.toFixed(2)}`;
+            if (!isLeaderEligible || todayInc <= 0) {
+              todayReferralIncome.textContent = '0.00';
             } else {
-              todayReferralIncome.textContent = '---';
+              todayReferralIncome.textContent = `+${todayInc.toFixed(2)}`;
             }
           }
 
@@ -691,7 +705,12 @@
     if (genTabsNav) {
       genTabsNav.querySelectorAll('.b-tab-btn').forEach(btn => {
         btn.onclick = () => {
-          renderGenerationsTab(btn.getAttribute('data-gen'));
+          const clickedGen = btn.getAttribute('data-gen');
+          if (activeGenerationTab === clickedGen) {
+            renderGenerationsTab(null);
+          } else {
+            renderGenerationsTab(clickedGen);
+          }
         };
       });
     }

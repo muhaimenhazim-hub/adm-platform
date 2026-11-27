@@ -338,6 +338,18 @@ def get_team_overview():
             today_date_str = current_aft_date.strftime('%Y-%m-%d')
             tx_list = []
 
+            curr_month_year = current_aft_date.year
+            curr_month_num = current_aft_date.month
+            if curr_month_num == 1:
+                prev_month_year = curr_month_year - 1
+                prev_month_num = 12
+            else:
+                prev_month_year = curr_month_year
+                prev_month_num = curr_month_num - 1
+
+            this_month_earnings = 0.00
+            prev_month_earnings = 0.00
+
             try:
                 cursor.execute("""
                     SELECT rc.*, u.uid, u.username, u.email, u.phone
@@ -362,6 +374,18 @@ def get_team_overview():
                             total_network_earnings += amt
                             if tx_date_str == today_date_str:
                                 today_referral_income += amt
+
+                            tx_dt_obj = created_at if isinstance(created_at, datetime) else None
+                            if not tx_dt_obj and tx_date_str and len(tx_date_str) >= 10:
+                                try:
+                                    tx_dt_obj = datetime.strptime(tx_date_str[:10], '%Y-%m-%d')
+                                except Exception:
+                                    tx_dt_obj = None
+                            if tx_dt_obj:
+                                if tx_dt_obj.year == curr_month_year and tx_dt_obj.month == curr_month_num:
+                                    this_month_earnings += amt
+                                elif tx_dt_obj.year == prev_month_year and tx_dt_obj.month == prev_month_num:
+                                    prev_month_earnings += amt
 
                         gen_val = str(tx.get('generation') or 'L1').upper()
                         gen_key = gen_val if gen_val.startswith('L') else f"L{gen_val}"
@@ -391,6 +415,14 @@ def get_team_overview():
                     })
             except Exception as sql_err:
                 print(f"[Notice] referral_commissions read: {sql_err}")
+
+            if prev_month_earnings > 0:
+                trend_val = ((this_month_earnings - prev_month_earnings) / prev_month_earnings) * 100.0
+                trend_pct_str = f"{'+' if trend_val > 0 else ''}{trend_val:.1f}%"
+            elif this_month_earnings > 0:
+                trend_pct_str = "+100.0%"
+            else:
+                trend_pct_str = "0.0%"
 
             total_team_members = sum(generations[f"L{i}"]['members'] for i in range(1, 6))
             total_active_members = sum(generations[f"L{i}"]['activeMembers'] for i in range(1, 6))
@@ -427,7 +459,7 @@ def get_team_overview():
                     "isReleased": is_released,
                     "daily_rate": daily_rate,
                     "members_per_gen": {f"L{i}": generations[f"L{i}"]['members'] for i in range(1, 6)},
-                    "trend_pct": "+14.8%"
+                    "trend_pct": trend_pct_str
                 },
                 "generations": clean_gens,
                 "transactions": tx_list

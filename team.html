@@ -93,7 +93,7 @@
           <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
             <path d="M4 12l1.41 1.41L11 7.83V20h2V7.83l5.58 5.59L20 12l-8-8-8 8z"/>
           </svg>
-          <span id="trendLabel">+14.8% <span data-i18n="from_last_month">نسبت به ماه قبل</span></span>
+          <span id="trendLabel">0.0% <span data-i18n="from_last_month">نسبت به ماه قبل</span></span>
         </div>
       </div>
 
@@ -110,7 +110,7 @@
         </div>
         <div class="stat-amount-wrap">
           <span class="stat-currency text-success">USDT</span>
-          <span class="stat-digits text-success" id="todayReferralIncome">+0.00</span>
+          <span class="stat-digits text-success" id="todayReferralIncome">0.00</span>
         </div>
       </div>
 
@@ -150,66 +150,15 @@
       </div>
     </section>
 
-    <!-- بخش ۲: باکس قوانین پاداش -->
-    <section class="binance-card rules-overview-card">
-      <div class="rules-card-title">
-        <svg class="warning-icon" width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-          <path d="M12 2L1 21h22L12 2zm0 3.99L19.53 19H4.47L12 5.99zM11 10v4h2v-4h-2zm0 6v2h2v-2h-2z"/>
-        </svg>
-        <h3 data-i18n="rules_title">قوانین و محاسبات مالی پاداش و کارمزد شبکه</h3>
-      </div>
-
-      <div class="rules-grid-layout">
-        <!-- قانون پاداش اولیه ۳ نسل -->
-        <div class="rule-box-item">
-          <div class="rule-box-head">
-            <span class="rule-index">1</span>
-            <h4 data-i18n="direct_deposit_bonus_title">پاداش معرفی اولیه (۳ سطح - فقط تخصیص اول)</h4>
-          </div>
-          <p class="rule-txt" data-i18n="direct_deposit_bonus_desc">این پاداش تنها در زمان نخستین تخصیص عضو جدید تعلق می‌گیرد (عملیات بعدی فاقد پاداش معرفی هستند):</p>
-          <div class="rule-rates-container">
-            <div class="rate-badge-block">
-              <span class="r-lvl" data-i18n="lvl_1_tag">L1 (سطح ۱)</span>
-              <span class="r-val">8.0%</span>
-            </div>
-            <div class="rate-badge-block">
-              <span class="r-lvl" data-i18n="lvl_2_tag">L2 (سطح ۲)</span>
-              <span class="r-val">2.0%</span>
-            </div>
-            <div class="rate-badge-block">
-              <span class="r-lvl" data-i18n="lvl_3_tag">L3 (سطح ۳)</span>
-              <span class="r-val">1.0%</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- قانون کارمزد عملکرد ۵ نسل -->
-        <div class="rule-box-item">
-          <div class="rule-box-head">
-            <span class="rule-index">2</span>
-            <h4 data-i18n="daily_profit_comm_title">کارمزد روزانه از عملکرد تیم (۵ سطح)</h4>
-          </div>
-          <p class="rule-txt" data-i18n="daily_profit_comm_desc">بر مبنای شاخص عملکرد خالص ثبت‌شده اعضای شبکه در سیستم محاسبه می‌گردد:</p>
-          <div class="rule-rates-container five-levels">
-            <div class="rate-badge-block"><span class="r-lvl">L1</span><span class="r-val">10%</span></div>
-            <div class="rate-badge-block"><span class="r-lvl">L2</span><span class="r-val">5%</span></div>
-            <div class="rate-badge-block"><span class="r-lvl">L3</span><span class="r-val">3%</span></div>
-            <div class="rate-badge-block"><span class="r-lvl">L4</span><span class="r-val">2%</span></div>
-            <div class="rate-badge-block"><span class="r-lvl">L5</span><span class="r-val">1%</span></div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- بخش ۳: تحلیل و آمار تفکیکی ۵ نسل -->
+    <!-- بخش ۲: تحلیل و آمار تفکیکی ۵ نسل -->
     <section class="generations-hub-section">
       <div class="section-title-wrap">
         <h3 data-i18n="generations_breakdown_title">آمار تفکیکی ۵ سطح زیرمجموعه</h3>
       </div>
 
-      <!-- تب‌های L1 تا L5 -->
+      <!-- تب‌های L1 تا L5 (در حالت اولیه هیچ سطحی انتخاب نشده است) -->
       <div class="binance-tabs-bar" id="genTabsNav">
-        <button class="b-tab-btn active" data-gen="L1">
+        <button class="b-tab-btn" data-gen="L1">
           <span class="b-tab-title">L1</span>
           <span class="b-tab-sub" data-i18n="gen_1">سطح اول</span>
         </button>
@@ -231,44 +180,47 @@
         </button>
       </div>
 
-      <!-- کادر افقی خلاصه تعداد اعضای کل، فعال و غیرفعال سطح انتخابی -->
-      <div class="binance-card gen-summary-bar">
-        <div class="gen-summary-item">
-          <span class="gen-sum-label" data-i18n="gen_total_members">کل اعضای این سطح:</span>
-          <span class="gen-sum-val" id="genTotalMembersCount">0</span>
+      <!-- بخش بازشونده جزئیات سطح انتخابی (در حالت اولیه بسته است) -->
+      <div id="genDetailsWrapper" class="gen-details-wrapper hidden">
+        <!-- کادر افقی خلاصه تعداد اعضای کل، فعال و غیرفعال سطح انتخابی -->
+        <div class="binance-card gen-summary-bar">
+          <div class="gen-summary-item">
+            <span class="gen-sum-label" data-i18n="gen_total_members">کل اعضای این سطح:</span>
+            <span class="gen-sum-val" id="genTotalMembersCount">0</span>
+          </div>
+          <div class="gen-summary-item">
+            <span class="gen-sum-label" data-i18n="gen_active_members">اعضای فعال (سرمایه‌گذاری‌کرده):</span>
+            <span class="gen-sum-val text-success" id="genActiveMembersCount">0</span>
+          </div>
+          <div class="gen-summary-item">
+            <span class="gen-sum-label" data-i18n="gen_inactive_members">اعضای غیرفعال (سرمایه‌گذاری‌نکرده):</span>
+            <span class="gen-sum-val text-muted" id="genInactiveMembersCount">0</span>
+          </div>
         </div>
-        <div class="gen-summary-item">
-          <span class="gen-sum-label" data-i18n="gen_active_members">اعضای فعال (سرمایه‌گذاری‌کرده):</span>
-          <span class="gen-sum-val text-success" id="genActiveMembersCount">0</span>
-        </div>
-        <div class="gen-summary-item">
-          <span class="gen-sum-label" data-i18n="gen_inactive_members">اعضای غیرفعال (سرمایه‌گذاری‌نکرده):</span>
-          <span class="gen-sum-val text-muted" id="genInactiveMembersCount">0</span>
-        </div>
-      </div>
 
-      <!-- جدول افقی اعضای سطح انتخابی -->
-      <div class="binance-card gen-members-card">
-        <div class="table-responsive-wrapper">
-          <table class="binance-custom-table" id="genMembersTable">
-            <thead>
-              <tr>
-                <th data-i18n="col_gen_member_name">نام عضو تیم</th>
-                <th data-i18n="col_gen_member_contact">ایمیل یا شماره</th>
-                <th data-i18n="col_gen_reg_time">زمان ثبت‌نام</th>
-                <th data-i18n="col_gen_invest_time">زمان سرمایه‌گذاری</th>
-                <th data-i18n="col_gen_active_cap">سرمایه‌گذاری فعال (USDT)</th>
-              </tr>
-            </thead>
-            <tbody id="genMembersTableBody">
-              <!-- با انتخاب هر سطح پر می‌شود -->
-            </tbody>
-          </table>
+        <!-- جدول افقی اعضای سطح انتخابی -->
+        <div class="binance-card gen-members-card">
+          <div class="table-responsive-wrapper">
+            <table class="binance-custom-table" id="genMembersTable">
+              <thead>
+                <tr>
+                  <th data-i18n="col_gen_member_name">نام عضو تیم</th>
+                  <th data-i18n="col_gen_member_contact">ایمیل یا شماره</th>
+                  <th data-i18n="col_gen_reg_time">زمان ثبت‌نام</th>
+                  <th data-i18n="col_gen_invest_time">زمان سرمایه‌گذاری</th>
+                  <th data-i18n="col_gen_active_cap">سرمایه‌گذاری فعال (USDT)</th>
+                </tr>
+              </thead>
+              <tbody id="genMembersTableBody">
+                <!-- با انتخاب هر سطح پر می‌شود -->
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- بخش ۴: جدول جامع تراکنش‌ها -->
+    <!-- بخش ۳: جدول جامع تراکنش‌ها -->
     <section class="binance-card ledger-table-card">
       <div class="ledger-top-row">
         <div class="ledger-heading">
@@ -347,6 +299,57 @@
           <button class="pg-icon-btn" disabled>&laquo;</button>
           <button class="pg-digit-btn active">1</button>
           <button class="pg-icon-btn" disabled>&raquo;</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- بخش ۴ (پایین صفحه): باکس قوانین پاداش -->
+    <section class="binance-card rules-overview-card">
+      <div class="rules-card-title">
+        <svg class="warning-icon" width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 2L1 21h22L12 2zm0 3.99L19.53 19H4.47L12 5.99zM11 10v4h2v-4h-2zm0 6v2h2v-2h-2z"/>
+        </svg>
+        <h3 data-i18n="rules_title">قوانین و محاسبات مالی پاداش و کارمزد شبکه</h3>
+      </div>
+
+      <div class="rules-grid-layout">
+        <!-- قانون پاداش اولیه ۳ نسل -->
+        <div class="rule-box-item">
+          <div class="rule-box-head">
+            <span class="rule-index">1</span>
+            <h4 data-i18n="direct_deposit_bonus_title">پاداش معرفی اولیه (۳ سطح - فقط تخصیص اول)</h4>
+          </div>
+          <p class="rule-txt" data-i18n="direct_deposit_bonus_desc">این پاداش تنها در زمان نخستین تخصیص عضو جدید تعلق می‌گیرد (عملیات بعدی فاقد پاداش معرفی هستند):</p>
+          <div class="rule-rates-container">
+            <div class="rate-badge-block">
+              <span class="r-lvl" data-i18n="lvl_1_tag">L1 (سطح ۱)</span>
+              <span class="r-val">8.0%</span>
+            </div>
+            <div class="rate-badge-block">
+              <span class="r-lvl" data-i18n="lvl_2_tag">L2 (سطح ۲)</span>
+              <span class="r-val">2.0%</span>
+            </div>
+            <div class="rate-badge-block">
+              <span class="r-lvl" data-i18n="lvl_3_tag">L3 (سطح ۳)</span>
+              <span class="r-val">1.0%</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- قانون کارمزد عملکرد ۵ نسل -->
+        <div class="rule-box-item">
+          <div class="rule-box-head">
+            <span class="rule-index">2</span>
+            <h4 data-i18n="daily_profit_comm_title">کارمزد روزانه از عملکرد تیم (۵ سطح)</h4>
+          </div>
+          <p class="rule-txt" data-i18n="daily_profit_comm_desc">بر مبنای شاخص عملکرد خالص ثبت‌شده اعضای شبکه در سیستم محاسبه می‌گردد:</p>
+          <div class="rule-rates-container five-levels">
+            <div class="rate-badge-block"><span class="r-lvl">L1</span><span class="r-val">10%</span></div>
+            <div class="rate-badge-block"><span class="r-lvl">L2</span><span class="r-val">5%</span></div>
+            <div class="rate-badge-block"><span class="r-lvl">L3</span><span class="r-val">3%</span></div>
+            <div class="rate-badge-block"><span class="r-lvl">L4</span><span class="r-val">2%</span></div>
+            <div class="rate-badge-block"><span class="r-lvl">L5</span><span class="r-val">1%</span></div>
+          </div>
         </div>
       </div>
     </section>
