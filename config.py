@@ -15,7 +15,9 @@ CORS_ORIGINS = [
     "http://127.0.0.1:5000",
     "http://localhost",
     "http://127.0.0.1",
-    "https://adm-platform-eta.vercel.app"
+    "https://adm-platform-eta.vercel.app",
+    "https://aadmf.casa",
+    "https://www.aadmf.casa"
 ]
 
 ENV_DOMAIN = os.getenv('APP_DOMAIN')
@@ -40,8 +42,8 @@ DEBUG_MODE = os.getenv('FLASK_DEBUG', 'True').lower() in ('true', '1', 't')
 
 # ==================== ۴. اتصال به دیتابیس جدید ابری filess.io ====================
 DB_CONFIG = {
-    'host': os.getenv('DB_HOST', 'oa0y1g.h.filess.io'),
-    'port': int(os.getenv('DB_PORT', 3307)),
+    'host': os.getenv('DB_HOST', '127.0.0.1'),
+    'port': int(os.getenv('DB_PORT', 3306)),
     'user': os.getenv('DB_USER', 'adm_db_sincedogup'),
     'password': os.getenv('DB_PASSWORD', 'f595fffbd94bb8cae82dba5424d3fcc0e02e5f45'),
     'database': os.getenv('DB_NAME', 'adm_db_sincedogup'),
