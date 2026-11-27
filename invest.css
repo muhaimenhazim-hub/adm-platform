@@ -217,7 +217,7 @@ body {
 
 .summary-cards-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 16px;
     margin-bottom: 24px;
 }
@@ -752,9 +752,9 @@ body {
         padding: 16px 12px;
     }
 
-    /* کارت‌های آمار: دو کارت اول ۲ ستونه کنار هم، و کارت سوم تمام‌عرض و متوازن زیر آنها */
+    /* کارت‌های آمار: هر ۳ کارت در یک ردیف افقی */
     .summary-cards-grid {
-        grid-template-columns: repeat(2, 1fr);
+        grid-template-columns: repeat(3, minmax(0, 1fr));
         gap: 12px;
         margin-bottom: 20px;
     }
@@ -763,10 +763,6 @@ body {
         padding: 16px 14px;
         border-radius: 14px;
         min-height: 90px;
-    }
-
-    .summary-card:nth-child(3) {
-        grid-column: 1 / -1;
     }
 
     .card-caption {
