@@ -817,9 +817,27 @@ document.querySelectorAll('.tf-btn').forEach(btn => {
     });
 });
 
+function normalizeEnglishDecimal(raw) {
+    if (raw === null || raw === undefined) return '';
+    const mapDigits = {
+        '۰': '0', '۱': '1', '۲': '2', '۳': '3', '۴': '4',
+        '۵': '5', '۶': '6', '۷': '7', '۸': '8', '۹': '9',
+        '٠': '0', '١': '1', '٢': '2', '٣': '3', '٤': '4',
+        '٥': '5', '٦': '6', '٧': '7', '٨': '8', '٩': '9',
+        '٫': '.', ',': '.'
+    };
+    let str = String(raw).replace(/[۰-۹٠-٩٫,]/g, ch => mapDigits[ch] || ch);
+    str = str.replace(/[^0-9.]/g, '');
+    const parts = str.split('.');
+    if (parts.length > 2) {
+        str = parts[0] + '.' + parts.slice(1).join('');
+    }
+    return str;
+}
+
 function updateCompoundCalculations() {
     if (!compoundAmountInput) return;
-    const amount = parseFloat(compoundAmountInput.value) || 0;
+    const amount = parseFloat(normalizeEnglishDecimal(compoundAmountInput.value)) || 0;
     const days = investState.daysHeld;
     let feePercent = 0;
     let bonusPercent = 0;
@@ -834,9 +852,9 @@ function updateCompoundCalculations() {
         feePercent = 3;
     } else if (days >= 25 && days < 35) {
         feePercent = 1;
-    } else if (days >= 35 && days < 50) {
+    } else if (days >= 35 && days <= 50) {
         feePercent = 0;
-    } else if (days >= 50) {
+    } else if (days > 50) {
         feePercent = 0;
         bonusPercent = 3;
     }
@@ -845,8 +863,32 @@ function updateCompoundCalculations() {
     const bonusAmount = (amount * bonusPercent) / 100;
     const netAdded = Math.max(0, amount - feeAmount + bonusAmount);
 
-    if (txtFeeRate) txtFeeRate.textContent = `${feePercent}%`;
-    if (txtFeeAmount) txtFeeAmount.textContent = `$${feeAmount.toFixed(2)}`;
+    if (txtFeeRate) {
+        txtFeeRate.classList.remove('text-green', 'text-red');
+        if (bonusPercent > 0) {
+            txtFeeRate.textContent = `+${bonusPercent}%`;
+            txtFeeRate.classList.add('text-green');
+        } else if (feePercent > 0) {
+            txtFeeRate.textContent = `-${feePercent}%`;
+            txtFeeRate.classList.add('text-red');
+        } else {
+            txtFeeRate.textContent = '0%';
+        }
+    }
+
+    if (txtFeeAmount) {
+        txtFeeAmount.classList.remove('text-green', 'text-red');
+        if (bonusPercent > 0) {
+            txtFeeAmount.textContent = `+$${bonusAmount.toFixed(2)}`;
+            txtFeeAmount.classList.add('text-green');
+        } else if (feePercent > 0) {
+            txtFeeAmount.textContent = `-$${feeAmount.toFixed(2)}`;
+            txtFeeAmount.classList.add('text-red');
+        } else {
+            txtFeeAmount.textContent = '$0.00';
+        }
+    }
+
     if (txtNetCompound) txtNetCompound.textContent = `$${netAdded.toFixed(2)}`;
 
     const isValid = isAllowed && amount > 0 && amount <= investState.availableProfit;
@@ -855,18 +897,24 @@ function updateCompoundCalculations() {
 
 if (compoundMaxBtn && compoundAmountInput) {
     compoundMaxBtn.addEventListener('click', () => {
-        compoundAmountInput.value = investState.availableProfit;
+        compoundAmountInput.value = normalizeEnglishDecimal(investState.availableProfit);
         updateCompoundCalculations();
     });
 }
 
 if (compoundAmountInput) {
-    compoundAmountInput.addEventListener('input', updateCompoundCalculations);
+    compoundAmountInput.addEventListener('input', () => {
+        const cleaned = normalizeEnglishDecimal(compoundAmountInput.value);
+        if (compoundAmountInput.value !== cleaned) {
+            compoundAmountInput.value = cleaned;
+        }
+        updateCompoundCalculations();
+    });
 }
 
 if (btnExecuteCompound) {
     btnExecuteCompound.addEventListener('click', async () => {
-        const amount = parseFloat(compoundAmountInput.value);
+        const amount = parseFloat(normalizeEnglishDecimal(compoundAmountInput.value));
         const dict = dashboardI18n[currentLanguage] || dashboardI18n.en;
         let sessionUser = {};
         try {
