@@ -355,11 +355,12 @@ def setup_database():
         DECLARE v_days INT DEFAULT 999;
         DECLARE v_fee_rate DECIMAL(6,4) DEFAULT 0.0000;
         DECLARE v_fee DECIMAL(18,4) DEFAULT 0.0000;
+        DECLARE v_bonus DECIMAL(18,4) DEFAULT 0.0000;
         DECLARE v_net DECIMAL(18,4) DEFAULT 0.0000;
         DECLARE v_tx_id VARCHAR(60);
         DECLARE v_kyc VARCHAR(30) DEFAULT 'unverified';
 
-        SELECT b.active_capital, b.withdrawable_profit, b.last_profit_action_date, u.kyc_status
+        SELECT b.active_capital, b.withdrawable_profit, COALESCE(b.last_profit_action_date, b.last_compound_date), u.kyc_status
         INTO v_active, v_withdrawable, v_last_date, v_kyc
         FROM user_balances b
         JOIN users u ON b.user_id = u.id
@@ -389,16 +390,23 @@ def setup_database():
         ELSE
             IF v_days >= 10 AND v_days < 15 THEN
                 SET v_fee_rate = 0.0500;
+                SET v_bonus = 0.0000;
             ELSEIF v_days >= 15 AND v_days < 25 THEN
                 SET v_fee_rate = 0.0300;
+                SET v_bonus = 0.0000;
             ELSEIF v_days >= 25 AND v_days < 35 THEN
                 SET v_fee_rate = 0.0100;
+                SET v_bonus = 0.0000;
+            ELSEIF v_days > 50 THEN
+                SET v_fee_rate = 0.0000;
+                SET v_bonus = p_amount * 0.0300;
             ELSE
                 SET v_fee_rate = 0.0000;
+                SET v_bonus = 0.0000;
             END IF;
 
             SET v_fee = p_amount * v_fee_rate;
-            SET v_net = p_amount - v_fee;
+            SET v_net = GREATEST(0.0000, p_amount - v_fee + v_bonus);
             SET v_tx_id = CONCAT('TX-W-', UNIX_TIMESTAMP(), '-', FLOOR(1000 + RAND() * 9000));
 
             UPDATE user_balances
@@ -407,8 +415,8 @@ def setup_database():
                 last_profit_action_date = NOW()
             WHERE user_id = p_user_id;
 
-            INSERT INTO transactions (tx_id, user_id, type, amount, fee, net_amount, network, dest_address, status, created_at)
-            VALUES (v_tx_id, p_user_id, 'withdraw_profit', p_amount, v_fee, v_net, p_network, p_address, 'pending', NOW());
+            INSERT INTO transactions (tx_id, user_id, type, amount, fee, bonus_amount, net_amount, network, dest_address, status, created_at)
+            VALUES (v_tx_id, p_user_id, 'withdraw_profit', p_amount, v_fee, v_bonus, v_net, p_network, p_address, 'pending', NOW());
 
             SET p_status = 200;
             SET p_msg = 'درخواست برداشت سود با موفقیت ثبت شد و در انتظار تایید است.';
