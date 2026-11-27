@@ -228,9 +228,13 @@ body {
 /* ۴ کارت آمار مالی ردیف بالا */
 .summary-cards-grid {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 16px;
     margin-bottom: 24px;
+}
+
+.summary-card:first-child {
+    grid-column: 1 / -1;
 }
 
 .summary-card {
@@ -590,7 +594,7 @@ body {
 .toast-alert.error { border-color: var(--text-red); }
 .hidden { display: none !important; }
 
-/* ================= راهکار اول: شبکه متقارن ۲×۲ برای موبایل ================= */
+/* ================= راهکار اول: شبکه متقارن برای موبایل ================= */
 @media screen and (max-width: 768px) {
     body {
         padding-bottom: calc(var(--bottom-nav-height) + 20px);
@@ -618,9 +622,9 @@ body {
         padding: 16px 12px;
     }
 
-    /* چیدمان ۲×۲ کارت‌های آمار در موبایل */
+    /* چیدمان کارت‌های آمار در موبایل */
     .summary-cards-grid {
-        grid-template-columns: repeat(2, 1fr);
+        grid-template-columns: repeat(3, minmax(0, 1fr));
         gap: 12px;
         margin-bottom: 20px;
     }
