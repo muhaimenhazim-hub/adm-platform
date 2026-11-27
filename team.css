@@ -511,12 +511,12 @@ body.binance-dark {
 }
 
 /* ==========================================================================
-   بخش ۲: Overview Cards
+   بخش ۲: Overview Cards (۲ کادر در هر ردیف)
    ========================================================================== */
 
 .network-stats-grid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px;
 }
 
@@ -526,6 +526,7 @@ body.binance-dark {
   flex-direction: column;
   justify-content: space-between;
   min-height: 145px;
+  min-width: 0;
 }
 
 .stat-card-top {
@@ -677,7 +678,7 @@ body.binance-dark {
 
 .rules-grid-layout {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px;
 }
 
@@ -688,6 +689,7 @@ body.binance-dark {
   padding: 18px;
   display: flex;
   flex-direction: column;
+  min-width: 0;
 }
 
 .rule-box-item.highlight-capping {
@@ -747,6 +749,7 @@ body.binance-dark {
   border-radius: 6px;
   padding: 8px 4px;
   text-align: center;
+  min-width: 0;
 }
 
 .rate-badge-block .r-lvl {
@@ -881,6 +884,45 @@ body.binance-dark {
   font-size: 13px;
   font-weight: 700;
   color: var(--text-secondary);
+}
+
+/* کادر افقی خلاصه اعضای هر سطح و جدول افقی اعضای آن سطح */
+.gen-summary-bar {
+  padding: 16px 20px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  align-items: center;
+}
+
+.gen-summary-item {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  padding: 10px 12px;
+  min-width: 0;
+  text-align: center;
+}
+
+.gen-sum-label {
+  font-size: 12px;
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+.gen-sum-val {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.gen-members-card {
+  padding: 22px;
 }
 
 /* ==========================================================================
@@ -1202,10 +1244,10 @@ body.binance-dark {
 /* Responsive */
 @media (max-width: 1024px) {
   .network-stats-grid {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .rules-grid-layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .gen-stats-display-grid {
     grid-template-columns: repeat(2, 1fr);
@@ -1213,7 +1255,7 @@ body.binance-dark {
 }
 
 /* ==========================================================================
-   استایل‌های واکنش‌گرا و متقارن اختصاصی برای موبایل (چیدمان ۲×۲ استاندارد)
+   استایل‌های واکنش‌گرا و متقارن اختصاصی برای موبایل (چیدمان یکسان با دسکتاپ)
    ========================================================================== */
 @media (max-width: 768px) {
   body.binance-dark {
@@ -1315,7 +1357,7 @@ body.binance-dark {
   /* ۱. چیدمان شبکه‌ای ۲×۲ برای ۴ کارت آمار کل شبکه با جلوگیری از بیرون‌زدگی */
   .network-stats-grid {
     display: grid !important;
-    grid-template-columns: repeat(2, minmax(0, 1fr)) !important; /* minmax(0, 1fr) مانع از بیرون زدن کارت‌ها می‌شود */
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
     gap: 10px !important;
     width: 100%;
   }
@@ -1324,13 +1366,13 @@ body.binance-dark {
     padding: 14px 10px;
     min-height: auto;
     border-radius: 12px;
-    min-width: 0; /* ضروری برای جلوگیری از سرریز محتوا */
+    min-width: 0;
     overflow: hidden;
   }
 
   .stat-metric-title {
     font-size: 11px;
-    white-space: normal; /* اجازه شکستن خط به متن‌های طولانی انگلیسی */
+    white-space: normal;
     line-height: 1.3;
     margin-bottom: 8px;
     display: -webkit-box;
@@ -1361,7 +1403,7 @@ body.binance-dark {
   }
 
   .stat-digits {
-    font-size: 18px; /* کمی کوچکتر برای جا شدن اعداد بزرگ */
+    font-size: 18px;
     font-weight: 700;
     word-break: break-word;
   }
@@ -1380,18 +1422,48 @@ body.binance-dark {
     font-size: 10px;
   }
 
-  /* بخش قوانین */
+  /* بخش قوانین (یکسان با دسکتاپ: ۲ کادر در هر ردیف) */
   .rules-overview-card {
-    padding: 16px 14px;
+    padding: 16px 12px;
   }
 
   .rules-grid-layout {
-    grid-template-columns: 1fr;
-    gap: 12px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
   }
 
   .rule-box-item {
-    padding: 14px 12px;
+    padding: 12px 8px;
+    min-width: 0;
+  }
+
+  .rule-box-head {
+    gap: 6px;
+  }
+
+  .rule-box-head h4 {
+    font-size: 11.5px;
+  }
+
+  .rule-txt {
+    font-size: 10.5px;
+    margin-bottom: 10px;
+  }
+
+  .rule-rates-container {
+    gap: 3px;
+  }
+
+  .rate-badge-block {
+    padding: 5px 1px;
+  }
+
+  .rate-badge-block .r-lvl {
+    font-size: 9px;
+  }
+
+  .rate-badge-block .r-val {
+    font-size: 10px;
   }
 
   /* تب‌های نسل‌ها */
@@ -1410,6 +1482,31 @@ body.binance-dark {
 
   .b-tab-sub {
     font-size: 10px;
+  }
+
+  /* کادر افقی خلاصه و جدول اعضای سطح انتخابی (یکسان با دسکتاپ) */
+  .gen-summary-bar {
+    padding: 12px 10px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .gen-summary-item {
+    padding: 8px 6px;
+    gap: 4px;
+  }
+
+  .gen-sum-label {
+    font-size: 10px;
+    line-height: 1.3;
+  }
+
+  .gen-sum-val {
+    font-size: 14px;
+  }
+
+  .gen-members-card {
+    padding: 16px 12px;
   }
 
   /* ۲. چیدمان شبکه‌ای ۲×۲ برای ۴ کارت آمار هر نسل */
@@ -1431,7 +1528,7 @@ body.binance-dark {
   .g-label {
     font-size: 11px;
     margin-bottom: 6px;
-    white-space: normal; /* اجازه شکستن خط */
+    white-space: normal;
     line-height: 1.3;
     display: -webkit-box;
     -webkit-line-clamp: 2;

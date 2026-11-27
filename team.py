@@ -255,9 +255,13 @@ def get_team_overview():
             cursor.execute("""
                 SELECT u.id, u.uid, u.username, u.email, u.phone, u.referral_code, u.referred_by,
                        u.kyc_status, u.created_at,
-                       COALESCE(b.active_capital, 0.00) AS active_capital
+                       COALESCE(b.active_capital, 0.00) AS active_capital,
+                       b.updated_at AS balance_updated_at,
+                       (SELECT MAX(il.start_date) FROM investment_lots il WHERE il.user_id = u.id AND il.status IN ('locked', 'unlocked')) AS lot_invest_date,
+                       (SELECT MAX(t.created_at) FROM transactions t WHERE t.user_id = u.id AND t.type = 'deposit' AND t.status = 'completed') AS tx_invest_date
                 FROM users u
                 LEFT JOIN user_balances b ON u.id = b.user_id
+                ORDER BY u.id DESC
             """)
             all_users = cursor.fetchall()
 
@@ -268,11 +272,11 @@ def get_team_overview():
                     ref_to_children.setdefault(ref, []).append(u)
 
             generations = {
-                'L1': {'members': 0, 'totalCapital': 0.00, 'directBonus': 0.00, 'dailyComm': 0.00, 'users': []},
-                'L2': {'members': 0, 'totalCapital': 0.00, 'directBonus': 0.00, 'dailyComm': 0.00, 'users': []},
-                'L3': {'members': 0, 'totalCapital': 0.00, 'directBonus': 0.00, 'dailyComm': 0.00, 'users': []},
-                'L4': {'members': 0, 'totalCapital': 0.00, 'directBonus': 0.00, 'dailyComm': 0.00, 'users': []},
-                'L5': {'members': 0, 'totalCapital': 0.00, 'directBonus': 0.00, 'dailyComm': 0.00, 'users': []}
+                'L1': {'members': 0, 'activeMembers': 0, 'inactiveMembers': 0, 'membersList': [], 'totalCapital': 0.00, 'directBonus': 0.00, 'dailyComm': 0.00, 'users': []},
+                'L2': {'members': 0, 'activeMembers': 0, 'inactiveMembers': 0, 'membersList': [], 'totalCapital': 0.00, 'directBonus': 0.00, 'dailyComm': 0.00, 'users': []},
+                'L3': {'members': 0, 'activeMembers': 0, 'inactiveMembers': 0, 'membersList': [], 'totalCapital': 0.00, 'directBonus': 0.00, 'dailyComm': 0.00, 'users': []},
+                'L4': {'members': 0, 'activeMembers': 0, 'inactiveMembers': 0, 'membersList': [], 'totalCapital': 0.00, 'directBonus': 0.00, 'dailyComm': 0.00, 'users': []},
+                'L5': {'members': 0, 'activeMembers': 0, 'inactiveMembers': 0, 'membersList': [], 'totalCapital': 0.00, 'directBonus': 0.00, 'dailyComm': 0.00, 'users': []}
             }
 
             current_codes = [referral_code] if referral_code else []
@@ -286,8 +290,43 @@ def get_team_overview():
                     for child in children:
                         if child['id'] not in all_downline_ids:
                             all_downline_ids.add(child['id'])
+                            child_cap = float(child['active_capital'] or 0.0)
+                            is_member_active = (child_cap >= 50.00)
+
                             generations[key]['members'] += 1
-                            generations[key]['totalCapital'] += float(child['active_capital'])
+                            if is_member_active:
+                                generations[key]['activeMembers'] += 1
+                            else:
+                                generations[key]['inactiveMembers'] += 1
+
+                            raw_email = (child.get('email') or '').strip()
+                            raw_phone = (child.get('phone') or '').strip()
+                            if raw_email and not raw_email.endswith('@adm.local'):
+                                contact_info = raw_email
+                            elif raw_phone:
+                                contact_info = raw_phone
+                            else:
+                                contact_info = raw_email or '-'
+
+                            child_created = child.get('created_at')
+                            reg_time_str = child_created.strftime("%Y-%m-%d %H:%M") if isinstance(child_created, datetime) else str(child_created or '---')[:16]
+
+                            inv_dt = child.get('lot_invest_date') or child.get('tx_invest_date') or (child.get('balance_updated_at') if child_cap > 0 else None)
+                            if child_cap > 0 and inv_dt:
+                                inv_time_str = inv_dt.strftime("%Y-%m-%d %H:%M") if isinstance(inv_dt, datetime) else str(inv_dt)[:16]
+                            else:
+                                inv_time_str = '---'
+
+                            generations[key]['membersList'].append({
+                                "username": child.get('username') or "Member",
+                                "contact": contact_info,
+                                "registeredAt": reg_time_str,
+                                "investedAt": inv_time_str,
+                                "activeCapital": round(child_cap, 2),
+                                "isActive": is_member_active
+                            })
+
+                            generations[key]['totalCapital'] += child_cap
                             generations[key]['users'].append(child['id'])
                             if child['referral_code']:
                                 next_codes.append(child['referral_code'])
@@ -354,11 +393,15 @@ def get_team_overview():
                 print(f"[Notice] referral_commissions read: {sql_err}")
 
             total_team_members = sum(generations[f"L{i}"]['members'] for i in range(1, 6))
+            total_active_members = sum(generations[f"L{i}"]['activeMembers'] for i in range(1, 6))
 
             clean_gens = {}
             for k, v in generations.items():
                 clean_gens[k] = {
                     "members": v['members'],
+                    "activeMembers": v['activeMembers'],
+                    "inactiveMembers": v['inactiveMembers'],
+                    "membersList": v['membersList'],
                     "totalCapital": round(v['totalCapital'], 2),
                     "directBonus": round(v['directBonus'], 2),
                     "dailyComm": round(v['dailyComm'], 2)
@@ -377,6 +420,7 @@ def get_team_overview():
                     "total_network_earnings": round(total_network_earnings, 2),
                     "today_referral_income": round(today_referral_income, 2),
                     "total_team_members": total_team_members,
+                    "total_active_members": total_active_members,
                     "leader_active_capital": round(leader_capital, 2),
                     "is_eligible": is_eligible,
                     "is_released": is_released,

@@ -73,73 +73,9 @@
   <!-- ==================== MAIN CONTENT ==================== -->
   <main class="team-container" id="teamPage" data-page="team">
 
-    <!-- بخش ۱: باکس مدرن لینک و کد دعوت (Referral Hub) -->
-    <section class="binance-card referral-hub-card">
-      <div class="hub-header">
-        <div class="hub-title-box">
-          <div class="hub-tag-badge">
-            <span class="badge-dot"></span>
-            <span data-i18n="referral_program">برنامه همکاری شبکه</span>
-          </div>
-          <h2 data-i18n="invite_friends_title">همکاران خود را دعوت کنید و با هم رشد کنید</h2>
-          <p data-i18n="invite_friends_desc">دریافت پاداش معرفی تا ۳ سطح و کارمزد عملکرد تا ۵ سطح بدون محدودیت</p>
-        </div>
-        <div class="hub-crypto-badge">
-          <div class="adm-neon-circle">
-            <span class="pulse-ring"></span>
-            <span>ADM</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="referral-action-grid">
-        <!-- کادر کد دعوت -->
-        <div class="ref-box-col code-col">
-          <label data-i18n="referral_code_label">کد دعوت اختصاصی شما</label>
-          <div class="modern-input-group">
-            <input type="text" id="referralCodeInput" value="Loading..." readonly>
-            <button class="btn-input-action primary-copy" id="btnCopyCode">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-              </svg>
-              <span data-i18n="copy">کپی</span>
-            </button>
-          </div>
-        </div>
-
-        <!-- کادر لینک مستقیم دعوت و دکمه اشتراک -->
-        <div class="ref-box-col link-col">
-          <label data-i18n="referral_link_label">لینک ثبت‌نام مستقیم</label>
-          <div class="modern-input-group with-share">
-            <input type="text" id="referralLinkInput" value="Loading..." readonly>
-            <div class="input-actions-cluster">
-              <button class="btn-input-action primary-copy" id="btnCopyLink">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-                </svg>
-                <span data-i18n="copy_link">کپی لینک</span>
-              </button>
-              <button class="btn-input-action share-btn" id="btnDirectShare">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <circle cx="18" cy="5" r="3"></circle>
-                  <circle cx="6" cy="12" r="3"></circle>
-                  <circle cx="18" cy="19" r="3"></circle>
-                  <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
-                  <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
-                </svg>
-                <span data-i18n="share">اشتراک‌گذاری</span>
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- بخش ۲: کارت‌های خلاصه آمار کلی شبکه -->
+    <!-- بخش ۱: کارت‌های خلاصه آمار کلی شبکه (۲ کادر در هر ردیف) -->
     <section class="network-stats-grid">
-      <!-- کارت ۱: مجموع پاداش کل شبکه -->
+      <!-- کارت ۱: تمام درآمد از تیم -->
       <div class="binance-card stat-metric-card">
         <div class="stat-card-top">
           <span class="stat-metric-title" data-i18n="total_network_earnings">مجموع پاداش کل شبکه</span>
@@ -161,7 +97,7 @@
         </div>
       </div>
 
-      <!-- کارت ۲: پاداش امروز از شبکه -->
+      <!-- کارت ۲: درآمد امروز از تیم -->
       <div class="binance-card stat-metric-card">
         <div class="stat-card-top">
           <span class="stat-metric-title" data-i18n="today_referral_income">پاداش امروز از شبکه</span>
@@ -178,7 +114,7 @@
         </div>
       </div>
 
-      <!-- کارت ۳: تعداد کل اعضای شبکه -->
+      <!-- کارت ۳: تعداد تمام اعضای ۵ نسل تیم -->
       <div class="binance-card stat-metric-card">
         <div class="stat-card-top">
           <span class="stat-metric-title" data-i18n="total_team_members">تعداد کل اعضای تیم</span>
@@ -193,39 +129,28 @@
         </div>
         <div class="stat-amount-wrap">
           <span class="stat-digits" id="totalTeamMembers">0</span>
-          <span class="stat-subtext" data-i18n="members_count">عضو فعال</span>
-        </div>
-        <div class="generations-pills-row" id="genPillsRow">
-          <span class="gen-pill" id="pillL1">L1: 0</span>
-          <span class="gen-pill" id="pillL2">L2: 0</span>
-          <span class="gen-pill" id="pillL3">L3: 0</span>
-          <span class="gen-pill" id="pillL4">L4: 0</span>
-          <span class="gen-pill" id="pillL5">L5: 0</span>
         </div>
       </div>
 
-      <!-- کارت ۴: موجودی پایه فعال لیدر و وضعیت سقف -->
-      <div class="binance-card stat-metric-card cap-monitor-card">
+      <!-- کارت ۴: تعداد اعضای فعال ۵ نسل تیم (حداقل ۵۰ دلار سرمایه‌گذاری) -->
+      <div class="binance-card stat-metric-card">
         <div class="stat-card-top">
-          <span class="stat-metric-title" data-i18n="your_active_capital">موجودی پایه فعال شما</span>
+          <span class="stat-metric-title" data-i18n="active_team_members">تعداد اعضای فعال تیم</span>
           <div class="stat-icon-wrap warning-glow">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z"/>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+              <circle cx="8.5" cy="7" r="4"></circle>
+              <polyline points="17 11 19 13 23 9"></polyline>
             </svg>
           </div>
         </div>
         <div class="stat-amount-wrap">
-          <span class="stat-currency text-warning">USDT</span>
-          <span class="stat-digits text-warning" id="leaderActiveCapital">0.00</span>
-        </div>
-        <div class="cap-status-pill" id="capStatusPill">
-          <span class="cap-pulse-dot" id="capPulseDot"></span>
-          <span id="capStatusText">...</span>
+          <span class="stat-digits text-warning" id="activeTeamMembers">0</span>
         </div>
       </div>
     </section>
 
-    <!-- بخش ۳: باکس قوانین پاداش -->
+    <!-- بخش ۲: باکس قوانین پاداش -->
     <section class="binance-card rules-overview-card">
       <div class="rules-card-title">
         <svg class="warning-icon" width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
@@ -273,28 +198,13 @@
             <div class="rate-badge-block"><span class="r-lvl">L5</span><span class="r-val">1%</span></div>
           </div>
         </div>
-
-        <!-- قانون کلیدی سقف سرمایه و شرط ۵۰ دلاری -->
-        <div class="rule-box-item highlight-capping">
-          <div class="rule-box-head">
-            <span class="rule-index warning-idx">⚠️</span>
-            <h4 data-i18n="capping_rule_title">قانون سقف عملکرد لیدر (Leader Allocation Cap)</h4>
-          </div>
-          <p class="rule-txt" data-i18n="capping_rule_desc">
-            لیدر باید دارای حداقل ۵۰ دلار موجودی فعال و احراز هویت تأییدشده باشد. در صورتی که موجودی هر یک از اعضا بیشتر از موجودی شما باشد، مبنا بر اساس موجودی فعال شما سقف‌گذاری می‌شود.
-          </p>
-          <div class="capping-formula-pill">
-            <span data-i18n="cap_formula_badge">فرمول: مبنای محاسبه = حداقل (موجودی عضو, موجودی شما)</span>
-          </div>
-        </div>
       </div>
     </section>
 
-    <!-- بخش ۴: تحلیل و آمار تفکیکی ۵ نسل -->
+    <!-- بخش ۳: تحلیل و آمار تفکیکی ۵ نسل -->
     <section class="generations-hub-section">
       <div class="section-title-wrap">
         <h3 data-i18n="generations_breakdown_title">آمار تفکیکی ۵ سطح زیرمجموعه</h3>
-        <p data-i18n="generations_breakdown_subtitle">بررسی حجم موجودی، تعداد نفرات و مجموع پاداش‌های دریافتی از هر سطح</p>
       </div>
 
       <!-- تب‌های L1 تا L5 -->
@@ -321,40 +231,44 @@
         </button>
       </div>
 
-      <!-- کارت‌های خروجی آمار هر نسل -->
-      <div class="gen-stats-display-grid">
-        <div class="binance-card gen-mini-metric">
-          <span class="g-label" data-i18n="active_members_in_gen">اعضای این سطح</span>
-          <span class="g-number" id="genMembersCount">0</span>
+      <!-- کادر افقی خلاصه تعداد اعضای کل، فعال و غیرفعال سطح انتخابی -->
+      <div class="binance-card gen-summary-bar">
+        <div class="gen-summary-item">
+          <span class="gen-sum-label" data-i18n="gen_total_members">کل اعضای این سطح:</span>
+          <span class="gen-sum-val" id="genTotalMembersCount">0</span>
         </div>
-
-        <div class="binance-card gen-mini-metric">
-          <span class="g-label" data-i18n="total_capital_in_gen">کل موجودی فعال سطح</span>
-          <div class="g-number-row">
-            <span class="g-number" id="genTotalCapital">0.00</span>
-            <span class="g-cur">USDT</span>
-          </div>
+        <div class="gen-summary-item">
+          <span class="gen-sum-label" data-i18n="gen_active_members">اعضای فعال (سرمایه‌گذاری‌کرده):</span>
+          <span class="gen-sum-val text-success" id="genActiveMembersCount">0</span>
         </div>
-
-        <div class="binance-card gen-mini-metric">
-          <span class="g-label" data-i18n="direct_bonus_received">پاداش تخصیص اولیه دریافتی</span>
-          <div class="g-number-row">
-            <span class="g-number text-success" id="genDirectBonus">0.00</span>
-            <span class="g-cur text-success">USDT</span>
-          </div>
+        <div class="gen-summary-item">
+          <span class="gen-sum-label" data-i18n="gen_inactive_members">اعضای غیرفعال (سرمایه‌گذاری‌نکرده):</span>
+          <span class="gen-sum-val text-muted" id="genInactiveMembersCount">0</span>
         </div>
+      </div>
 
-        <div class="binance-card gen-mini-metric">
-          <span class="g-label" data-i18n="daily_comm_received">مجموع کارمزد دوره‌ای دریافتی</span>
-          <div class="g-number-row">
-            <span class="g-number text-success" id="genDailyComm">0.00</span>
-            <span class="g-cur text-success">USDT</span>
-          </div>
+      <!-- جدول افقی اعضای سطح انتخابی -->
+      <div class="binance-card gen-members-card">
+        <div class="table-responsive-wrapper">
+          <table class="binance-custom-table" id="genMembersTable">
+            <thead>
+              <tr>
+                <th data-i18n="col_gen_member_name">نام عضو تیم</th>
+                <th data-i18n="col_gen_member_contact">ایمیل یا شماره</th>
+                <th data-i18n="col_gen_reg_time">زمان ثبت‌نام</th>
+                <th data-i18n="col_gen_invest_time">زمان سرمایه‌گذاری</th>
+                <th data-i18n="col_gen_active_cap">سرمایه‌گذاری فعال (USDT)</th>
+              </tr>
+            </thead>
+            <tbody id="genMembersTableBody">
+              <!-- با انتخاب هر سطح پر می‌شود -->
+            </tbody>
+          </table>
         </div>
       </div>
     </section>
 
-    <!-- بخش ۵: جدول جامع تراکنش‌ها -->
+    <!-- بخش ۴: جدول جامع تراکنش‌ها -->
     <section class="binance-card ledger-table-card">
       <div class="ledger-top-row">
         <div class="ledger-heading">
