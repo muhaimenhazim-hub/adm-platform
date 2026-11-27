@@ -237,6 +237,8 @@ def setup_database():
         DECLARE v_withdrawable DECIMAL(18,4) DEFAULT 0.0000;
         DECLARE v_days INT DEFAULT 999;
         DECLARE v_last_date DATETIME;
+        DECLARE v_fee_rate DECIMAL(6,4) DEFAULT 0.0000;
+        DECLARE v_fee DECIMAL(18,4) DEFAULT 0.0000;
         DECLARE v_bonus DECIMAL(18,4) DEFAULT 0.0000;
         DECLARE v_total_lot DECIMAL(18,4) DEFAULT 0.0000;
         DECLARE v_tx_id VARCHAR(60);
@@ -262,13 +264,25 @@ def setup_database():
             SET p_status = 400;
             SET p_msg = 'عملیات کامپاند در کمتر از ۱۰ روز مجاز نمی‌باشد.';
         ELSE
-            IF v_days > 50 THEN
+            IF v_days >= 10 AND v_days < 15 THEN
+                SET v_fee_rate = 0.0500;
+                SET v_bonus = 0.0000;
+            ELSEIF v_days >= 15 AND v_days < 25 THEN
+                SET v_fee_rate = 0.0300;
+                SET v_bonus = 0.0000;
+            ELSEIF v_days >= 25 AND v_days < 35 THEN
+                SET v_fee_rate = 0.0100;
+                SET v_bonus = 0.0000;
+            ELSEIF v_days > 50 THEN
+                SET v_fee_rate = 0.0000;
                 SET v_bonus = p_amount * 0.0300;
             ELSE
+                SET v_fee_rate = 0.0000;
                 SET v_bonus = 0.0000;
             END IF;
 
-            SET v_total_lot = p_amount + v_bonus;
+            SET v_fee = p_amount * v_fee_rate;
+            SET v_total_lot = GREATEST(0.0000, p_amount - v_fee + v_bonus);
             SET v_tx_id = CONCAT('TX-CMP-', UNIX_TIMESTAMP(), '-', FLOOR(1000 + RAND() * 9000));
 
             UPDATE user_balances
@@ -283,7 +297,7 @@ def setup_database():
             VALUES (p_user_id, v_total_lot, 'compound', NOW(), DATE_ADD(NOW(), INTERVAL 90 DAY), 'locked', NOW());
 
             INSERT INTO transactions (tx_id, user_id, type, amount, fee, bonus_amount, net_amount, network, status, admin_note, created_at)
-            VALUES (v_tx_id, p_user_id, 'compound', p_amount, 0.0000, v_bonus, v_total_lot, 'INTERNAL', 'completed', 'عملیات ترکیب سود', NOW());
+            VALUES (v_tx_id, p_user_id, 'compound', p_amount, v_fee, v_bonus, v_total_lot, 'INTERNAL', 'completed', 'عملیات ترکیب سود', NOW());
 
             SET p_status = 200;
             SET p_msg = 'ترکیب سود با موفقیت انجام شد و لات ۹۰ روزه جدید فعال گردید.';
