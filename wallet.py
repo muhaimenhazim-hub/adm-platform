@@ -429,3 +429,61 @@ def process_withdrawal():
     finally:
         if conn:
             conn.close()
+
+# ==============================================================================
+# HD Wallet Deposit Address & Recent On-Chain Deposits
+# ==============================================================================
+@wallet_bp.route('/deposit_address', methods=['GET', 'POST'])
+def get_deposit_address():
+    user_id = get_current_user_id()
+    if not user_id:
+        return jsonify({"status": "unauthenticated", "success": False, "message": "User not authenticated"}), 401
+
+    conn = None
+    try:
+        from hd_wallet import get_or_create_user_wallet, generate_qr_svg_data_uri
+        conn = get_db()
+        with conn.cursor() as cursor:
+            wallet = get_or_create_user_wallet(cursor, conn, user_id)
+            if not wallet:
+                return jsonify({"status": "error", "success": False, "message": "Unable to generate deposit wallet"}), 500
+
+            trc20_addr = wallet['trc20_address']
+            bep20_addr = wallet['bep20_address']
+
+            cursor.execute("""
+                SELECT network, tx_hash, amount, status, detected_at
+                FROM blockchain_deposits
+                WHERE user_id = %s
+                ORDER BY id DESC
+                LIMIT 10
+            """, (user_id,))
+            deposits = cursor.fetchall() or []
+            recent_list = []
+            for d in deposits:
+                dt = d.get('detected_at')
+                recent_list.append({
+                    "network": d.get('network'),
+                    "tx_hash": d.get('tx_hash'),
+                    "amount": float(d.get('amount') or 0),
+                    "status": d.get('status'),
+                    "detected_at": dt.strftime('%Y-%m-%d %H:%M') if isinstance(dt, datetime) else str(dt or '')
+                })
+
+            return jsonify({
+                "status": "success",
+                "success": True,
+                "data": {
+                    "trc20_address": trc20_addr,
+                    "bep20_address": bep20_addr,
+                    "trc20_qr": generate_qr_svg_data_uri(trc20_addr),
+                    "bep20_qr": generate_qr_svg_data_uri(bep20_addr),
+                    "min_deposit": 1,
+                    "recent_deposits": recent_list
+                }
+            }), 200
+    except Exception as e:
+        return jsonify({"status": "error", "success": False, "message": str(e)}), 500
+    finally:
+        if conn:
+            conn.close()
