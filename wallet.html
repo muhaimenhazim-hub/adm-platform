@@ -191,26 +191,22 @@
                     <div class="form-section">
                         <label class="modal-label" data-i18n="walletAddressLabel">آدرس اختصاصی واریز:</label>
                         <div class="pending-address-box">
-                            <div class="address-status-notice">
-                                <span class="dot-pulse"></span>
-                                <span id="depositAddressDisplay" data-i18n="addressPendingNotice">درگاه اختصاصی کیف‌پول به زودی فعال و متصل می‌گردد.</span>
-                            </div>
-                            <button type="button" class="copy-action-btn" id="copyDepositAddrBtn" disabled data-i18n="copyBtn">کپی آدرس</button>
+                        <div class="address-status-notice">
+                            <span class="dot-pulse" id="depositStatusDot"></span>
+                            <span id="depositAddressDisplay" dir="ltr" style="font-family: monospace; font-size: 13px; word-break: break-all; color: #f0b90b; font-weight: 600;">Loading...</span>
                         </div>
+                        <button type="button" class="copy-action-btn" id="copyDepositAddrBtn" disabled data-i18n="copyBtn">Copy</button>
                     </div>
+                </div>
 
                     <!-- بخش اسکن بارکد QR Code -->
                     <div class="qr-display-container">
-                        <div class="qr-canvas-mockup">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-                                <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
-                                <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
-                                <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
-                                <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
-                            </svg>
-                            <span data-i18n="qrPlaceholder">QR Code واریز</span>
-                        </div>
+                    <div class="qr-canvas-mockup" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 12px;">
+                        <img id="depositQrImg" alt="Deposit QR" style="width: 145px; height: 145px; display: none; object-fit: contain; border-radius: 6px; background: #ffffff;" />
+                        <svg id="depositQrFallbackSvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect></svg>
+                        <span data-i18n="qrPlaceholder">QR Code</span>
                     </div>
+                </div>
 
                     <!-- باکس اخطار چرخه نگهداری لات‌ها -->
                     <div class="lot-lock-warning-box">
@@ -455,6 +451,6 @@
 
     <!-- اتصال به فایل کانفیگ سراسری پلتفرم قبل از اسکریپت والت -->
     <script src="config.js"></script>
-    <script src="wallet.js"></script>
+    <script src="wallet.js?v=hd1"></script>
 </body>
 </html>

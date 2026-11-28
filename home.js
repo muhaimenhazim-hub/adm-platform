@@ -648,7 +648,105 @@ document.querySelectorAll('.bottom-nav .nav-item').forEach(button => {
     });
 });
 
-function openDepositModal() { if (depositModal) depositModal.classList.remove('hidden'); }
+let hdWalletData = null;
+
+function renderDepositWalletUI() {
+    const addrEl = document.getElementById('depositAddressDisplay');
+    const copyBtn = document.getElementById('copyDepositAddrBtn');
+    const qrImg = document.getElementById('depositQrImg');
+    const qrFallback = document.getElementById('depositQrFallbackSvg');
+    if (!addrEl) return;
+
+    if (!hdWalletData) {
+        addrEl.textContent = 'Loading...';
+        if (copyBtn) copyBtn.disabled = true;
+        return;
+    }
+
+    const isBep = (currentNetwork === 'BEP20');
+    const activeAddr = isBep ? hdWalletData.bep20_address : hdWalletData.trc20_address;
+    const activeQr = isBep ? hdWalletData.bep20_qr : hdWalletData.trc20_qr;
+
+    addrEl.textContent = activeAddr || '';
+    if (copyBtn) copyBtn.disabled = !activeAddr;
+    if (qrImg && activeQr) {
+        qrImg.src = activeQr;
+        qrImg.style.display = 'block';
+        if (qrFallback) qrFallback.style.display = 'none';
+    }
+}
+
+async function loadDepositWalletData() {
+    if (hdWalletData) {
+        renderDepositWalletUI();
+        return;
+    }
+    let sessionUser = {};
+    try {
+        sessionUser = JSON.parse(sessionStorage.getItem('current_user') || localStorage.getItem('current_user') || '{}');
+    } catch (e) {
+        sessionUser = {};
+    }
+    const currentUserId = sessionUser.userId || sessionUser.id || localStorage.getItem('user_id') || sessionStorage.getItem('user_id') || '';
+    if (!currentUserId) return;
+
+    const url = `${resolveApiUrl('/api/wallet/deposit_address')}?user_id=${encodeURIComponent(currentUserId)}`;
+    try {
+        const res = await fetch(url, {
+            method: 'GET',
+            headers: { 'X-User-Id': String(currentUserId) },
+            credentials: 'include'
+        });
+        const result = await res.json();
+        if (res.ok && result.success && result.data) {
+            hdWalletData = result.data;
+            renderDepositWalletUI();
+        } else {
+            const addrEl = document.getElementById('depositAddressDisplay');
+            if (addrEl) addrEl.textContent = result.message || 'Error loading address';
+        }
+    } catch (e) {
+        const addrEl = document.getElementById('depositAddressDisplay');
+        if (addrEl) addrEl.textContent = 'Connection error';
+    }
+}
+
+function copyDepositAddress() {
+    if (!hdWalletData) return;
+    const activeAddr = (currentNetwork === 'BEP20') ? hdWalletData.bep20_address : hdWalletData.trc20_address;
+    if (!activeAddr) return;
+    const dict = dashboardI18n[currentLanguage] || dashboardI18n.en;
+    const done = () => showToast(dict.copiedNotice || 'Copied!', false);
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(activeAddr).then(done).catch(() => {
+            const ta = document.createElement('textarea');
+            ta.value = activeAddr;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            done();
+        });
+    } else {
+        const ta = document.createElement('textarea');
+        ta.value = activeAddr;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        done();
+    }
+}
+
+const copyDepositAddrBtn = document.getElementById('copyDepositAddrBtn');
+if (copyDepositAddrBtn) {
+    copyDepositAddrBtn.addEventListener('click', copyDepositAddress);
+}
+
+function openDepositModal() {
+    if (depositModal) depositModal.classList.remove('hidden');
+    loadDepositWalletData();
+}
 function closeDepositModal() { if (depositModal) depositModal.classList.add('hidden'); }
 window.openDepositModal = openDepositModal;
 window.closeDepositModal = closeDepositModal;
@@ -663,6 +761,7 @@ document.querySelectorAll('.network-card').forEach(card => {
         document.querySelectorAll('.network-card').forEach(c => c.classList.remove('active'));
         this.classList.add('active');
         currentNetwork = this.getAttribute('data-network') || 'TRC20';
+        renderDepositWalletUI();
     });
 });
 
