@@ -347,6 +347,24 @@ function resolveApiUrl(endpoint) {
     return endpoint;
 }
 
+function normalizeEnglishDecimal(raw) {
+    if (raw === null || raw === undefined) return '';
+    const mapDigits = {
+        '۰': '0', '۱': '1', '۲': '2', '۳': '3', '۴': '4',
+        '۵': '5', '۶': '6', '۷': '7', '۸': '8', '۹': '9',
+        '٠': '0', '١': '1', '٢': '2', '٣': '3', '٤': '4',
+        '٥': '5', '٦': '6', '٧': '7', '٨': '8', '٩': '9',
+        '٫': '.', ',': '.'
+    };
+    let str = String(raw).replace(/[۰-۹٠-٩٫,]/g, ch => mapDigits[ch] || ch);
+    str = str.replace(/[^0-9.]/g, '');
+    const parts = str.split('.');
+    if (parts.length > 2) {
+        str = parts[0] + '.' + parts.slice(1).join('');
+    }
+    return str;
+}
+
 const STORAGE_LANG_KEY = 'platform_lang';
 let currentLanguage = localStorage.getItem(STORAGE_LANG_KEY) || 'en';
 if (!dashboardI18n[currentLanguage]) currentLanguage = 'en';
@@ -689,20 +707,28 @@ if (tabWithdrawProfit && tabWithdrawPrincipal) {
 if (setMaxAmountBtn && withdrawAmountInput) {
     setMaxAmountBtn.addEventListener('click', () => {
         if (currentWithdrawType === 'profit') {
-            withdrawAmountInput.value = platformUser.withdrawableProfit;
+            withdrawAmountInput.value = normalizeEnglishDecimal(platformUser.withdrawableProfit);
         } else {
-            withdrawAmountInput.value = platformUser.unlockedPrincipal;
+            withdrawAmountInput.value = normalizeEnglishDecimal(platformUser.unlockedPrincipal);
         }
         calculateWithdrawal();
     });
 }
 
-if (withdrawAmountInput) withdrawAmountInput.addEventListener('input', calculateWithdrawal);
+if (withdrawAmountInput) {
+    withdrawAmountInput.addEventListener('input', () => {
+        const cleaned = normalizeEnglishDecimal(withdrawAmountInput.value);
+        if (withdrawAmountInput.value !== cleaned) {
+            withdrawAmountInput.value = cleaned;
+        }
+        calculateWithdrawal();
+    });
+}
 if (withdrawAddressInput) withdrawAddressInput.addEventListener('input', calculateWithdrawal);
 
 function calculateWithdrawal() {
     if (!withdrawAmountInput || !withdrawAddressInput) return;
-    const amount = parseFloat(withdrawAmountInput.value) || 0;
+    const amount = parseFloat(normalizeEnglishDecimal(withdrawAmountInput.value)) || 0;
     const address = withdrawAddressInput.value.trim();
     let fee = 0;
     let net = 0;
@@ -743,7 +769,7 @@ function calculateWithdrawal() {
 
 if (confirmWithdrawBtn) {
     confirmWithdrawBtn.addEventListener('click', async () => {
-        const amount = parseFloat(withdrawAmountInput.value);
+        const amount = parseFloat(normalizeEnglishDecimal(withdrawAmountInput.value));
         const address = withdrawAddressInput.value.trim();
         const dict = dashboardI18n[currentLanguage] || dashboardI18n.en;
         let sessionUser = {};
