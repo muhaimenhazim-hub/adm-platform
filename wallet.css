@@ -326,7 +326,7 @@ input, select {
    کانتینر اصلی صفحه کیف‌پول
    ========================================================================== */
 .wallet-main-wrapper {
-    padding: 24px 20px 100px;
+    padding: 24px 20px 72px;
     max-width: 1180px;
     margin: 0 auto;
 }
@@ -717,9 +717,14 @@ input, select {
     flex-shrink: 0;
 }
 
-.copy-action-btn:hover {
+.copy-action-btn:hover:not(:disabled) {
     border-color: var(--brand-yellow);
     color: var(--brand-yellow);
+}
+
+.copy-action-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
 }
 
 .qr-display-container {
@@ -907,6 +912,24 @@ input, select {
     padding: 10px 0;
 }
 
+.days-holding-counter {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--input-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    padding: 10px 16px;
+    margin-bottom: 14px;
+    font-size: 12px;
+    color: var(--text-secondary);
+}
+
+.days-holding-counter strong {
+    color: var(--brand-yellow);
+    font-size: 13px;
+}
+
 .fee-calculator-box {
     background: var(--input-bg);
     border: 1px solid var(--border-color);
@@ -954,6 +977,46 @@ input, select {
     font-weight: 600;
     color: var(--text-primary);
     margin-bottom: 4px;
+}
+
+.withdraw-rules-matrix {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border-color);
+}
+
+.withdraw-rules-matrix h5 {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 8px;
+}
+
+.matrix-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 10px;
+}
+
+.matrix-list li {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+    color: var(--text-secondary);
+    padding: 4px 0;
+    border-bottom: 1px dashed rgba(40, 44, 53, 0.6);
+}
+
+.matrix-list li:last-child {
+    border-bottom: none;
+}
+
+.badge-red {
+    color: var(--danger-red);
+    font-weight: 600;
 }
 
 .status-indicator {
@@ -1408,10 +1471,6 @@ input, select {
 }
 
 @media (max-width: 768px) {
-    body {
-        padding-bottom: 80px;
-    }
-
     .app-header {
         height: 58px;
         padding: 0 14px;
@@ -1432,7 +1491,7 @@ input, select {
     }
 
     .wallet-main-wrapper {
-        padding: 14px 10px 85px;
+        padding: 14px 10px 70px;
     }
 
     /* ۱. چیدمان شبکه‌ای ۲×۲ متقارن برای کارت‌های دارایی */

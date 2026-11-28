@@ -97,16 +97,16 @@
                         </div>
                         <div class="sub-balance-divider"></div>
                         <div class="sub-balance-item">
-                            <span class="sub-label" data-i18n="unlockedPrincipal">موجودی پایه آزادشده:</span>
+                            <span class="sub-label" data-i18n="unlockedPrincipal">موجودی پایه آزادشده</span>
                             <span class="sub-val text-yellow" id="statUnlockedPrincipal">$0.00</span>
                         </div>
                     </div>
                 </div>
 
-                <!-- کارت ۲: موجودی در دسترس تسویه با بررسی شرط ۱۰٪ -->
+                <!-- کارت ۲: قابل تسویه با بررسی شرط ۱۰٪ -->
                 <div class="balance-summary-card">
                     <div class="card-top-row">
-                        <span class="card-label" data-i18n="withdrawableProfit">موجودی در دسترس تسویه</span>
+                        <span class="card-label" data-i18n="withdrawableProfit">قابل تسویه</span>
                         <span class="status-pill ready" id="profitRuleBadge" data-i18n="tenPercentMetBadge">شرط ۱۰٪ محقق شده</span>
                     </div>
                     <div class="card-main-amount">
@@ -121,7 +121,7 @@
 
             </section>
 
-            <!-- ================= بخش ۲: تب‌های اصلی عملیاتی (تخصیص / تسویه) ================= -->
+            <!-- ================= بخش ۲: تب‌های اصلی عملیاتی (واریز / برداشت) ================= -->
             <section class="wallet-operations-container" id="walletActionSection">
                 
                 <!-- هدر تب‌های عملیاتی: هیچ‌کدام پیش‌فرض active نیستند -->
@@ -132,14 +132,14 @@
                                 <line x1="12" y1="5" x2="12" y2="19"></line>
                                 <polyline points="19 12 12 19 5 12"></polyline>
                             </svg>
-                            <span>شارژ حساب / تخصیص</span>
+                            <span>واریز</span>
                         </button>
                         <button type="button" class="action-tab-btn" id="tabSwitchWithdraw" data-i18n="actionWithdrawTab">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
                                 <line x1="12" y1="19" x2="12" y2="5"></line>
                                 <polyline points="5 12 12 5 19 12"></polyline>
                             </svg>
-                            <span>درخواست تسویه</span>
+                            <span>برداشت</span>
                         </button>
                     </div>
                 </div>
@@ -150,7 +150,7 @@
                         <rect x="2" y="5" width="20" height="14" rx="2"></rect>
                         <line x1="2" y1="10" x2="22" y2="10"></line>
                     </svg>
-                    <span data-i18n="selectActionPrompt">لطفاً برای انجام عملیات، یکی از گزینه‌های تخصیص یا تسویه را انتخاب نمایید.</span>
+                    <span data-i18n="selectActionPrompt">لطفاً برای انجام عملیات، یکی از گزینه‌های واریز یا برداشت را انتخاب نمایید.</span>
                 </div>
 
                 <!-- کادر عملیاتی: پنل تخصیص (Deposit Panel) - پیش‌فرض hidden -->
@@ -161,7 +161,7 @@
 
                     <!-- انتخاب استاندارد شبکه انتقال بر اساس بایننس -->
                     <div class="form-section">
-                        <label class="modal-label" data-i18n="chooseNetwork">انتخاب شبکه انتقال (Transfer Network):</label>
+                        <label class="modal-label" data-i18n="chooseNetwork">انتخاب شبکه انتقال:</label>
                         <div class="binance-network-grid">
                             <div class="network-card active" data-network="TRC20">
                                 <div class="net-title-row">
@@ -193,9 +193,9 @@
                         <div class="pending-address-box">
                             <div class="address-status-notice">
                                 <span class="dot-pulse"></span>
-                                <span id="depositAddressDisplay">T9yD14Nj9j7xAB4dbGeiX9h82kL90XmnZa</span>
+                                <span id="depositAddressDisplay" data-i18n="addressPendingNotice">درگاه اختصاصی کیف‌پول به زودی فعال و متصل می‌گردد.</span>
                             </div>
-                            <button type="button" class="copy-action-btn" id="copyDepositAddrBtn" data-i18n="copyBtn">کپی آدرس</button>
+                            <button type="button" class="copy-action-btn" id="copyDepositAddrBtn" disabled data-i18n="copyBtn">کپی آدرس</button>
                         </div>
                     </div>
 
@@ -230,7 +230,7 @@
                     <!-- کارت‌های نمایش سریع موجودی بازدهی و موجودی پایه آزادشده -->
                     <div class="modal-balance-cards">
                         <div class="balance-card-item">
-                            <span class="b-label" data-i18n="withdrawableProfit">موجودی در دسترس تسویه</span>
+                            <span class="b-label" data-i18n="withdrawableProfit">قابل تسویه</span>
                             <span class="b-val text-green">$<span id="withdrawModalProfit">0.00</span></span>
                         </div>
                         <div class="balance-card-item">
@@ -245,11 +245,11 @@
                         <button type="button" class="w-tab" id="tabWithdrawPrincipal" data-i18n="withdrawPrincipalTab">تسویه موجودی پایه آزادشده</button>
                     </div>
 
-                    <!-- فیلد ورودی مبلغ با دکمه MAX -->
+                    <!-- فیلد ورودی مبلغ با دکمه MAX (تنظیم روی اعداد انگلیسی در موبایل) -->
                     <div class="form-section">
                         <label class="modal-label" data-i18n="withdrawAmountLabel">مبلغ تسویه (USDT):</label>
                         <div class="input-with-action">
-                            <input type="number" id="withdrawAmountInput" placeholder="0.00" min="0" step="any">
+                            <input type="text" inputmode="decimal" dir="ltr" lang="en" id="withdrawAmountInput" placeholder="0.00" autocomplete="off">
                             <button type="button" class="max-btn" id="setMaxAmountBtn">MAX</button>
                         </div>
                     </div>
@@ -258,19 +258,25 @@
                     <div class="form-section">
                         <label class="modal-label" data-i18n="destAddressLabel">آدرس کیف‌پول مقصد (USDT - TRC20/BEP20):</label>
                         <div class="modern-text-input">
-                            <input type="text" id="withdrawAddressInput" placeholder="T... یا 0x...">
+                            <input type="text" id="withdrawAddressInput" placeholder="T... / 0x...">
                         </div>
                     </div>
 
-                    <!-- ماشین‌حساب محاسبه کارمزد و دریافتی خالص -->
+                    <!-- مدت زمان چرخه فعال (هماهنگ با invest) -->
+                    <div class="days-holding-counter">
+                        <span data-i18n="profitHoldDuration">مدت زمان چرخه فعال:</span>
+                        <strong id="txtHoldDays">0 روز</strong>
+                    </div>
+
+                    <!-- ماشین‌حساب محاسبه کارمزد و دریافتی خالص (هماهنگ با invest) -->
                     <div class="fee-calculator-box">
-                        <div class="fee-row">
-                            <span data-i18n="estimatedFee">کارمزد پردازش و شبکه:</span>
-                            <span id="modalFeeValue">$0.00</span>
-                        </div>
                         <div class="fee-row fee-tier-row">
-                            <span data-i18n="feeTierLabel">نرخ کارمزد اعمال‌شده:</span>
-                            <span id="feeTierValue" class="text-yellow">0%</span>
+                            <span data-i18n="commissionFeeRate">کارمزد پردازش:</span>
+                            <span id="feeTierValue">0%</span>
+                        </div>
+                        <div class="fee-row">
+                            <span data-i18n="commissionAmount">مبلغ پردازش:</span>
+                            <span id="modalFeeValue">$0.00</span>
                         </div>
                         <div class="fee-row total-receive">
                             <span data-i18n="netReceive">مبلغ خالص دریافتی شما:</span>
@@ -278,15 +284,19 @@
                         </div>
                     </div>
 
-                    <!-- باکس راهنمای قوانین و کارمزد پلکانی -->
+                    <!-- باکس راهنمای قوانین و کارمزد پلکانی (هماهنگ با invest + ۵٪ ثابت اصل سرمایه) -->
                     <div id="withdrawRuleNoticeBox" class="rule-notice-box">
                         <div class="notice-line">
                             <span class="status-indicator" id="tenPercentRuleDot"></span>
                             <span id="tenPercentRuleText" data-i18n="ruleTenPercentText">شرط حداقل ۱۰٪ انباشت جهت ثبت تسویه</span>
                         </div>
-                        <p class="processing-time-notice" id="feePolicyNoticeText" data-i18n="feeTierExplanation">
-                            کارمزد تسویه بازدهی طبق جدول دوره‌ای اعمال می‌شود: زیر ۱۰ روز مجاز نیست؛ ۱۰-۱۵ روز ۵٪؛ ۱۵-۲۵ روز ۳٪؛ ۲۵-۳۵ روز ۱٪؛ بیش از ۳۵ روز رایگان (۰٪). کارمزد تسویه موجودی پایه آزادشده بعد از ۹۰ روز به صورت ثابت ۵٪ می‌باشد.
-                        </p>
+                        <div class="withdraw-rules-matrix">
+                            <h5 data-i18n="matrixTitle">قوانین پردازش سیستم:</h5>
+                            <ul class="matrix-list" id="withdrawMatrixList"></ul>
+                            <p class="processing-time-notice" id="principalFeeNote" data-i18n="principalFeeNote">
+                                کارمزد تسویه موجودی پایه آزادشده بعد از ۹۰ روز به صورت ثابت ۵٪ می‌باشد.
+                            </p>
+                        </div>
                     </div>
 
                     <!-- دکمه تایید نهایی تسویه -->
@@ -376,7 +386,7 @@
                 <!-- صفحه‌بندی هوشمند جدول -->
                 <div class="tx-pagination-bar" id="txPaginationWrap">
                     <button type="button" class="page-nav-btn" id="prevPageBtn" disabled data-i18n="prevPage">قبلی</button>
-                    <span class="pagination-info" id="paginationInfo">صفحه ۱ از ۱</span>
+                    <span class="pagination-info" id="paginationInfo">Page 1 of 1</span>
                     <button type="button" class="page-nav-btn" id="nextPageBtn" disabled data-i18n="nextPage">بعدی</button>
                 </div>
 

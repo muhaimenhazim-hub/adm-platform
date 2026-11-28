@@ -100,15 +100,17 @@ def calculate_days_difference(last_action_date):
 
 def get_profit_fee_tier(days):
     if days < 10:
-        return {"allowed": False, "fee_rate": Decimal('0.00'), "tier_name": "less_than_10_days"}
+        return {"allowed": False, "fee_rate": Decimal('0.00'), "bonus_rate": Decimal('0.00'), "tier_name": "less_than_10_days"}
     elif 10 <= days < 15:
-        return {"allowed": True, "fee_rate": Decimal('0.05'), "tier_name": "5%"}
+        return {"allowed": True, "fee_rate": Decimal('0.05'), "bonus_rate": Decimal('0.00'), "tier_name": "5%"}
     elif 15 <= days < 25:
-        return {"allowed": True, "fee_rate": Decimal('0.03'), "tier_name": "3%"}
+        return {"allowed": True, "fee_rate": Decimal('0.03'), "bonus_rate": Decimal('0.00'), "tier_name": "3%"}
     elif 25 <= days < 35:
-        return {"allowed": True, "fee_rate": Decimal('0.01'), "tier_name": "1%"}
+        return {"allowed": True, "fee_rate": Decimal('0.01'), "bonus_rate": Decimal('0.00'), "tier_name": "1%"}
+    elif 35 <= days <= 50:
+        return {"allowed": True, "fee_rate": Decimal('0.00'), "bonus_rate": Decimal('0.00'), "tier_name": "0%"}
     else:
-        return {"allowed": True, "fee_rate": Decimal('0.00'), "tier_name": "0%"}
+        return {"allowed": True, "fee_rate": Decimal('0.00'), "bonus_rate": Decimal('0.03'), "tier_name": "+3%"}
 
 def get_current_user_id():
     user_id = session.get('user_id') or request.args.get('user_id') or request.headers.get('X-User-Id')
@@ -236,19 +238,13 @@ def settle_daily_yields(cursor, conn, current_date, is_released):
 @wallet_bp.route('/overview', methods=['GET'])
 def get_wallet_overview():
     user_id = get_current_user_id()
+    if not user_id:
+        return jsonify({"status": "unauthenticated", "success": False}), 401
+
     conn = None
     try:
         conn = get_db()
         with conn.cursor() as cursor:
-            if not user_id:
-                cursor.execute("SELECT id FROM users ORDER BY id ASC LIMIT 1")
-                first = cursor.fetchone()
-                if first:
-                    user_id = first['id']
-                    session['user_id'] = user_id
-                else:
-                    return jsonify({"status": "unauthenticated", "success": False}), 401
-
             current_aft_date, is_released, _ = get_profit_cycle_state()
 
             # اجرای تسویه خودکار و بلوغ ۱۰ روزه درآمدها
@@ -270,7 +266,7 @@ def get_wallet_overview():
                        COALESCE(b.unlocked_principal, 0.00) AS unlocked_principal,
                        COALESCE(b.withdrawable_profit, 0.00) AS withdrawable_profit,
                        COALESCE(b.total_lifetime_profit, 0.00) AS total_lifetime_profit,
-                       COALESCE(b.last_profit_action_date, u.created_at) AS last_action
+                       COALESCE(b.last_profit_action_date, b.last_compound_date, u.created_at) AS last_action
                 FROM users u
                 LEFT JOIN user_balances b ON u.id = b.user_id
                 WHERE u.id = %s
@@ -278,19 +274,7 @@ def get_wallet_overview():
             balance = cursor.fetchone()
 
             if not balance:
-                cursor.execute("""
-                    INSERT INTO user_balances (user_id, active_capital, locked_principal, unlocked_principal, withdrawable_profit, total_lifetime_profit)
-                    VALUES (%s, 0.00, 0.00, 0.00, 0.00, 0.00)
-                """, (user_id,))
-                balance = {
-                    'kyc_status': 'unverified',
-                    'active_capital': 0.00,
-                    'locked_principal': 0.00,
-                    'unlocked_principal': 0.00,
-                    'withdrawable_profit': 0.00,
-                    'total_lifetime_profit': 0.00,
-                    'last_action': None
-                }
+                return jsonify({"status": "unauthenticated", "success": False}), 401
 
             active_capital = float(balance.get('active_capital') or 0.00)
             locked_principal = float(balance.get('locked_principal') or 0.00)
@@ -371,9 +355,11 @@ def process_withdrawal():
         conn = get_db()
         with conn.cursor() as cursor:
             cursor.execute("""
-                SELECT active_capital, unlocked_principal, withdrawable_profit, last_profit_action_date
-                FROM user_balances
-                WHERE user_id = %s
+                SELECT b.active_capital, b.unlocked_principal, b.withdrawable_profit,
+                       COALESCE(b.last_profit_action_date, b.last_compound_date, u.created_at) AS last_action
+                FROM user_balances b
+                JOIN users u ON u.id = b.user_id
+                WHERE b.user_id = %s
                 FOR UPDATE
             """, (user_id,))
             balance = cursor.fetchone()
@@ -395,13 +381,14 @@ def process_withdrawal():
                 if amount > withdrawable_profit:
                     return jsonify({"status": "error", "success": False, "message": "Insufficient withdrawable profit"}), 400
 
-                days = calculate_days_difference(balance.get('last_profit_action_date'))
+                days = calculate_days_difference(balance.get('last_action'))
                 fee_tier = get_profit_fee_tier(days)
                 if not fee_tier["allowed"]:
                     return jsonify({"status": "error", "success": False, "message": "Withdrawal restricted within 10 days"}), 400
 
                 fee = amount * fee_tier["fee_rate"]
-                net_amount = amount - fee
+                bonus = amount * fee_tier["bonus_rate"]
+                net_amount = max(Decimal('0.00'), amount - fee + bonus)
 
                 # کسر قطعی از سود قابل برداشت و به‌روزرسانی تاریخ آخرین تراکنش
                 cursor.execute("""
@@ -412,9 +399,9 @@ def process_withdrawal():
                 """, (amount, now, user_id))
 
                 cursor.execute("""
-                    INSERT INTO transactions (tx_id, user_id, type, amount, fee, net_amount, network, status, created_at)
-                    VALUES (%s, %s, 'withdraw_profit', %s, %s, %s, %s, 'pending', %s)
-                """, (tx_id, user_id, amount, fee, net_amount, network, now))
+                    INSERT INTO transactions (tx_id, user_id, type, amount, fee, bonus_amount, net_amount, network, dest_address, status, created_at)
+                    VALUES (%s, %s, 'withdraw_profit', %s, %s, %s, %s, %s, %s, 'pending', %s)
+                """, (tx_id, user_id, amount, fee, bonus, net_amount, network, address, now))
 
             elif withdraw_type == 'principal':
                 if amount > unlocked_principal:
@@ -431,9 +418,9 @@ def process_withdrawal():
                 """, (amount, amount, user_id))
 
                 cursor.execute("""
-                    INSERT INTO transactions (tx_id, user_id, type, amount, fee, net_amount, network, status, created_at)
-                    VALUES (%s, %s, 'withdraw_principal', %s, %s, %s, %s, 'pending', %s)
-                """, (tx_id, user_id, amount, fee, net_amount, network, now))
+                    INSERT INTO transactions (tx_id, user_id, type, amount, fee, bonus_amount, net_amount, network, dest_address, status, created_at)
+                    VALUES (%s, %s, 'withdraw_principal', %s, %s, 0.00, %s, %s, %s, 'pending', %s)
+                """, (tx_id, user_id, amount, fee, net_amount, network, address, now))
 
             conn.commit()
 

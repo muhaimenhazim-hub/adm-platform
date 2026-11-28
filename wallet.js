@@ -21,22 +21,23 @@ const walletI18n = {
         walletOverviewSub: 'Manage allocations, yield settlements, and released base balances.',
         totalActiveCapital: 'Total Active Base',
         lockedPrincipal: 'Allocated Base:',
-        unlockedPrincipal: 'Matured Base:',
-        withdrawableProfit: 'Available Settlement Balance',
+        unlockedPrincipal: 'Matured Base Balance',
+        withdrawableProfit: 'Available',
         tenPercentMetBadge: '10% Condition Met',
         tenPercentNotMetBadge: 'Under 10% Minimum',
         processingTimeNotice: 'Settlement requests are processed within 1 to 12 business hours.',
         ruleTenPercentText: 'Minimum 10% accumulation requirement for settlement',
-        actionDepositTab: 'Allocate Funds',
-        actionWithdrawTab: 'Settlement',
-        selectActionPrompt: 'Please select either Allocate or Settlement above to proceed.',
+        actionDepositTab: 'Deposit',
+        actionWithdrawTab: 'Withdraw',
+        selectActionPrompt: 'Please select either Deposit or Withdraw above to proceed.',
         depositModalTitle: 'Allocate Funds (USDT)',
-        chooseNetwork: 'Select Transfer Network (Transfer Network):',
+        chooseNetwork: 'Select Transfer Network:',
         netTrxArrival: 'Arrival time: ~2 mins',
         netBnbArrival: 'Arrival time: ~1 min',
         netMinDeposit: 'Min. deposit: 1 USDT',
         walletAddressLabel: 'Platform Deposit Address:',
-        copyBtn: 'Copy Address',
+        addressPendingNotice: 'Secure deposit gateway will be connected soon.',
+        copyBtn: 'Copy',
         qrPlaceholder: 'Scan Deposit QR',
         depositWarningText: 'Note: This entry is registered as a new independent Lot with an active 90-day retention cycle. After the cycle, the base balance is completely available.',
         withdrawModalTitle: 'Account Settlement (USDT)',
@@ -44,11 +45,22 @@ const walletI18n = {
         withdrawPrincipalTab: 'Settle Matured Base',
         withdrawAmountLabel: 'Amount (USDT):',
         destAddressLabel: 'Destination Wallet Address (USDT - TRC20/BEP20):',
-        estimatedFee: 'Estimated Processing/Network Fee:',
-        feeTierLabel: 'Applied Fee Tier:',
+        profitHoldDuration: 'Holding Duration:',
+        daysUnit: 'Days',
+        commissionFeeRate: 'Processing Fee Rate:',
+        commissionAmount: 'Fee Deduction:',
         netReceive: 'Net Amount You Receive:',
         confirmWithdrawBtn: 'Confirm Settlement',
-        feeTierExplanation: 'Yield settlement fee schedule: <10 days disallowed; 10-15 days: 5%; 15-25 days: 3%; 25-35 days: 1%; >35 days: 0%. Matured base carries a flat 5% processing fee after 90 days.',
+        matrixTitle: 'Processing Fee Schedule:',
+        principalFeeNote: 'Matured base balance settlement carries a fixed 5% processing fee after 90 days.',
+        tiers: [
+            { label: 'Under 10 days:', val: 'Disallowed (Error)', isErr: true },
+            { label: 'Between 10 to 15 days:', val: '5% Fee' },
+            { label: 'Between 15 to 25 days:', val: '3% Fee' },
+            { label: 'Between 25 to 35 days:', val: '1% Fee' },
+            { label: 'Between 35 to 50 days:', val: '0% (Free)', isGreen: true },
+            { label: 'Over 50 days:', val: '0% + 3% Bonus', isGreen: true }
+        ],
         txHistoryTitle: 'Transaction History',
         txHistorySub: 'Complete records of allocations, yield settlements, and processed balances.',
         filterAllTypes: 'All Transaction Types',
@@ -79,11 +91,10 @@ const walletI18n = {
         nextPage: 'Next',
         pageInfo: 'Page {cur} of {total}',
         tierBlockedUnder10: 'Under 10 days (Disallowed)',
-        tierFree: '0% (Free)',
         feeTierFixedPrincipal: '5% (Fixed Base)',
         errConnection: 'Network connection error with backend server.',
         errInvalidAmount: 'Please enter a valid amount.',
-        errInsufficientBalance: 'Entered amount exceeds your available balance.'
+        errInsufficientBalance: 'Amount exceeds available balance.'
     },
     fr: {
         dir: 'ltr',
@@ -98,21 +109,22 @@ const walletI18n = {
         walletOverviewSub: 'Gérez vos allocations, règlements de rendements et soldes disponibles.',
         totalActiveCapital: 'Base Active Totale',
         lockedPrincipal: 'Base allouée :',
-        unlockedPrincipal: 'Base libérée :',
-        withdrawableProfit: 'Solde Disponible pour Règlement',
+        unlockedPrincipal: 'Solde de base libéré',
+        withdrawableProfit: 'Disponible',
         tenPercentMetBadge: 'Condition de 10% respectée',
         tenPercentNotMetBadge: 'Moins de 10% requis',
         processingTimeNotice: 'Traitement sous 1 à 12 heures ouvrables.',
         ruleTenPercentText: "Condition de 10% d'accumulation requise pour le règlement",
-        actionDepositTab: 'Allouer des fonds',
-        actionWithdrawTab: 'Règlement',
-        selectActionPrompt: 'Veuillez sélectionner Allouer ou Règlement ci-dessus pour continuer.',
+        actionDepositTab: 'Dépôt',
+        actionWithdrawTab: 'Retrait',
+        selectActionPrompt: 'Veuillez sélectionner Dépôt ou Retrait ci-dessus pour continuer.',
         depositModalTitle: 'Allocation de fonds (USDT)',
-        chooseNetwork: 'Choisir le réseau de transfert :',
+        chooseNetwork: 'Choisir le réseau :',
         netTrxArrival: "Temps d'arrivée : ~2 min",
         netBnbArrival: "Temps d'arrivée : ~1 min",
         netMinDeposit: 'Dépôt min. : 1 USDT',
-        walletAddressLabel: 'Adresse de dépôt de la plateforme :',
+        walletAddressLabel: 'Adresse de dépôt :',
+        addressPendingNotice: 'La passerelle de dépôt sera bientôt active.',
         copyBtn: 'Copier',
         qrPlaceholder: 'QR Code Dépôt',
         depositWarningText: 'Remarque : Cette opération constitue un nouveau Lot soumis à un cycle de 90 jours. Après cette période, le solde de base est totalement disponible.',
@@ -121,11 +133,22 @@ const walletI18n = {
         withdrawPrincipalTab: 'Régler le solde libéré',
         withdrawAmountLabel: 'Montant (USDT) :',
         destAddressLabel: 'Adresse de destination (TRC20/BEP20) :',
-        estimatedFee: 'Frais estimés :',
-        feeTierLabel: 'Palier de frais appliqué :',
+        profitHoldDuration: 'Durée de rétention :',
+        daysUnit: 'Jours',
+        commissionFeeRate: 'Taux de frais de traitement :',
+        commissionAmount: 'Frais déduits :',
         netReceive: 'Montant net reçu :',
         confirmWithdrawBtn: 'Confirmer le règlement',
-        feeTierExplanation: 'Frais identiques au calendrier : <10 j non autorisé ; 10-15 j 5% ; 15-25 j 3% ; 25-35 j 1% ; >35 j 0%. Solde libéré : 5% fixe.',
+        matrixTitle: 'Barème des frais de traitement :',
+        principalFeeNote: 'Le règlement du solde de base libéré après 90 jours comporte des frais fixes de 5%.',
+        tiers: [
+            { label: 'Moins de 10 jours :', val: 'Interdit (Erreur)', isErr: true },
+            { label: 'Entre 10 et 15 jours :', val: '5% Frais' },
+            { label: 'Entre 15 et 25 jours :', val: '3% Frais' },
+            { label: 'Entre 25 et 35 jours :', val: '1% Frais' },
+            { label: 'Entre 35 et 50 jours :', val: '0% (Gratuit)', isGreen: true },
+            { label: 'Plus de 50 jours :', val: '0% + 3% Bonus', isGreen: true }
+        ],
         txHistoryTitle: 'Historique des transactions',
         txHistorySub: 'Historique complet des allocations, règlements et libérations.',
         filterAllTypes: 'Tous les types',
@@ -150,13 +173,12 @@ const walletI18n = {
         typeDeposit: 'Allocation',
         typeWithdrawProfit: 'Règlement Rendement',
         typeWithdrawPrincipal: 'Règlement Base',
-        copiedNotice: 'Copié dans le presse-papiers !',
-        withdrawSuccess: 'Demande de règlement transmise avec succès.',
+        copiedNotice: 'Copié !',
+        withdrawSuccess: 'Demande de règlement transmise.',
         prevPage: 'Précédent',
         nextPage: 'Suivant',
         pageInfo: 'Page {cur} sur {total}',
         tierBlockedUnder10: 'Moins de 10 jours (Interdit)',
-        tierFree: '0% (Gratuit)',
         feeTierFixedPrincipal: '5% (Base libérée)',
         errConnection: 'Erreur de connexion au serveur.',
         errInvalidAmount: 'Veuillez saisir un montant valide.',
@@ -175,34 +197,46 @@ const walletI18n = {
         walletOverviewSub: 'Управление распределениями, расчетом доходности и базовым балансом.',
         totalActiveCapital: 'Всего активной базы',
         lockedPrincipal: 'Выделенная база:',
-        unlockedPrincipal: 'Освобожденная база:',
-        withdrawableProfit: 'Баланс к расчету',
+        unlockedPrincipal: 'Освобожденный базовый баланс',
+        withdrawableProfit: 'Доступно',
         tenPercentMetBadge: 'Условие 10% выполнено',
         tenPercentNotMetBadge: 'Менее 10% накопления',
         processingTimeNotice: 'Обработка от 1 до 12 рабочих часов.',
         ruleTenPercentText: 'Условие накопления минимум 10% для расчета',
-        actionDepositTab: 'Пополнить счет',
-        actionWithdrawTab: 'Заявка на расчет',
-        selectActionPrompt: 'Пожалуйста, выберите операцию распределения или расчета выше.',
+        actionDepositTab: 'Пополнить',
+        actionWithdrawTab: 'Вывод',
+        selectActionPrompt: 'Пожалуйста, выберите операцию пополнения или вывода выше.',
         depositModalTitle: 'Пополнение счета (USDT)',
-        chooseNetwork: 'Выберите сеть перевода:',
+        chooseNetwork: 'Выберите сеть:',
         netTrxArrival: 'Время зачисления: ~2 мин',
         netBnbArrival: 'Время зачисления: ~1 мин',
         netMinDeposit: 'Мин. депозит: 1 USDT',
-        walletAddressLabel: 'Адрес платформы для депозита:',
+        walletAddressLabel: 'Адрес для депозита:',
+        addressPendingNotice: 'Шлюз кошелька будет подключен в ближайшее время.',
         copyBtn: 'Копировать',
         qrPlaceholder: 'QR код депозита',
         depositWarningText: 'Внимание: Эта операция регистрируется как отдельный лот с циклом удержания 90 дней. По истечении срока базовый баланс полностью доступен.',
         withdrawModalTitle: 'Заявка на расчет (USDT)',
         withdrawProfitTab: 'Расчет доходности',
-        withdrawPrincipalTab: 'Расчет базового баланса',
+        withdrawPrincipalTab: 'Расчет основного баланса',
         withdrawAmountLabel: 'Сумма (USDT):',
         destAddressLabel: 'Адрес кошелька (TRC20/BEP20):',
-        estimatedFee: 'Комиссия обработки:',
-        feeTierLabel: 'Примененный уровень комиссии:',
+        profitHoldDuration: 'Период удержания:',
+        daysUnit: 'Дней',
+        commissionFeeRate: 'Комиссия за обработку:',
+        commissionAmount: 'Сумма комиссии:',
         netReceive: 'Сумма к получению:',
         confirmWithdrawBtn: 'Подтвердить расчет',
-        feeTierExplanation: 'Комиссия расчета доходности: <10 дн. блок; 10-15 дн. 5%; 15-25 дн. 3%; 25-35 дн. 1%; >35 дн. 0%. Разблокированная база: 5% фикс.',
+        matrixTitle: 'Шкала комиссий за обработку:',
+        principalFeeNote: 'Расчет освобожденного базового баланса после 90 дней имеет фиксированную комиссию 5%.',
+        tiers: [
+            { label: 'Менее 10 дней:', val: 'Запрещено (Ошибка)', isErr: true },
+            { label: 'От 10 до 15 дней:', val: '5% Комиссия' },
+            { label: 'От 15 до 25 дней:', val: '3% Комиссия' },
+            { label: 'От 25 до 35 дней:', val: '1% Комиссия' },
+            { label: 'От 35 до 50 дней:', val: '0% (Бесплатно)', isGreen: true },
+            { label: 'Более 50 дней:', val: '0% + 3% Бонус', isGreen: true }
+        ],
         txHistoryTitle: 'История транзакций',
         txHistorySub: 'Полный журнал операций распределения, расчета доходности и баланса.',
         filterAllTypes: 'Все типы операций',
@@ -227,13 +261,12 @@ const walletI18n = {
         typeDeposit: 'Распределение',
         typeWithdrawProfit: 'Расчет доходности',
         typeWithdrawPrincipal: 'Расчет базы',
-        copiedNotice: 'Скопировано в буфер обмена!',
-        withdrawSuccess: 'Заявка на расчет успешно отправлена.',
+        copiedNotice: 'Скопировано!',
+        withdrawSuccess: 'Заявка на расчет отправлена.',
         prevPage: 'Назад',
         nextPage: 'Вперед',
         pageInfo: 'Стр. {cur} из {total}',
         tierBlockedUnder10: 'Менее 10 дней (Запрещено)',
-        tierFree: '0% (Бесплатно)',
         feeTierFixedPrincipal: '5% (Фикс. база)',
         errConnection: 'Ошибка подключения к серверу.',
         errInvalidAmount: 'Пожалуйста, введите корректную сумму.',
@@ -252,21 +285,22 @@ const walletI18n = {
         walletOverviewSub: 'إدارة عمليات التخصيص، تسوية العوائد والأرصدة المحررة.',
         totalActiveCapital: 'إجمالي الرصيد النشط',
         lockedPrincipal: 'الرصيد المخصص:',
-        unlockedPrincipal: 'الرصيد المحرر:',
-        withdrawableProfit: 'الرصيد المتاح للتسوية',
+        unlockedPrincipal: 'الرصيد الأساسي المحرر',
+        withdrawableProfit: 'رصيد متاح',
         tenPercentMetBadge: 'شرط 10% مكتمل',
         tenPercentNotMetBadge: 'أقل من 10% كحد أدنى',
         processingTimeNotice: 'تتم معالجة الطلبات خلال 1 إلى 12 ساعة عمل.',
         ruleTenPercentText: 'شرط بلوغ 10% كحد أدنى للتسوية',
-        actionDepositTab: 'تخصيص رصيد',
-        actionWithdrawTab: 'طلب تسوية',
-        selectActionPrompt: 'يرجى تحديد خيار التخصيص أو التسوية أعلاه للمتابعة.',
+        actionDepositTab: 'إيداع',
+        actionWithdrawTab: 'سحب',
+        selectActionPrompt: 'يرجى تحديد خيار الإيداع أو السحب أعلاه للمتابعة.',
         depositModalTitle: 'تخصيص رصيد (USDT)',
-        chooseNetwork: 'اختر شبكة التحويل:',
+        chooseNetwork: 'اختر الشبكة:',
         netTrxArrival: 'وقت الوصول: ~2 دقيقة',
         netBnbArrival: 'وقت الوصول: ~1 دقيقة',
         netMinDeposit: 'الحد الأدنى للإيداع: 1 USDT',
-        walletAddressLabel: 'عنوان الإيداع المخصص:',
+        walletAddressLabel: 'عنوان الإيداع:',
+        addressPendingNotice: 'سيتم ربط بوابة المحفظة قريباً.',
         copyBtn: 'نسخ',
         qrPlaceholder: 'رمز QR للإيداع',
         depositWarningText: 'تنبيه: يُسجل هذا التخصيص كدفعة مستقلة (Lot) مع دورة تشغيلية لمدة 90 يومًا. بعد انتهاء الدورة، يصبح الرصيد متاحاً بالكامل.',
@@ -275,11 +309,22 @@ const walletI18n = {
         withdrawPrincipalTab: 'تسوية الرصيد المحرر',
         withdrawAmountLabel: 'المبلغ (USDT):',
         destAddressLabel: 'عنوان المحفظة المستلمة:',
-        estimatedFee: 'الرسوم المقدرة:',
-        feeTierLabel: 'شريحة الرسوم المطبقة:',
+        profitHoldDuration: 'مدة الاحتفاظ:',
+        daysUnit: 'يوم',
+        commissionFeeRate: 'نسبة رسوم المعالجة:',
+        commissionAmount: 'مبلغ الرسوم:',
         netReceive: 'المبلغ الصافي المستلم:',
         confirmWithdrawBtn: 'تأكيد التسوية',
-        feeTierExplanation: 'رسوم تسوية العائد مطابقة للجدول: أقل من 10 أيام غير متاح؛ 10-15 يوم: 5%؛ 15-25 يوم: 3%؛ 25-35 يوم: 1%؛ أكثر من 35 يوم: 0%. الرصيد المحرر: رسوم ثابتة 5%.',
+        matrixTitle: 'جدول رسوم المعالجة:',
+        principalFeeNote: 'تخضع تسوية الرصيد الأساسي المحرر بعد 90 يوماً لرسوم ثابتة قدرها 5%.',
+        tiers: [
+            { label: 'أقل من 10 أيام:', val: 'غير مسموح (خطأ)', isErr: true },
+            { label: 'بين 10 و 15 يوماً:', val: '5% رسوم' },
+            { label: 'بين 15 و 25 يوماً:', val: '3% رسوم' },
+            { label: 'بين 25 و 35 يوماً:', val: '1% رسوم' },
+            { label: 'بين 35 و 50 يوماً:', val: '0% (مجاناً)', isGreen: true },
+            { label: 'أكثر من 50 يوماً:', val: '0% + 3% مكافأة', isGreen: true }
+        ],
         txHistoryTitle: 'سجل المعاملات',
         txHistorySub: 'سجل شامل لعمليات التخصيص، تسوية العوائد والرصيد الأساسي.',
         filterAllTypes: 'جميع أنواع المعاملات',
@@ -310,7 +355,6 @@ const walletI18n = {
         nextPage: 'التالي',
         pageInfo: 'صفحة {cur} من {total}',
         tierBlockedUnder10: 'أقل من 10 أيام (غير مسموح)',
-        tierFree: '0% (مجاناً)',
         feeTierFixedPrincipal: '5% (الرصيد المحرر)',
         errConnection: 'خطأ في الاتصال بالخادم.',
         errInvalidAmount: 'يرجى إدخال مبلغ صحيح.',
@@ -329,21 +373,22 @@ const walletI18n = {
         walletOverviewSub: 'مدیریت تراکنش‌های تخصیص، تسویه بازدهی و آزادسازی موجودی پایه',
         totalActiveCapital: 'کل موجودی پایه فعال',
         lockedPrincipal: 'موجودی پایه تخصیص‌یافته:',
-        unlockedPrincipal: 'موجودی پایه آزادشده:',
-        withdrawableProfit: 'موجودی در دسترس تسویه',
+        unlockedPrincipal: 'موجودی پایه آزادشده',
+        withdrawableProfit: 'قابل تسویه',
         tenPercentMetBadge: 'شرط ۱۰٪ محقق شده',
         tenPercentNotMetBadge: 'کمتر از ۱۰٪ نصاب',
         processingTimeNotice: 'زمان بررسی و پردازش درخواست‌های تسویه بین ۱ الی ۱۲ ساعت کاری می‌باشد.',
         ruleTenPercentText: 'شرط حداقل ۱۰٪ انباشت جهت ثبت تسویه',
-        actionDepositTab: 'شارژ حساب / تخصیص',
-        actionWithdrawTab: 'درخواست تسویه',
-        selectActionPrompt: 'لطفاً برای انجام عملیات، یکی از گزینه‌های تخصیص یا تسویه را انتخاب نمایید.',
+        actionDepositTab: 'واریز',
+        actionWithdrawTab: 'برداشت',
+        selectActionPrompt: 'لطفاً برای انجام عملیات، یکی از گزینه‌های واریز یا برداشت را انتخاب نمایید.',
         depositModalTitle: 'شارژ حساب / تخصیص جدید (USDT)',
-        chooseNetwork: 'انتخاب شبکه انتقال (Transfer Network):',
+        chooseNetwork: 'انتخاب شبکه انتقال:',
         netTrxArrival: 'زمان رسیدن: ~۲ دقیقه',
         netBnbArrival: 'زمان رسیدن: ~۱ دقیقه',
         netMinDeposit: 'حداقل واریز: 1 USDT',
         walletAddressLabel: 'آدرس اختصاصی واریز:',
+        addressPendingNotice: 'درگاه اختصاصی کیف‌پول به زودی فعال و متصل می‌گردد.',
         copyBtn: 'کپی آدرس',
         qrPlaceholder: 'QR Code واریز',
         depositWarningText: 'توجه: این تخصیص به عنوان یک لات (Lot) جدید ثبت شده و چرخه ۹۰‌روزه اختصاصی آن فعال می‌گردد. پس از پایان دوره، موجودی پایه کاملاً آزاد و در دسترس خواهد بود.',
@@ -352,11 +397,22 @@ const walletI18n = {
         withdrawPrincipalTab: 'تسویه موجودی پایه آزادشده',
         withdrawAmountLabel: 'مبلغ تسویه (USDT):',
         destAddressLabel: 'آدرس کیف‌پول مقصد (USDT - TRC20/BEP20):',
-        estimatedFee: 'کارمزد پردازش و شبکه:',
-        feeTierLabel: 'نرخ کارمزد اعمال‌شده:',
+        profitHoldDuration: 'مدت زمان چرخه فعال:',
+        daysUnit: 'روز',
+        commissionFeeRate: 'کارمزد پردازش:',
+        commissionAmount: 'مبلغ پردازش:',
         netReceive: 'مبلغ خالص دریافتی شما:',
         confirmWithdrawBtn: 'تایید و ثبت تسویه',
-        feeTierExplanation: 'کارمزد تسویه بازدهی طبق جدول دوره‌ای اعمال می‌شود: زیر ۱۰ روز مجاز نیست؛ ۱۰-۱۵ روز ۵٪؛ ۱۵-۲۵ روز ۳٪؛ ۲۵-۳۵ روز ۱٪؛ بیش از ۳۵ روز رایگان (۰٪). کارمزد تسویه موجودی پایه آزادشده بعد از ۹۰ روز به صورت ثابت ۵٪ می‌باشد.',
+        matrixTitle: 'قوانین پردازش سیستم:',
+        principalFeeNote: 'کارمزد تسویه موجودی پایه آزادشده بعد از ۹۰ روز به صورت ثابت ۵٪ می‌باشد.',
+        tiers: [
+            { label: 'کمتر از ۱۰ روز:', val: 'غیرمجاز (خطا)', isErr: true },
+            { label: 'بین ۱۰ تا ۱۵ روز:', val: '۵٪ کارمزد' },
+            { label: 'بین ۱۵ تا ۲۵ روز:', val: '۳٪ کارمزد' },
+            { label: 'بین ۲۵ تا ۳۵ روز:', val: '۱٪ کارمزد' },
+            { label: 'بین ۳۵ تا ۵۰ روز:', val: '۰٪ (رایگان)', isGreen: true },
+            { label: 'بیش از ۵۰ روز:', val: '۰٪ + ۳٪ پاداش', isGreen: true }
+        ],
         txHistoryTitle: 'تاریخچه تراکنش‌های سیستم',
         txHistorySub: 'فهرست کامل تخصیص‌ها، تسویه بازدهی و سوابق عملیاتی',
         filterAllTypes: 'همه انواع تراکنش',
@@ -382,12 +438,11 @@ const walletI18n = {
         typeWithdrawProfit: 'تسویه بازدهی',
         typeWithdrawPrincipal: 'تسویه موجودی پایه',
         copiedNotice: 'در حافظه کپی شد!',
-        withdrawSuccess: 'درخواست تسویه با موفقیت ثبت شد.',
+        withdrawSuccess: 'درخواست تسویه شما با موفقیت ثبت شد.',
         prevPage: 'قبلی',
         nextPage: 'بعدی',
         pageInfo: 'صفحه {cur} از {total}',
         tierBlockedUnder10: 'کمتر از ۱۰ روز (غیرمجاز)',
-        tierFree: '۰٪ (رایگان)',
         feeTierFixedPrincipal: '۵٪ (ثابت موجودی پایه)',
         errConnection: 'خطا در برقراری ارتباط با سرور.',
         errInvalidAmount: 'لطفاً یک مبلغ معتبر وارد کنید.',
@@ -467,10 +522,23 @@ const prevPageBtn = document.getElementById('prevPageBtn');
 const nextPageBtn = document.getElementById('nextPageBtn');
 const paginationInfo = document.getElementById('paginationInfo');
 
-const depositAddresses = {
-    TRC20: 'T9yD14Nj9j7xAB4dbGeiX9h82kL90XmnZa',
-    BEP20: '0x71C8fb8613375776419707255146614f2430b321'
-};
+function normalizeEnglishDecimal(raw) {
+    if (raw === null || raw === undefined) return '';
+    const mapDigits = {
+        '۰': '0', '۱': '1', '۲': '2', '۳': '3', '۴': '4',
+        '۵': '5', '۶': '6', '۷': '7', '۸': '8', '۹': '9',
+        '٠': '0', '١': '1', '٢': '2', '٣': '3', '٤': '4',
+        '٥': '5', '٦': '6', '٧': '7', '٨': '8', '٩': '9',
+        '٫': '.', ',': '.'
+    };
+    let str = String(raw).replace(/[۰-۹٠-٩٫,]/g, ch => mapDigits[ch] || ch);
+    str = str.replace(/[^0-9.]/g, '');
+    const parts = str.split('.');
+    if (parts.length > 2) {
+        str = parts[0] + '.' + parts.slice(1).join('');
+    }
+    return str;
+}
 
 function showToast(message, isError = false) {
     if (!toastNotification) return;
@@ -482,18 +550,26 @@ function showToast(message, isError = false) {
 }
 window.showToast = showToast;
 
-function getProfitWithdrawalFeeRate(days) {
+function renderWithdrawRulesMatrix() {
+    const matrixList = document.getElementById('withdrawMatrixList');
     const dict = walletI18n[currentLanguage] || walletI18n.en;
-    if (days < 10) {
-        return { feePercent: 0, isBlocked: true, label: dict.tierBlockedUnder10 };
-    } else if (days >= 10 && days < 15) {
-        return { feePercent: 0.05, isBlocked: false, label: '5%' };
-    } else if (days >= 15 && days < 25) {
-        return { feePercent: 0.03, isBlocked: false, label: '3%' };
-    } else if (days >= 25 && days < 35) {
-        return { feePercent: 0.01, isBlocked: false, label: '1%' };
-    } else {
-        return { feePercent: 0.00, isBlocked: false, label: dict.tierFree };
+
+    if (matrixList && Array.isArray(dict.tiers)) {
+        matrixList.innerHTML = '';
+        dict.tiers.forEach(tier => {
+            const li = document.createElement('li');
+            let valBadge = `<strong>${tier.val}</strong>`;
+            if (tier.isErr) valBadge = `<span class="badge-red">${tier.val}</span>`;
+            else if (tier.isGreen) valBadge = `<strong class="text-green">${tier.val}</strong>`;
+
+            li.innerHTML = `<span>${tier.label}</span> ${valBadge}`;
+            matrixList.appendChild(li);
+        });
+    }
+
+    const txtHoldDays = document.getElementById('txtHoldDays');
+    if (txtHoldDays) {
+        txtHoldDays.textContent = `${walletUser.daysSinceLastAction} ${dict.daysUnit}`;
     }
 }
 
@@ -581,6 +657,7 @@ function setLanguage(lang) {
 
     if (langDropdown) langDropdown.classList.remove('open');
     updateFilterDropdownLabels();
+    renderWithdrawRulesMatrix();
     updateWalletBalances();
     calculateWithdrawal();
     renderTransactionsTable();
@@ -681,24 +758,8 @@ document.querySelectorAll('.network-card').forEach(card => {
     card.addEventListener('click', function () {
         document.querySelectorAll('.network-card').forEach(c => c.classList.remove('active'));
         this.classList.add('active');
-        const net = this.getAttribute('data-network');
-        const addrDisplay = document.getElementById('depositAddressDisplay');
-        if (addrDisplay && depositAddresses[net]) {
-            addrDisplay.textContent = depositAddresses[net];
-        }
     });
 });
-
-const copyDepBtn = document.getElementById('copyDepositAddrBtn');
-if (copyDepBtn) {
-    copyDepBtn.addEventListener('click', () => {
-        const addr = document.getElementById('depositAddressDisplay').textContent.trim();
-        navigator.clipboard.writeText(addr).then(() => {
-            const dict = walletI18n[currentLanguage] || walletI18n.en;
-            showToast(dict.copiedNotice, false);
-        });
-    });
-}
 
 if (tabWithdrawProfit) {
     tabWithdrawProfit.addEventListener('click', () => {
@@ -723,20 +784,31 @@ if (tabWithdrawPrincipal) {
 if (setMaxAmountBtn) {
     setMaxAmountBtn.addEventListener('click', () => {
         if (withdrawAmountInput) {
-            withdrawAmountInput.value = currentWithdrawType === 'profit' ? walletUser.withdrawableProfit : walletUser.unlockedPrincipal;
+            const maxVal = currentWithdrawType === 'profit' ? walletUser.withdrawableProfit : walletUser.unlockedPrincipal;
+            withdrawAmountInput.value = normalizeEnglishDecimal(maxVal);
         }
         calculateWithdrawal();
     });
 }
 
-if (withdrawAmountInput) withdrawAmountInput.addEventListener('input', calculateWithdrawal);
+if (withdrawAmountInput) {
+    withdrawAmountInput.addEventListener('input', () => {
+        const cleaned = normalizeEnglishDecimal(withdrawAmountInput.value);
+        if (withdrawAmountInput.value !== cleaned) {
+            withdrawAmountInput.value = cleaned;
+        }
+        calculateWithdrawal();
+    });
+}
+
 if (withdrawAddressInput) withdrawAddressInput.addEventListener('input', calculateWithdrawal);
 
 function calculateWithdrawal() {
     if (!withdrawAmountInput || !withdrawAddressInput) return;
-    const amount = parseFloat(withdrawAmountInput.value) || 0;
+    const amount = parseFloat(normalizeEnglishDecimal(withdrawAmountInput.value)) || 0;
     const address = withdrawAddressInput.value.trim();
-    let fee = 0;
+    let feeAmount = 0;
+    let bonusAmount = 0;
     let net = 0;
     let isValid = false;
 
@@ -748,22 +820,83 @@ function calculateWithdrawal() {
     const dict = walletI18n[currentLanguage] || walletI18n.en;
 
     if (currentWithdrawType === 'profit') {
-        const tier = getProfitWithdrawalFeeRate(walletUser.daysSinceLastAction);
-        if (feeTierValue) feeTierValue.textContent = tier.label;
+        const days = walletUser.daysSinceLastAction;
+        let feePercent = 0;
+        let bonusPercent = 0;
+        let isAllowed = true;
 
-        if (amount > 0) {
-            fee = amount * tier.feePercent;
-            net = Math.max(0, amount - fee);
+        if (days < 10) {
+            isAllowed = false;
+            feePercent = 0;
+        } else if (days >= 10 && days < 15) {
+            feePercent = 5;
+        } else if (days >= 15 && days < 25) {
+            feePercent = 3;
+        } else if (days >= 25 && days < 35) {
+            feePercent = 1;
+        } else if (days >= 35 && days <= 50) {
+            feePercent = 0;
+        } else if (days > 50) {
+            feePercent = 0;
+            bonusPercent = 3;
         }
 
-        if (!tier.isBlocked && isTenPercentMet && amount > 0 && amount <= walletUser.withdrawableProfit && address.length > 5) {
+        feeAmount = (amount * feePercent) / 100;
+        bonusAmount = (amount * bonusPercent) / 100;
+        net = Math.max(0, amount - feeAmount + bonusAmount);
+
+        if (feeTierValue) {
+            feeTierValue.classList.remove('text-green', 'text-red', 'text-yellow');
+            if (!isAllowed) {
+                feeTierValue.textContent = dict.tierBlockedUnder10;
+                feeTierValue.classList.add('text-red');
+            } else if (bonusPercent > 0) {
+                feeTierValue.textContent = `+${bonusPercent}%`;
+                feeTierValue.classList.add('text-green');
+            } else if (feePercent > 0) {
+                feeTierValue.textContent = `-${feePercent}%`;
+                feeTierValue.classList.add('text-red');
+            } else {
+                feeTierValue.textContent = '0%';
+            }
+        }
+
+        if (modalFeeValue) {
+            modalFeeValue.classList.remove('text-green', 'text-red');
+            if (bonusPercent > 0) {
+                modalFeeValue.textContent = `+$${bonusAmount.toFixed(2)}`;
+                modalFeeValue.classList.add('text-green');
+            } else if (feePercent > 0) {
+                modalFeeValue.textContent = `-$${feeAmount.toFixed(2)}`;
+                modalFeeValue.classList.add('text-red');
+            } else {
+                modalFeeValue.textContent = '$0.00';
+            }
+        }
+
+        if (isAllowed && isTenPercentMet && amount > 0 && amount <= walletUser.withdrawableProfit && address.length > 5) {
             isValid = true;
         }
     } else {
-        if (feeTierValue) feeTierValue.textContent = dict.feeTierFixedPrincipal;
+        if (feeTierValue) {
+            feeTierValue.classList.remove('text-green', 'text-red', 'text-yellow');
+            feeTierValue.textContent = dict.feeTierFixedPrincipal;
+            feeTierValue.classList.add('text-yellow');
+        }
+
         if (amount > 0) {
-            fee = amount * 0.05;
-            net = Math.max(0, amount - fee);
+            feeAmount = amount * 0.05;
+            net = Math.max(0, amount - feeAmount);
+        }
+
+        if (modalFeeValue) {
+            modalFeeValue.classList.remove('text-green', 'text-red');
+            if (feeAmount > 0) {
+                modalFeeValue.textContent = `-$${feeAmount.toFixed(2)}`;
+                modalFeeValue.classList.add('text-red');
+            } else {
+                modalFeeValue.textContent = '$0.00';
+            }
         }
 
         if (amount > 0 && amount <= walletUser.unlockedPrincipal && address.length > 5) {
@@ -771,14 +904,13 @@ function calculateWithdrawal() {
         }
     }
 
-    if (modalFeeValue) modalFeeValue.textContent = `$${fee.toFixed(2)}`;
     if (modalNetReceive) modalNetReceive.textContent = `$${net.toFixed(2)}`;
     if (confirmWithdrawBtn) confirmWithdrawBtn.disabled = !isValid;
 }
 
 if (confirmWithdrawBtn) {
     confirmWithdrawBtn.addEventListener('click', async () => {
-        const amount = parseFloat(withdrawAmountInput.value);
+        const amount = parseFloat(normalizeEnglishDecimal(withdrawAmountInput.value));
         const destAddr = withdrawAddressInput.value.trim();
         const net = destAddr.startsWith('0x') ? 'BEP20' : 'TRC20';
         const dict = walletI18n[currentLanguage] || walletI18n.en;
@@ -972,10 +1104,15 @@ async function fetchWalletOverview() {
     } catch (e) {
         sessionUser = {};
     }
-    const currentUserId = sessionUser.userId || sessionUser.id || localStorage.getItem('user_id') || '';
+    const currentUserId = sessionUser.userId || sessionUser.id || localStorage.getItem('user_id') || sessionStorage.getItem('user_id') || '';
+
+    if (!currentUserId) {
+        window.location.href = 'index.html';
+        return;
+    }
 
     const baseApi = resolveApiUrl('/api/wallet/overview');
-    const queryUrl = currentUserId ? `${baseApi}?user_id=${encodeURIComponent(currentUserId)}` : baseApi;
+    const queryUrl = `${baseApi}?user_id=${encodeURIComponent(currentUserId)}`;
 
     try {
         const res = await fetch(queryUrl, {
@@ -986,6 +1123,11 @@ async function fetchWalletOverview() {
             },
             credentials: 'include'
         });
+
+        if (res.status === 401) {
+            window.location.href = 'index.html';
+            return;
+        }
 
         if (res.ok) {
             const data = await res.json();
@@ -1006,6 +1148,7 @@ async function fetchWalletOverview() {
         console.warn('Wallet fetch notice:', e);
     }
 
+    renderWithdrawRulesMatrix();
     updateWalletBalances();
     calculateWithdrawal();
     renderTransactionsTable();
