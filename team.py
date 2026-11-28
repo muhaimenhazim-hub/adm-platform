@@ -92,7 +92,7 @@ def get_current_user_id():
 def settle_team_commissions_and_maturation(cursor, conn, current_date, is_released):
     """
     موتور خودکار محاسبه کمیسیون ۵ سطح شبکه و اعمال قانون بلوغ ۱۰ روزه:
-    ۱. محاسبه کمیسیون روزانه عملکرد تیم رأس ساعت ۲۱:۰۰ افغانستان و افزودن به مجموع کل سودها (total_lifetime_profit)
+    ۱. محاسبه کمیسیون روزانه عملکرد تیم رأس ساعت ۲۱:۰۰ افغانستان فقط برای اعضایی که پیش از ساعت ۲۱:۰۰ همان روز سرمایه‌گذاری کرده باشند، و افزودن به مجموع کل سودها (total_lifetime_profit)
     ۲. انتقال کلیه پاداش‌ها (سود روزانه، کمیسیون تیمی و پاداش رفرال) پس از سپری شدن ۱۰ روز به موجودی قابل برداشت (withdrawable_profit)
     """
     # افزودن ستون is_matured به جدول referral_commissions در صورت عدم وجود
@@ -103,58 +103,79 @@ def settle_team_commissions_and_maturation(cursor, conn, current_date, is_releas
     except Exception:
         pass
 
+    cursor.execute("SELECT NOW() AS db_now, UTC_TIMESTAMP() AS db_utc")
+    tz_row = cursor.fetchone()
+    db_offset = tz_row['db_now'] - tz_row['db_utc']
+
     latest_released_date = current_date if is_released else (current_date - timedelta(days=1))
     check_start_date = current_date - timedelta(days=45)
     commission_rates = {1: 10.0, 2: 5.0, 3: 3.0, 4: 2.0, 5: 1.0}
     has_changes = False
 
-    # ۱. بررسی و ثبت کمیسیون‌های روزانه برای روزهای تسویه شده که هنوز ثبت نشده‌اند
+    cursor.execute("""
+        SELECT u.id, u.referred_by, b.active_capital,
+               COALESCE(
+                   (SELECT MIN(il.start_date) FROM investment_lots il WHERE il.user_id = u.id AND il.status IN ('locked', 'unlocked')),
+                   (SELECT MIN(t.created_at) FROM transactions t WHERE t.user_id = u.id AND t.type = 'deposit' AND t.status = 'completed' AND t.net_amount > 0 AND (t.admin_note IS NULL OR t.admin_note NOT LIKE 'Manual %%' OR t.admin_note LIKE 'Manual CREDIT on active_capital%%'))
+               ) AS invest_start
+        FROM users u
+        JOIN user_balances b ON u.id = b.user_id
+        WHERE b.active_capital >= 50.00 
+          AND u.kyc_status = 'verified'
+    """)
+    members = cursor.fetchall()
+
+    # ۱. بررسی و ثبت کمیسیون‌های روزانه برای روزهای تسویه‌شده که عضو پیش از ۲۱:۰۰ افغانستان سرمایه‌گذاری داشته است
     curr = check_start_date
     while curr <= latest_released_date:
         d_str = curr.strftime('%Y-%m-%d')
         daily_rate, _ = get_or_create_daily_rate(cursor, curr)
 
-        # بررسی آیا برای این تاریخ کمیسیون تیمی روزانه ثبت شده است یا خیر
-        cursor.execute("SELECT COUNT(*) as cnt FROM referral_commissions WHERE type = 'DAILY' AND DATE(created_at) = %s", (d_str,))
-        already_processed = cursor.fetchone()['cnt'] > 0
+        release_aft = datetime(curr.year, curr.month, curr.day, 21, 0, 0, tzinfo=AFT_TZ)
+        release_db = release_aft.astimezone(timezone.utc).replace(tzinfo=None) + db_offset
+        record_dt = datetime(curr.year, curr.month, curr.day, 21, 0, 0)
 
-        if not already_processed:
-            cursor.execute("""
-                SELECT u.id, u.referred_by, b.active_capital
-                FROM users u
-                JOIN user_balances b ON u.id = b.user_id
-                WHERE b.active_capital >= 50.00 
-                  AND u.kyc_status = 'verified'
-                  AND DATE(u.created_at) <= %s
-            """, (d_str,))
-            members = cursor.fetchall()
+        for member in members:
+            m_inv_start = member.get('invest_start')
+            if not m_inv_start or m_inv_start > release_db:
+                continue
 
-            record_dt = datetime(curr.year, curr.month, curr.day, 21, 0, 0)
+            m_id = member['id']
+            m_cap = float(member['active_capital'])
+            curr_ref = member['referred_by']
 
-            for member in members:
-                m_id = member['id']
-                m_cap = float(member['active_capital'])
-                curr_ref = member['referred_by']
+            for level in range(1, 6):
+                if not curr_ref:
+                    break
 
-                for level in range(1, 6):
-                    if not curr_ref:
-                        break
+                cursor.execute("""
+                    SELECT u.id, u.referred_by, u.kyc_status, b.active_capital,
+                           COALESCE(
+                               (SELECT MIN(il.start_date) FROM investment_lots il WHERE il.user_id = u.id AND il.status IN ('locked', 'unlocked')),
+                               (SELECT MIN(t.created_at) FROM transactions t WHERE t.user_id = u.id AND t.type = 'deposit' AND t.status = 'completed' AND t.net_amount > 0 AND (t.admin_note IS NULL OR t.admin_note NOT LIKE 'Manual %%' OR t.admin_note LIKE 'Manual CREDIT on active_capital%%'))
+                           ) AS invest_start
+                    FROM users u
+                    LEFT JOIN user_balances b ON u.id = b.user_id
+                    WHERE u.referral_code = %s
+                """, (curr_ref,))
+                leader = cursor.fetchone()
+                if not leader:
+                    break
 
+                l_id = leader['id']
+                l_cap = float(leader['active_capital'] or 0.0)
+                l_kyc = leader['kyc_status']
+                l_inv_start = leader.get('invest_start')
+
+                if l_kyc == 'verified' and l_cap >= 50.00 and l_inv_start and l_inv_start <= release_db:
                     cursor.execute("""
-                        SELECT u.id, u.referred_by, u.kyc_status, b.active_capital
-                        FROM users u
-                        LEFT JOIN user_balances b ON u.id = b.user_id
-                        WHERE u.referral_code = %s
-                    """, (curr_ref,))
-                    leader = cursor.fetchone()
-                    if not leader:
-                        break
+                        SELECT COUNT(*) AS cnt FROM referral_commissions
+                        WHERE leader_id = %s AND (member_id = %s OR downline_user_id = %s)
+                          AND type = 'DAILY' AND DATE(created_at) = %s
+                    """, (l_id, m_id, m_id, d_str))
+                    already_done = (cursor.fetchone() or {}).get('cnt', 0) > 0
 
-                    l_id = leader['id']
-                    l_cap = float(leader['active_capital'] or 0.0)
-                    l_kyc = leader['kyc_status']
-
-                    if l_kyc == 'verified' and l_cap >= 50.00:
+                    if not already_done:
                         is_capped = 1 if m_cap > l_cap else 0
                         calc_cap = min(m_cap, l_cap)
                         capped_profit = calc_cap * (daily_rate / 100.0)
@@ -165,9 +186,9 @@ def settle_team_commissions_and_maturation(cursor, conn, current_date, is_releas
                         if comm_amount > 0:
                             cursor.execute("""
                                 INSERT INTO referral_commissions 
-                                (leader_id, member_id, generation, type, member_capital, applied_rate, amount, is_capped, is_matured, created_at)
-                                VALUES (%s, %s, %s, 'DAILY', %s, %s, %s, %s, 0, %s)
-                            """, (l_id, m_id, f"L{level}", m_cap, rate_pct, comm_amount, is_capped, record_dt))
+                                (leader_id, downline_user_id, member_id, user_id, generation_level, generation, type, member_capital, applied_rate, amount, is_capped, is_matured, created_at)
+                                VALUES (%s, %s, %s, %s, %s, %s, 'DAILY', %s, %s, %s, %s, 0, %s)
+                            """, (l_id, m_id, m_id, m_id, level, f"L{level}", m_cap, rate_pct, comm_amount, is_capped, record_dt))
 
                             # افزایش مجموع بازدهی کل (total_lifetime_profit) در دیتابیس
                             cursor.execute("""
@@ -177,7 +198,7 @@ def settle_team_commissions_and_maturation(cursor, conn, current_date, is_releas
                             """, (comm_amount, l_id))
                             has_changes = True
 
-                    curr_ref = leader['referred_by']
+                curr_ref = leader['referred_by']
 
         curr += timedelta(days=1)
 
@@ -258,7 +279,7 @@ def get_team_overview():
                        COALESCE(b.active_capital, 0.00) AS active_capital,
                        b.updated_at AS balance_updated_at,
                        (SELECT MAX(il.start_date) FROM investment_lots il WHERE il.user_id = u.id AND il.status IN ('locked', 'unlocked')) AS lot_invest_date,
-                       (SELECT MAX(t.created_at) FROM transactions t WHERE t.user_id = u.id AND t.type = 'deposit' AND t.status = 'completed') AS tx_invest_date
+                       (SELECT MAX(t.created_at) FROM transactions t WHERE t.user_id = u.id AND t.type = 'deposit' AND t.status = 'completed' AND t.net_amount > 0 AND (t.admin_note IS NULL OR t.admin_note NOT LIKE 'Manual %%' OR t.admin_note LIKE 'Manual CREDIT on active_capital%%')) AS tx_invest_date
                 FROM users u
                 LEFT JOIN user_balances b ON u.id = b.user_id
                 ORDER BY u.id DESC
@@ -337,6 +358,7 @@ def get_team_overview():
             today_referral_income = 0.00
             today_date_str = current_aft_date.strftime('%Y-%m-%d')
             tx_list = []
+            date_rates_cache = {today_date_str: daily_rate}
 
             curr_month_year = current_aft_date.year
             curr_month_num = current_aft_date.month
@@ -364,7 +386,8 @@ def get_team_overview():
                     amt = float(tx.get('amount') or 0.0)
                     created_at = tx.get('created_at')
                     tx_date_str = created_at.strftime('%Y-%m-%d') if isinstance(created_at, datetime) else str(created_at or '')[:10]
-                    tx_type = str(tx.get('type') or '').upper()
+                    raw_type = str(tx.get('type') or '').upper()
+                    tx_type = 'DIRECT' if raw_type in ('DIRECT', 'FIRST_DEPOSIT') else 'DAILY'
 
                     if is_eligible:
                         # در صورتی که کمیسیون روزانه مربوط به امروز باشد و هنوز ساعت ۲۱:۰۰ نشده باشد، تا ساعت ۲۱ در انتظار می‌ماند
@@ -397,6 +420,17 @@ def get_team_overview():
                                 if not (tx_date_str == today_date_str and not is_released):
                                     generations[gen_key]['dailyComm'] += amt
 
+                    tx_rate = daily_rate
+                    if tx_type == 'DAILY' and tx_date_str:
+                        if tx_date_str not in date_rates_cache:
+                            try:
+                                tx_d_obj = datetime.strptime(tx_date_str, '%Y-%m-%d').date()
+                                r_val, _ = get_or_create_daily_rate(cursor, tx_d_obj)
+                                date_rates_cache[tx_date_str] = r_val
+                            except Exception:
+                                date_rates_cache[tx_date_str] = daily_rate
+                        tx_rate = date_rates_cache[tx_date_str]
+
                     time_str = created_at.strftime("%Y-%m-%d %H:%M") if isinstance(created_at, datetime) else str(created_at or '')
 
                     tx_list.append({
@@ -405,9 +439,9 @@ def get_team_overview():
                         "email": tx.get('email') or "",
                         "phone": tx.get('phone') or "",
                         "gen": str(tx.get('generation') or 'L1'),
-                        "type": tx.get('type') or 'DIRECT',
+                        "type": tx_type,
                         "memberCapital": float(tx.get('member_capital') or 0.0),
-                        "memberDailyProfit": round(float(tx.get('member_capital') or 0.0) * (daily_rate / 100.0), 2) if tx_type == 'DAILY' else 0.00,
+                        "memberDailyProfit": round(float(tx.get('member_capital') or 0.0) * (tx_rate / 100.0), 2) if tx_type == 'DAILY' else 0.00,
                         "appliedRate": f"{float(tx.get('applied_rate') or 0.0):.1f}%",
                         "amount": amt if is_eligible else 0.00,
                         "isCapped": bool(tx.get('is_capped', False)),
@@ -492,7 +526,6 @@ def process_direct_bonus():
     try:
         conn = get_db()
         with conn.cursor() as cursor:
-            # بررسی ایجاد ستون is_matured
             try:
                 cursor.execute("ALTER TABLE referral_commissions ADD COLUMN is_matured TINYINT(1) DEFAULT 0")
                 conn.commit()
@@ -500,17 +533,17 @@ def process_direct_bonus():
                 pass
 
             cursor.execute("""
-                SELECT COUNT(*) as cnt FROM transactions 
-                WHERE user_id = %s AND type = 'deposit' AND status = 'completed'
-            """, (member_id,))
-            dep_count = cursor.fetchone()['cnt']
-            if dep_count > 1:
-                return jsonify({"status": "ignored", "message": "Bonus only applies to the FIRST deposit"}), 200
+                SELECT COUNT(*) as cnt FROM referral_commissions
+                WHERE (member_id = %s OR downline_user_id = %s)
+                  AND type IN ('DIRECT', 'first_deposit')
+            """, (member_id, member_id))
+            if cursor.fetchone()['cnt'] > 0:
+                return jsonify({"status": "ignored", "message": "Bonus only applies once for the first investment"}), 200
 
-            cursor.execute("SELECT id, referred_by FROM users WHERE id = %s", (member_id,))
+            cursor.execute("SELECT id, referred_by, kyc_status FROM users WHERE id = %s", (member_id,))
             current = cursor.fetchone()
-            if not current or not current.get('referred_by'):
-                return jsonify({"status": "success", "message": "No upline leader"}), 200
+            if not current or current.get('kyc_status') != 'verified' or not current.get('referred_by'):
+                return jsonify({"status": "success", "message": "No verified downline or upline leader"}), 200
 
             rates = {1: 8.0, 2: 2.0, 3: 1.0}
             curr_ref_code = current['referred_by']
@@ -543,9 +576,9 @@ def process_direct_bonus():
                     if bonus > 0:
                         cursor.execute("""
                             INSERT INTO referral_commissions 
-                            (leader_id, member_id, generation, type, member_capital, applied_rate, amount, is_capped, is_matured, created_at)
-                            VALUES (%s, %s, %s, 'DIRECT', %s, %s, %s, %s, 0, NOW())
-                        """, (leader_id, member_id, f"L{level}", deposit_amount, rate, bonus, is_capped))
+                            (leader_id, downline_user_id, member_id, user_id, generation_level, generation, type, member_capital, applied_rate, amount, is_capped, is_matured, created_at)
+                            VALUES (%s, %s, %s, %s, %s, %s, 'DIRECT', %s, %s, %s, %s, 0, NOW())
+                        """, (leader_id, member_id, member_id, member_id, level, f"L{level}", deposit_amount, rate, bonus, is_capped))
 
                         # افزودن مستقیم به مجموع کل بازدهی‌ها (مجموعه مفادها)
                         cursor.execute("""
@@ -553,11 +586,6 @@ def process_direct_bonus():
                             SET total_lifetime_profit = total_lifetime_profit + %s
                             WHERE user_id = %s
                         """, (bonus, leader_id))
-
-                        cursor.execute("""
-                            INSERT INTO transactions (tx_id, user_id, type, amount, fee, net_amount, network, status, created_at)
-                            VALUES (CONCAT('TX-REF-', UNIX_TIMESTAMP(), '-', %s), %s, 'referral_bonus', %s, 0.00, %s, 'INTERNAL', 'completed', NOW())
-                        """, (leader_id, leader_id, bonus, bonus))
 
                 curr_ref_code = leader['referred_by']
 

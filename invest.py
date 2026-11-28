@@ -16,23 +16,23 @@ from config import get_db
 
 invest_bp = Blueprint('invest_bp', __name__, url_prefix='/api/invest')
 
+AFT_TZ = timezone(timedelta(hours=4, minutes=30))
+
 def get_profit_cycle_state():
     """
-    محاسبه دقیق وضعیت چرخه سود روزانه:
-    - روز جهانی از ساعت 00:00 UTC آغاز می‌شود.
-    - زمان آزادسازی سود روزانه ساعت 21:00 به وقت افغانستان (معادل 16:30 UTC) است.
-    - بین 00:00 تا 16:30 UTC: سود در حالت در حال پردازش / در انتظار (Pending) قرار دارد.
-    - از 16:30 تا 23:59:59 UTC (ساعت 21:00 تا 04:30 صبح افغانستان): سود آزاد (Released) است.
-    - با ورود به روز جدید جهانی (00:00 UTC)، چرخه مجدداً برای روز جاری به حالت در انتظار می‌رود.
+    محاسبه دقیق وضعیت چرخه سود روزانه بر اساس ساعت رسمی افغانستان (UTC+4:30):
+    - زمان آزادسازی سود روزانه ساعت ۲۱:۰۰ به وقت افغانستان (معادل ۱۶:۳۰ UTC) است.
+    - بین 00:00 تا 20:59:59 افغانستان: سود در حالت در حال پردازش / در انتظار (Pending) قرار دارد.
+    - از ساعت ۲۱:۰۰ تا ۲۳:۵۹:۵۹ افغانستان: سود روز جاری آزاد (Released) است.
     """
-    utc_now = datetime.now(timezone.utc)
-    current_utc_date = utc_now.date()
-    release_threshold_utc = datetime(
-        current_utc_date.year, current_utc_date.month, current_utc_date.day,
-        16, 30, 0, tzinfo=timezone.utc
+    aft_now = datetime.now(AFT_TZ)
+    current_aft_date = aft_now.date()
+    release_threshold_aft = datetime(
+        current_aft_date.year, current_aft_date.month, current_aft_date.day,
+        21, 0, 0, tzinfo=AFT_TZ
     )
-    is_released = utc_now >= release_threshold_utc
-    return current_utc_date, is_released, utc_now
+    is_released = aft_now >= release_threshold_aft
+    return current_aft_date, is_released, aft_now
 
 def get_deterministic_daily_rate(date_obj):
     """
@@ -82,7 +82,18 @@ def get_investment_data():
         conn = get_db()
         with conn.cursor() as cursor:
             current_date, is_released, _ = get_profit_cycle_state()
+
+            try:
+                from home import settle_daily_yields
+                settle_daily_yields(cursor, conn, current_date, is_released)
+            except Exception:
+                pass
+
             daily_rate, is_distributed_db = get_or_create_daily_rate(cursor, current_date)
+
+            cursor.execute("SELECT NOW() AS db_now, UTC_TIMESTAMP() AS db_utc")
+            tz_row = cursor.fetchone()
+            db_offset = tz_row['db_now'] - tz_row['db_utc']
 
             sql_user = """
                 SELECT u.id, u.role, u.kyc_status,
@@ -91,7 +102,11 @@ def get_investment_data():
                        COALESCE(b.unlocked_principal, 0.00) AS unlocked_principal,
                        COALESCE(b.withdrawable_profit, 0.00) AS withdrawable_profit,
                        COALESCE(b.total_lifetime_profit, 0.00) AS total_lifetime_profit,
-                       COALESCE(b.last_profit_action_date, u.created_at) AS last_action
+                       COALESCE(b.last_profit_action_date, u.created_at) AS last_action,
+                       COALESCE(
+                           (SELECT MIN(il.start_date) FROM investment_lots il WHERE il.user_id = u.id AND il.status IN ('locked', 'unlocked')),
+                           (SELECT MIN(t.created_at) FROM transactions t WHERE t.user_id = u.id AND t.type = 'deposit' AND t.status = 'completed' AND t.net_amount > 0 AND (t.admin_note IS NULL OR t.admin_note NOT LIKE 'Manual %%' OR t.admin_note LIKE 'Manual CREDIT on active_capital%%'))
+                       ) AS invest_start
                 FROM users u
                 LEFT JOIN user_balances b ON u.id = b.user_id
                 WHERE u.id = %s
@@ -104,6 +119,7 @@ def get_investment_data():
 
             active_cap = float(user['active_capital'] or 0.0)
             kyc_status = user['kyc_status']
+            invest_start = user.get('invest_start')
             has_investment = (active_cap >= 50.00 and kyc_status == 'verified')
 
             today_profit = round((active_cap * daily_rate) / 100.0, 2) if has_investment else 0.00
@@ -112,9 +128,9 @@ def get_investment_data():
             accumulated_profit = float(user['total_lifetime_profit'] or 0.0)
             available_profit = float(user['withdrawable_profit'] or 0.0)
 
-            # با آزادسازی در ساعت ۹ شب، سود روزانه به «مجموع سودهای انباشته» اضافه می‌شود
-            # اما موجودی سود فعلی (قابل برداشت/ترکیب) تنها شامل سودهای بالغ ۱۰ روزه است
-            if is_released and has_investment and not is_distributed_db:
+            today_release_aft = datetime(current_date.year, current_date.month, current_date.day, 21, 0, 0, tzinfo=AFT_TZ)
+            today_release_db = today_release_aft.astimezone(timezone.utc).replace(tzinfo=None) + db_offset
+            if is_released and has_investment and not is_distributed_db and invest_start and invest_start <= today_release_db:
                 accumulated_profit = round(accumulated_profit + today_profit, 2)
 
             last_action_date = user['last_action']
@@ -149,21 +165,26 @@ def get_investment_data():
                 d = current_date - timedelta(days=i)
                 d_str = d.strftime('%Y-%m-%d')
                 r, _ = get_or_create_daily_rate(cursor, d)
-                day_amt = round((active_cap * r) / 100.0, 2) if has_investment else 0.00
+
+                d_release_aft = datetime(d.year, d.month, d.day, 21, 0, 0, tzinfo=AFT_TZ)
+                d_release_db = d_release_aft.astimezone(timezone.utc).replace(tzinfo=None) + db_offset
+                eligible_on_day = bool(has_investment and invest_start and invest_start <= d_release_db)
+
+                day_amt = round((active_cap * r) / 100.0, 2) if eligible_on_day else 0.00
                 
                 if i == 0:
                     profit_history.append({
                         'date': d_str,
                         'rate': r,
                         'amount': day_amt,
-                        'credited': is_released
+                        'credited': is_released if eligible_on_day else False
                     })
                 else:
                     profit_history.append({
                         'date': d_str,
                         'rate': r,
                         'amount': day_amt,
-                        'credited': True
+                        'credited': eligible_on_day
                     })
 
             return jsonify({

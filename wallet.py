@@ -125,9 +125,9 @@ def get_current_user_id():
 def settle_daily_yields(cursor, conn, current_date, is_released):
     """
     موتور تسویه روزانه و اعمال قانون بلوغ ۱۰ روزه برای کلیه درآمدها در صفحه کیف‌پول:
-    ۱. واریز سودهای روزانه و کمیسیون‌های تیمی رأس ساعت ۲۱:۰۰ افغانستان به مجموع کل بازدهی (total_lifetime_profit)
+    ۱. واریز سودهای روزانه رأس ساعت ۲۱:۰۰ افغانستان به مجموع کل بازدهی (total_lifetime_profit) فقط برای اعضایی که پیش از ۲۱:۰۰ همان روز سرمایه‌گذاری کرده باشند
     ۲. انتقال سودهای روزانه سپری شده بیش از ۱۰ روز به سود قابل برداشت (withdrawable_profit)
-    ۳. انتقال کمیسیون‌های تیمی و پاداش‌های رفرال سپری شده بیش از ۱۰ روز به سود قابل برداشت (withdrawable_profit)
+    ۳. اجرای موتور رسمی کمیسیون ۵ سطحی شبکه و بلوغ ۱۰ روزه کمیسیون‌ها
     """
     try:
         cursor.execute("ALTER TABLE daily_yield_rates ADD COLUMN is_matured TINYINT(1) DEFAULT 0")
@@ -141,99 +141,92 @@ def settle_daily_yields(cursor, conn, current_date, is_released):
     except Exception:
         pass
 
+    cursor.execute("SELECT NOW() AS db_now, UTC_TIMESTAMP() AS db_utc")
+    tz_row = cursor.fetchone()
+    db_offset = tz_row['db_now'] - tz_row['db_utc']
+
     latest_released_date = current_date if is_released else (current_date - timedelta(days=1))
-    check_start_date = current_date - timedelta(days=45)
+    latest_str = latest_released_date.strftime('%Y-%m-%d')
     has_changes = False
 
-    # ۱. تسویه سود روزانه و کمیسیون تیمی به مجموع بازدهی کل
-    curr = check_start_date
-    while curr <= latest_released_date:
-        d_str = curr.strftime('%Y-%m-%d')
-        rate, is_distributed = get_or_create_daily_rate(cursor, curr)
+    get_or_create_daily_rate(cursor, current_date)
+    get_or_create_daily_rate(cursor, current_date - timedelta(days=1))
 
-        if not is_distributed:
-            cursor.execute("""
-                UPDATE user_balances b
-                JOIN users u ON u.id = b.user_id
-                SET b.total_lifetime_profit = b.total_lifetime_profit + ROUND((b.active_capital * %s) / 100.0, 2)
-                WHERE b.active_capital >= 50.00
-                  AND u.kyc_status = 'verified'
-                  AND DATE(u.created_at) <= %s
-            """, (rate, d_str))
+    # ۱. تسویه سود روزانه شخصی به مجموع بازدهی کل
+    cursor.execute("""
+        SELECT yield_date, rate_percent 
+        FROM daily_yield_rates 
+        WHERE yield_date <= %s AND is_distributed = 0
+        ORDER BY yield_date ASC
+    """, (latest_str,))
+    unsettled_days = cursor.fetchall()
 
-            try:
-                cursor.execute("""
-                    UPDATE user_balances parent_bal
-                    JOIN (
-                        SELECT parent.id AS parent_id,
-                               ROUND(SUM((child_bal.active_capital * %s / 100.0) * 0.10), 2) AS team_comm
-                        FROM users child
-                        JOIN users parent ON child.referred_by = parent.referral_code
-                        JOIN user_balances child_bal ON child.id = child_bal.user_id
-                        WHERE child_bal.active_capital >= 50.00
-                          AND child.kyc_status = 'verified'
-                          AND DATE(child.created_at) <= %s
-                        GROUP BY parent.id
-                    ) team_calc ON parent_bal.user_id = team_calc.parent_id
-                    SET parent_bal.total_lifetime_profit = parent_bal.total_lifetime_profit + team_calc.team_comm
-                """, (rate, d_str))
-            except Exception:
-                pass
+    for day_rec in unsettled_days:
+        d_obj = day_rec['yield_date'] if isinstance(day_rec['yield_date'], date) else datetime.strptime(str(day_rec['yield_date'])[:10], '%Y-%m-%d').date()
+        d_str = d_obj.strftime('%Y-%m-%d')
+        rate = float(day_rec['rate_percent'])
 
-            cursor.execute("UPDATE daily_yield_rates SET is_distributed = 1 WHERE yield_date = %s", (d_str,))
-            has_changes = True
+        release_aft = datetime(d_obj.year, d_obj.month, d_obj.day, 21, 0, 0, tzinfo=AFT_TZ)
+        release_db = release_aft.astimezone(timezone.utc).replace(tzinfo=None) + db_offset
+        release_db_str = release_db.strftime('%Y-%m-%d %H:%M:%S')
 
-        curr += timedelta(days=1)
+        cursor.execute("""
+            UPDATE user_balances b
+            JOIN users u ON u.id = b.user_id
+            SET b.total_lifetime_profit = b.total_lifetime_profit + ROUND((b.active_capital * %s) / 100.0, 2)
+            WHERE b.active_capital >= 50.00
+              AND u.kyc_status = 'verified'
+              AND COALESCE(
+                  (SELECT MIN(il.start_date) FROM investment_lots il WHERE il.user_id = u.id AND il.status IN ('locked', 'unlocked')),
+                  (SELECT MIN(t.created_at) FROM transactions t WHERE t.user_id = u.id AND t.type = 'deposit' AND t.status = 'completed' AND t.net_amount > 0 AND (t.admin_note IS NULL OR t.admin_note NOT LIKE 'Manual %%' OR t.admin_note LIKE 'Manual CREDIT on active_capital%%'))
+              ) <= %s
+        """, (rate, release_db_str))
+
+        cursor.execute("UPDATE daily_yield_rates SET is_distributed = 1 WHERE yield_date = %s", (d_str,))
+        has_changes = True
 
     # ۲. انتقال سودهای روزانه با قدمت ۱۰ روز یا بیشتر به سود قابل برداشت
-    matured_cutoff = current_date - timedelta(days=10)
-    curr_m = check_start_date
+    matured_cutoff = (current_date - timedelta(days=10)).strftime('%Y-%m-%d')
+    cursor.execute("""
+        SELECT yield_date, rate_percent 
+        FROM daily_yield_rates 
+        WHERE yield_date <= %s AND is_matured = 0
+    """, (matured_cutoff,))
+    unmatured_days = cursor.fetchall()
 
-    while curr_m <= matured_cutoff:
-        d_str = curr_m.strftime('%Y-%m-%d')
-        try:
-            cursor.execute("SELECT rate_percent, is_matured FROM daily_yield_rates WHERE yield_date = %s", (d_str,))
-            row = cursor.fetchone()
-            if row and not row.get('is_matured'):
-                rate = float(row['rate_percent'])
-                cursor.execute("""
-                    UPDATE user_balances b
-                    JOIN users u ON u.id = b.user_id
-                    SET b.withdrawable_profit = b.withdrawable_profit + ROUND((b.active_capital * %s) / 100.0, 2)
-                    WHERE b.active_capital >= 50.00
-                      AND u.kyc_status = 'verified'
-                      AND DATE(u.created_at) <= %s
-                """, (rate, d_str))
+    for m_day in unmatured_days:
+        d_obj = m_day['yield_date'] if isinstance(m_day['yield_date'], date) else datetime.strptime(str(m_day['yield_date'])[:10], '%Y-%m-%d').date()
+        d_str = d_obj.strftime('%Y-%m-%d')
+        rate = float(m_day['rate_percent'])
 
-                cursor.execute("UPDATE daily_yield_rates SET is_matured = 1 WHERE yield_date = %s", (d_str,))
-                has_changes = True
-        except Exception:
-            pass
+        release_aft = datetime(d_obj.year, d_obj.month, d_obj.day, 21, 0, 0, tzinfo=AFT_TZ)
+        release_db = release_aft.astimezone(timezone.utc).replace(tzinfo=None) + db_offset
+        release_db_str = release_db.strftime('%Y-%m-%d %H:%M:%S')
 
-        curr_m += timedelta(days=1)
-
-    # ۳. انتقال کمیسیون‌های تیمی و پاداش‌های رفرال با قدمت ۱۰ روز یا بیشتر به سود قابل برداشت
-    try:
         cursor.execute("""
-            SELECT id, leader_id, amount
-            FROM referral_commissions
-            WHERE is_matured = 0 AND DATEDIFF(NOW(), created_at) >= 10
-        """)
-        matured_comms = cursor.fetchall()
-        for comm in matured_comms:
-            cursor.execute("""
-                UPDATE user_balances
-                SET withdrawable_profit = withdrawable_profit + %s
-                WHERE user_id = %s
-            """, (comm['amount'], comm['leader_id']))
+            UPDATE user_balances b
+            JOIN users u ON u.id = b.user_id
+            SET b.withdrawable_profit = b.withdrawable_profit + ROUND((b.active_capital * %s) / 100.0, 2)
+            WHERE b.active_capital >= 50.00
+              AND u.kyc_status = 'verified'
+              AND COALESCE(
+                  (SELECT MIN(il.start_date) FROM investment_lots il WHERE il.user_id = u.id AND il.status IN ('locked', 'unlocked')),
+                  (SELECT MIN(t.created_at) FROM transactions t WHERE t.user_id = u.id AND t.type = 'deposit' AND t.status = 'completed' AND t.net_amount > 0 AND (t.admin_note IS NULL OR t.admin_note NOT LIKE 'Manual %%' OR t.admin_note LIKE 'Manual CREDIT on active_capital%%'))
+              ) <= %s
+        """, (rate, release_db_str))
 
-            cursor.execute("UPDATE referral_commissions SET is_matured = 1 WHERE id = %s", (comm['id'],))
-            has_changes = True
-    except Exception:
-        pass
+        cursor.execute("UPDATE daily_yield_rates SET is_matured = 1 WHERE yield_date = %s", (d_str,))
+        has_changes = True
 
     if has_changes and conn:
         conn.commit()
+
+    # ۳. اجرای موتور رسمی کمیسیون ۵ سطحی شبکه و بلوغ ۱۰ روزه کمیسیون‌ها
+    try:
+        from team import settle_team_commissions_and_maturation
+        settle_team_commissions_and_maturation(cursor, conn, current_date, is_released)
+    except Exception:
+        pass
 
 @wallet_bp.route('/overview', methods=['GET'])
 def get_wallet_overview():

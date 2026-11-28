@@ -286,6 +286,11 @@ def adjust_balance():
                 VALUES (%s, %s, 'deposit', %s, %s, 'INTERNAL', 'completed', %s, NOW())
             """, (tx_id, user_id, amount, amount if mode == 'credit' else -amount, f"Manual {mode.upper()} on {bucket} by Admin: {reason}"))
 
+            if mode == 'credit' and bucket == 'active_capital':
+                try_distribute_first_deposit_bonus(cursor, conn, user_id, amount)
+
+            conn.commit()
+
             return jsonify({
                 "status": "success",
                 "success": True,
@@ -505,17 +510,87 @@ def approve_deposit():
                 WHERE user_id = %s
             """, (amount, amount, user_id))
 
-            cursor.execute("SELECT COUNT(*) AS c FROM investment_lots WHERE user_id = %s", (user_id,))
-            lot_count = cursor.fetchone()['c']
-
-            if lot_count == 1:
-                distribute_first_deposit_bonus(cursor, user_id, amount)
+            try_distribute_first_deposit_bonus(cursor, conn, user_id, amount)
+            conn.commit()
 
             return jsonify({"status": "success", "success": True, "message": "Deposit approved and 90-day lot created"}), 200
     except Exception as e:
         return jsonify({"status": "error", "success": False, "message": str(e)}), 500
     finally:
         conn.close()
+
+def ensure_referral_matured_col(cursor, conn):
+    try:
+        cursor.execute("ALTER TABLE referral_commissions ADD COLUMN is_matured TINYINT(1) DEFAULT 0")
+        if conn:
+            conn.commit()
+    except Exception:
+        pass
+
+def try_distribute_first_deposit_bonus(cursor, conn, downline_id, fallback_amount=None):
+    """
+    پرداخت آنی پاداش معرفی نخستین سرمایه‌گذاری (L1: 8%, L2: 2%, L3: 1%)
+    فقط در صورتی اجرا می‌شود که:
+    ۱. کاربر زیرمجموعه احراز هویت (verified) داشته باشد و موجودی پایه فعال داشته باشد.
+    ۲. قبلاً برای این کاربر زیرمجموعه پاداش معرفی (DIRECT / first_deposit) ثبت نشده باشد.
+    ۳. به هر لیدر تا ۳ سطح بالاتر (در صورت احراز هویت + حداقل ۵۰ دلار موجودی فعال) با اعمال سقف سرمایه،
+       بلافاصله به مجموع کل بازدهی (total_lifetime_profit) افزوده می‌شود و پس از ۱۰ روز آزاد می‌گردد.
+    """
+    ensure_referral_matured_col(cursor, conn)
+
+    cursor.execute("""
+        SELECT COUNT(*) AS cnt FROM referral_commissions
+        WHERE (member_id = %s OR downline_user_id = %s)
+          AND type IN ('DIRECT', 'first_deposit')
+    """, (downline_id, downline_id))
+    if (cursor.fetchone() or {}).get('cnt', 0) > 0:
+        return
+
+    cursor.execute("""
+        SELECT u.id, u.kyc_status, COALESCE(b.active_capital, 0.0000) AS active_capital
+        FROM users u
+        LEFT JOIN user_balances b ON u.id = b.user_id
+        WHERE u.id = %s
+    """, (downline_id,))
+    downline = cursor.fetchone()
+    if not downline:
+        return
+
+    downline_cap = Decimal(str(downline.get('active_capital') or '0.0000'))
+    if downline.get('kyc_status') != 'verified' or downline_cap < Decimal('50.0000'):
+        return
+
+    deposit_amount = None
+    cursor.execute("""
+        SELECT amount FROM investment_lots
+        WHERE user_id = %s AND source = 'deposit'
+        ORDER BY id ASC LIMIT 1
+    """, (downline_id,))
+    lot_row = cursor.fetchone()
+    if lot_row and Decimal(str(lot_row['amount'])) > Decimal('0.0000'):
+        deposit_amount = Decimal(str(lot_row['amount']))
+
+    if deposit_amount is None:
+        cursor.execute("""
+            SELECT amount FROM transactions
+            WHERE user_id = %s AND type = 'deposit' AND status = 'completed' AND net_amount > 0
+              AND (admin_note IS NULL OR admin_note NOT LIKE 'Manual %%' OR admin_note LIKE 'Manual CREDIT on active_capital%%')
+            ORDER BY id ASC LIMIT 1
+        """, (downline_id,))
+        tx_row = cursor.fetchone()
+        if tx_row and Decimal(str(tx_row['amount'])) > Decimal('0.0000'):
+            deposit_amount = Decimal(str(tx_row['amount']))
+
+    if deposit_amount is None:
+        if fallback_amount is not None and Decimal(str(fallback_amount)) > Decimal('0.0000'):
+            deposit_amount = Decimal(str(fallback_amount))
+        else:
+            deposit_amount = downline_cap
+
+    if deposit_amount <= Decimal('0.0000'):
+        return
+
+    distribute_first_deposit_bonus(cursor, downline_id, deposit_amount)
 
 def distribute_first_deposit_bonus(cursor, downline_id, deposit_amount):
     rates = {1: Decimal('0.0800'), 2: Decimal('0.0200'), 3: Decimal('0.0100')}
@@ -540,21 +615,21 @@ def distribute_first_deposit_bonus(cursor, downline_id, deposit_amount):
 
         if leader['kyc_status'] == 'verified' and leader_cap >= Decimal('50.0000'):
             capped_amount = min(deposit_amount, leader_cap)
+            is_capped = 1 if deposit_amount > leader_cap else 0
             comm_rate = rates[level]
-            comm_amount = capped_amount * comm_rate
+            comm_amount = round(capped_amount * comm_rate, 2)
 
-            if comm_amount > Decimal('0.0000'):
+            if comm_amount > Decimal('0.00'):
                 cursor.execute("""
                     UPDATE user_balances
-                    SET withdrawable_profit = withdrawable_profit + %s,
-                        total_lifetime_profit = total_lifetime_profit + %s
+                    SET total_lifetime_profit = total_lifetime_profit + %s
                     WHERE user_id = %s
-                """, (comm_amount, comm_amount, leader_id))
+                """, (comm_amount, leader_id))
 
                 cursor.execute("""
-                    INSERT INTO referral_commissions (leader_id, downline_user_id, member_id, user_id, generation_level, generation, type, base_amount, member_capital, leader_active_cap, capped_amount, commission_rate, applied_rate, commission_amount, amount, is_capped, created_at)
-                    VALUES (%s, %s, %s, %s, %s, %s, 'first_deposit', %s, %s, %s, %s, %s, %s, %s, %s, 0, NOW())
-                """, (leader_id, downline_id, downline_id, leader_id, level, f"L{level}", deposit_amount, deposit_amount, leader_cap, capped_amount, comm_rate, float(comm_rate*100), comm_amount, comm_amount))
+                    INSERT INTO referral_commissions (leader_id, downline_user_id, member_id, user_id, generation_level, generation, type, base_amount, member_capital, leader_active_cap, capped_amount, commission_rate, applied_rate, commission_amount, amount, is_capped, is_matured, created_at)
+                    VALUES (%s, %s, %s, %s, %s, %s, 'DIRECT', %s, %s, %s, %s, %s, %s, %s, %s, %s, 0, NOW())
+                """, (leader_id, downline_id, downline_id, downline_id, level, f"L{level}", deposit_amount, deposit_amount, leader_cap, capped_amount, comm_rate, float(comm_rate*100), comm_amount, comm_amount, is_capped))
 
         curr_id = leader_id
 
@@ -667,6 +742,9 @@ def approve_kyc():
             """, (note, admin_id, kyc_id))
 
             cursor.execute("UPDATE users SET kyc_status = 'verified' WHERE id = %s", (user_id,))
+
+            try_distribute_first_deposit_bonus(cursor, conn, user_id)
+            conn.commit()
 
             return jsonify({"status": "success", "success": True, "message": "KYC approved and user verified successfully"}), 200
     except Exception as e:
@@ -809,9 +887,20 @@ def set_yield_rate():
 def execute_distribution():
     afghan_now = get_afghanistan_datetime()
     today = afghan_now.date()
+    today_str = today.strftime('%Y-%m-%d')
     conn = get_db()
     try:
         with conn.cursor() as cursor:
+            ensure_referral_matured_col(cursor, conn)
+
+            cursor.execute("SELECT NOW() AS db_now, UTC_TIMESTAMP() AS db_utc")
+            tz_row = cursor.fetchone()
+            db_offset = tz_row['db_now'] - tz_row['db_utc']
+
+            aft_tz = timezone(timedelta(hours=4, minutes=30))
+            release_aft = datetime(today.year, today.month, today.day, 21, 0, 0, tzinfo=aft_tz)
+            release_db = release_aft.astimezone(timezone.utc).replace(tzinfo=None) + db_offset
+
             cursor.execute("SELECT * FROM daily_yield_rates WHERE yield_date = %s FOR UPDATE", (today,))
             rate_rec = cursor.fetchone()
 
@@ -826,12 +915,20 @@ def execute_distribution():
             rate_multiplier = rate_percent / Decimal('100')
 
             cursor.execute("""
-                SELECT u.id, u.uid, b.active_capital
+                SELECT u.id, u.uid, b.active_capital,
+                       COALESCE(
+                           (SELECT MIN(il.start_date) FROM investment_lots il WHERE il.user_id = u.id AND il.status IN ('locked', 'unlocked')),
+                           (SELECT MIN(t.created_at) FROM transactions t WHERE t.user_id = u.id AND t.type = 'deposit' AND t.status = 'completed' AND t.net_amount > 0 AND (t.admin_note IS NULL OR t.admin_note NOT LIKE 'Manual %%' OR t.admin_note LIKE 'Manual CREDIT on active_capital%%'))
+                       ) AS invest_start
                 FROM users u
                 JOIN user_balances b ON u.id = b.user_id
                 WHERE u.kyc_status = 'verified' AND b.active_capital >= 50.0000
             """)
-            eligible_users = cursor.fetchall()
+            all_eligible = cursor.fetchall()
+            eligible_users = [
+                u for u in all_eligible
+                if u.get('invest_start') and u['invest_start'] <= release_db
+            ]
 
             mlm_rates = {
                 1: Decimal('0.1000'),
@@ -840,6 +937,8 @@ def execute_distribution():
                 4: Decimal('0.0200'),
                 5: Decimal('0.0100')
             }
+
+            record_dt = datetime(today.year, today.month, today.day, 21, 0, 0)
 
             for user in eligible_users:
                 u_id = user['id']
@@ -871,21 +970,28 @@ def execute_distribution():
                     l_cap = Decimal(str(lb['active_capital'])) if lb else Decimal('0.0000')
 
                     if leader['kyc_status'] == 'verified' and l_cap >= Decimal('50.0000'):
-                        capped_basis = min(u_cap, l_cap)
-                        leader_rate = mlm_rates[gen]
-                        comm = round((capped_basis * rate_multiplier) * leader_rate, 4)
+                        cursor.execute("""
+                            SELECT COUNT(*) AS cnt FROM referral_commissions
+                            WHERE leader_id = %s AND (member_id = %s OR downline_user_id = %s)
+                              AND type = 'DAILY' AND DATE(created_at) = %s
+                        """, (l_id, u_id, u_id, today_str))
+                        if (cursor.fetchone() or {}).get('cnt', 0) == 0:
+                            capped_basis = min(u_cap, l_cap)
+                            is_capped = 1 if u_cap > l_cap else 0
+                            leader_rate = mlm_rates[gen]
+                            comm = round((capped_basis * rate_multiplier) * leader_rate, 2)
 
-                        if comm > Decimal('0.0000'):
-                            cursor.execute("""
-                                UPDATE user_balances
-                                SET total_lifetime_profit = total_lifetime_profit + %s
-                                WHERE user_id = %s
-                            """, (comm, l_id))
+                            if comm > Decimal('0.00'):
+                                cursor.execute("""
+                                    UPDATE user_balances
+                                    SET total_lifetime_profit = total_lifetime_profit + %s
+                                    WHERE user_id = %s
+                                """, (comm, l_id))
 
-                            cursor.execute("""
-                                INSERT INTO referral_commissions (leader_id, downline_user_id, member_id, user_id, generation_level, generation, type, base_amount, member_capital, leader_active_cap, capped_amount, commission_rate, applied_rate, commission_amount, amount, is_capped, created_at)
-                                VALUES (%s, %s, %s, %s, %s, %s, 'DAILY', %s, %s, %s, %s, %s, %s, %s, %s, 0, NOW())
-                            """, (l_id, u_id, u_id, l_id, gen, f"L{gen}", daily_profit, u_cap, l_cap, capped_basis, leader_rate, float(leader_rate*100), comm, comm))
+                                cursor.execute("""
+                                    INSERT INTO referral_commissions (leader_id, downline_user_id, member_id, user_id, generation_level, generation, type, base_amount, member_capital, leader_active_cap, capped_amount, commission_rate, applied_rate, commission_amount, amount, is_capped, is_matured, created_at)
+                                    VALUES (%s, %s, %s, %s, %s, %s, 'DAILY', %s, %s, %s, %s, %s, %s, %s, %s, %s, 0, %s)
+                                """, (l_id, u_id, u_id, u_id, gen, f"L{gen}", daily_profit, u_cap, l_cap, capped_basis, leader_rate, float(leader_rate*100), comm, comm, is_capped, record_dt))
 
                     curr_downline = l_id
 
@@ -894,6 +1000,7 @@ def execute_distribution():
                 SET is_distributed = 1, distributed_at = NOW() 
                 WHERE yield_date = %s
             """, (today,))
+            conn.commit()
 
             return jsonify({
                 "status": "success",
