@@ -2,7 +2,7 @@
 """
 ADM Platform - Real-Time Free HD Wallet Deposit Watcher
 Monitors BOTH Tron (TRC20 USDT) and BNB Smart Chain (BEP20 USDT) 24/7.
-Scans contract events in batches (100% free, supports hundreds+ daily txns).
+Uses 100% free public JSON-RPC nodes (zero API key needed, zero HTTP 429).
 """
 
 import logging
@@ -19,11 +19,15 @@ logging.basicConfig(
 )
 log = logging.getLogger("adm-watcher")
 
-TRON_USDT_CONTRACT = "TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t"
-TRONGRID_URL = f"https://api.trongrid.io/v1/contracts/{TRON_USDT_CONTRACT}/events"
+TRANSFER_TOPIC = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+
+TRON_USDT_EVM_HEX = "0xa614f803b6fd780986a42c78ec9c7f77e6ded13c"
+TRON_RPCS = [
+    "https://tron-rpc.publicnode.com/jsonrpc",
+]
+TRON_CONFIRMATIONS = 19
 
 BSC_USDT_CONTRACT = "0x55d398326f99059fF775485246999027B3197955"
-TRANSFER_TOPIC = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
 BSC_RPCS = [
     "https://bsc-dataseed.binance.org/",
     "https://bsc-dataseed1.defibit.io/",
@@ -31,6 +35,7 @@ BSC_RPCS = [
     "https://bsc-rpc.publicnode.com",
 ]
 BSC_CONFIRMATIONS = 12
+
 MIN_DEPOSIT_USDT = Decimal("1.0")
 POLL_INTERVAL_SECONDS = 8
 
@@ -70,6 +75,8 @@ def credit_user_deposit(conn, user_id: int, network: str, to_address: str, from_
     tx_hash_clean = tx_hash.strip()
     if network == "BEP20":
         tx_hash_clean = tx_hash_clean.lower()
+    elif network == "TRC20" and tx_hash_clean.startswith("0x"):
+        tx_hash_clean = tx_hash_clean[2:]
 
     conn.autocommit(False)
     try:
@@ -145,11 +152,11 @@ def credit_user_deposit(conn, user_id: int, network: str, to_address: str, from_
         return False
 
 
-def bsc_rpc_call(method: str, params: list):
+def rpc_call(rpc_urls: list, method: str, params: list):
     payload = {"jsonrpc": "2.0", "id": 1, "method": method, "params": params}
-    for url in BSC_RPCS:
+    for url in rpc_urls:
         try:
-            r = requests.post(url, json=payload, timeout=10)
+            r = requests.post(url, json=payload, timeout=12)
             if r.status_code == 200:
                 data = r.json()
                 if "result" in data and data["result"] is not None:
@@ -159,26 +166,26 @@ def bsc_rpc_call(method: str, params: list):
     return None
 
 
-def scan_bep20(conn, bep20_map):
-    if not bep20_map:
+def scan_evm_usdt(conn, network: str, rpc_urls: list, contract_addr: str, decimals: int, confirmations: int, chunk_size: int, addr_map: dict):
+    if not addr_map:
         return
 
-    latest_hex = bsc_rpc_call("eth_blockNumber", [])
+    latest_hex = rpc_call(rpc_urls, "eth_blockNumber", [])
     if not latest_hex:
-        log.warning("[BEP20] Unable to fetch latest block from BSC RPCs")
+        log.warning(f"[{network}] Unable to fetch latest block from RPCs")
         return
 
     latest_block = int(latest_hex, 16)
-    safe_block = max(0, latest_block - BSC_CONFIRMATIONS)
+    safe_block = max(0, latest_block - confirmations)
 
     with conn.cursor() as cursor:
-        cursor.execute("SELECT last_block FROM blockchain_sync_state WHERE network = 'BEP20'")
+        cursor.execute("SELECT last_block FROM blockchain_sync_state WHERE network = %s", (network,))
         row = cursor.fetchone()
         if not row or not row.get("last_block"):
             start_block = max(0, safe_block - 20)
             cursor.execute(
-                "INSERT INTO blockchain_sync_state (network, last_block) VALUES ('BEP20', %s) ON DUPLICATE KEY UPDATE last_block = VALUES(last_block)",
-                (start_block,),
+                "INSERT INTO blockchain_sync_state (network, last_block) VALUES (%s, %s) ON DUPLICATE KEY UPDATE last_block = VALUES(last_block)",
+                (network, start_block),
             )
             conn.commit()
             return
@@ -193,18 +200,19 @@ def scan_bep20(conn, bep20_map):
 
     chunk_start = scan_from
     while chunk_start <= safe_block:
-        chunk_end = min(chunk_start + 39, safe_block)
-        logs = bsc_rpc_call(
+        chunk_end = min(chunk_start + chunk_size - 1, safe_block)
+        logs = rpc_call(
+            rpc_urls,
             "eth_getLogs",
             [{
                 "fromBlock": hex(chunk_start),
                 "toBlock": hex(chunk_end),
-                "address": BSC_USDT_CONTRACT,
+                "address": contract_addr,
                 "topics": [TRANSFER_TOPIC],
             }],
         )
         if logs is None:
-            log.warning(f"[BEP20] RPC failed for blocks {chunk_start}-{chunk_end}")
+            log.warning(f"[{network}] RPC failed for blocks {chunk_start}-{chunk_end}")
             break
 
         for item in logs:
@@ -212,116 +220,36 @@ def scan_bep20(conn, bep20_map):
             if len(topics) < 3:
                 continue
             to_hex = ("0x" + topics[2][-40:]).lower()
-            if to_hex in bep20_map:
-                user_id, to_addr = bep20_map[to_hex]
-                from_hex = ("0x" + topics[1][-40:]).lower()
+            if to_hex in addr_map:
+                user_id, to_addr = addr_map[to_hex]
+                from_raw = "0x" + topics[1][-40:].lower()
+                from_addr = evm_hex_to_tron_b58(from_raw) if network == "TRC20" else from_raw
                 raw_val = int(item.get("data", "0x0"), 16)
-                amount = Decimal(raw_val) / Decimal(10 ** 18)
+                amount = (Decimal(raw_val) / Decimal(10 ** decimals)).quantize(Decimal("0.000001"))
                 tx_hash = item.get("transactionHash", "")
                 block_num = int(item.get("blockNumber", "0x0"), 16)
                 if tx_hash:
-                    credit_user_deposit(conn, user_id, "BEP20", to_addr, from_hex, tx_hash, block_num, amount)
+                    credit_user_deposit(conn, user_id, network, to_addr, from_addr, tx_hash, block_num, amount)
 
         with conn.cursor() as cursor:
             cursor.execute(
-                "UPDATE blockchain_sync_state SET last_block = %s WHERE network = 'BEP20'",
-                (chunk_end,),
+                "UPDATE blockchain_sync_state SET last_block = %s WHERE network = %s",
+                (chunk_end, network),
             )
             conn.commit()
 
         chunk_start = chunk_end + 1
 
 
-def scan_trc20(conn, trc20_map):
-    if not trc20_map:
-        return
-
-    with conn.cursor() as cursor:
-        cursor.execute("SELECT last_timestamp_ms FROM blockchain_sync_state WHERE network = 'TRC20'")
-        row = cursor.fetchone()
-        if not row or not row.get("last_timestamp_ms"):
-            init_ts = int(time.time() * 1000) - 60000
-            cursor.execute(
-                "INSERT INTO blockchain_sync_state (network, last_timestamp_ms) VALUES ('TRC20', %s) ON DUPLICATE KEY UPDATE last_timestamp_ms = VALUES(last_timestamp_ms)",
-                (init_ts,),
-            )
-            conn.commit()
-            return
-        last_ts = int(row["last_timestamp_ms"])
-
-    max_ts = last_ts
-    fingerprint = None
-    for _ in range(10):
-        params = {
-            "event_name": "Transfer",
-            "only_confirmed": "true",
-            "limit": 200,
-            "order_by": "block_timestamp,asc",
-            "min_block_timestamp": last_ts + 1,
-        }
-        if fingerprint:
-            params["fingerprint"] = fingerprint
-
-        try:
-            r = requests.get(TRONGRID_URL, params=params, timeout=12)
-            if r.status_code != 200:
-                log.warning(f"[TRC20] TronGrid HTTP {r.status_code}")
-                break
-            body = r.json()
-        except Exception as exc:
-            log.warning(f"[TRC20] TronGrid error: {exc}")
-            break
-
-        events = body.get("data") or []
-        if not events:
-            break
-
-        for ev in events:
-            bts = int(ev.get("block_timestamp") or 0)
-            if bts > max_ts:
-                max_ts = bts
-
-            res = ev.get("result") or {}
-            to_raw = str(res.get("to") or res.get("1") or "").lower()
-            if len(to_raw) < 40:
-                continue
-            to_hex = "0x" + to_raw[-40:]
-            if to_hex in trc20_map:
-                user_id, to_addr = trc20_map[to_hex]
-                from_raw = str(res.get("from") or res.get("0") or "")
-                from_b58 = evm_hex_to_tron_b58(from_raw) if len(from_raw) >= 40 else from_raw
-                raw_val = int(res.get("value") or res.get("2") or 0)
-                amount = (Decimal(raw_val) / Decimal(10 ** 6)).quantize(Decimal("0.000001"))
-                tx_hash = ev.get("transaction_id", "")
-                block_num = int(ev.get("block_number") or 0)
-                if tx_hash:
-                    credit_user_deposit(conn, user_id, "TRC20", to_addr, from_b58, tx_hash, block_num, amount)
-
-        fingerprint = (body.get("meta") or {}).get("fingerprint")
-        if not fingerprint:
-            break
-
-    if fingerprint and max_ts > last_ts:
-        max_ts = max(last_ts, max_ts - 1)
-
-    if max_ts > last_ts:
-        with conn.cursor() as cursor:
-            cursor.execute(
-                "UPDATE blockchain_sync_state SET last_timestamp_ms = %s WHERE network = 'TRC20'",
-                (max_ts,),
-            )
-            conn.commit()
-
-
 def run_forever():
-    log.info("ADM HD Wallet Auto-Deposit Watcher started (TRC20 + BEP20).")
+    log.info("ADM HD Wallet Auto-Deposit Watcher started (TRC20 + BEP20 via Free Public RPC).")
     while True:
         conn = None
         try:
             conn = get_db()
             trc20_map, bep20_map = load_user_address_maps(conn)
-            scan_bep20(conn, bep20_map)
-            scan_trc20(conn, trc20_map)
+            scan_evm_usdt(conn, "BEP20", BSC_RPCS, BSC_USDT_CONTRACT, 18, BSC_CONFIRMATIONS, 40, bep20_map)
+            scan_evm_usdt(conn, "TRC20", TRON_RPCS, TRON_USDT_EVM_HEX, 6, TRON_CONFIRMATIONS, 15, trc20_map)
         except Exception as exc:
             log.error(f"Watcher cycle error: {exc}")
         finally:

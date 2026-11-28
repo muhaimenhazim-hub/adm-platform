@@ -445,3 +445,28 @@ body {
 .hidden {
     display: none !important;
 }
+
+/* === ADM UNIFIED PRO AURA THEME === */
+html, body, body.binance-dark {
+    background:
+        radial-gradient(circle at 88% 12%, rgba(240, 185, 11, 0.13) 0%, transparent 45%),
+        radial-gradient(circle at 12% 86%, rgba(14, 203, 129, 0.09) 0%, transparent 45%),
+        radial-gradient(circle at 50% 0%, rgba(240, 185, 11, 0.06) 0%, transparent 60%),
+        linear-gradient(155deg, #161A22 0%, #0E1117 55%, #090B0E 100%) !important;
+    background-attachment: fixed !important;
+}
+
+.auth-card,
+.home-card-mockup {
+    background:
+        radial-gradient(circle at 88% 14%, rgba(240, 185, 11, 0.14) 0%, transparent 48%),
+        radial-gradient(circle at 12% 88%, rgba(14, 203, 129, 0.09) 0%, transparent 48%),
+        radial-gradient(circle at 50% 0%, rgba(240, 185, 11, 0.06) 0%, transparent 65%),
+        linear-gradient(155deg, #1D2129 0%, #15181F 55%, #0F1216 100%) !important;
+    border-color: rgba(240, 185, 11, 0.22);
+    box-shadow:
+        0 18px 44px rgba(0, 0, 0, 0.58),
+        0 0 28px rgba(240, 185, 11, 0.07),
+        inset 0 1px 0 rgba(255, 255, 255, 0.07),
+        inset 0 -1px 0 rgba(240, 185, 11, 0.12) !important;
+}
