@@ -101,8 +101,8 @@ body[dir="ltr"] {
     transition: var(--transition);
 }
 
-body[dir="ltr"] .admin-sidebar { left: 0; }
-body[dir="rtl"] .admin-sidebar { right: 0; }
+body[dir="ltr"] .admin-sidebar { left: 0; right: auto; }
+body[dir="rtl"] .admin-sidebar { right: 0; left: auto; }
 
 .sidebar-header {
     height: var(--header-height);
@@ -368,8 +368,10 @@ body[dir="rtl"] .admin-sidebar { right: 0; }
     border: none;
     color: var(--text-primary);
     cursor: pointer;
-    width: 24px;
-    height: 24px;
+    width: 28px;
+    height: 28px;
+    align-items: center;
+    justify-content: center;
     flex-shrink: 0;
 }
 .menu-toggle-btn svg {
@@ -479,53 +481,6 @@ body[dir="rtl"] .dropdown-menu { left: 0; }
 .dropdown-item:hover {
     background-color: var(--bg-card-hover);
     color: var(--primary);
-}
-
-/* Profile Pill */
-.admin-profile-pill {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    background-color: var(--bg-card-hover);
-    border: 1px solid var(--border-color);
-    padding: 5px 12px 5px 6px;
-    border-radius: 20px;
-    flex-shrink: 0;
-}
-
-.profile-avatar {
-    width: 30px;
-    height: 30px;
-    border-radius: 50%;
-    background-color: var(--primary);
-    color: var(--text-dark);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-weight: 700;
-    font-size: 13px;
-    flex-shrink: 0;
-}
-
-.profile-details {
-    display: flex;
-    flex-direction: column;
-}
-
-.profile-name {
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--text-primary);
-    line-height: 1.2;
-    white-space: nowrap;
-}
-
-.profile-role {
-    font-size: 9.5px;
-    color: var(--primary);
-    font-weight: 700;
-    letter-spacing: 0.5px;
-    white-space: nowrap;
 }
 
 /* ================= Viewport & Tabs ================= */
@@ -731,6 +686,129 @@ body[dir="rtl"] .dropdown-menu { left: 0; }
     align-items: center;
     gap: 12px;
     flex-wrap: wrap;
+}
+
+/* ================= User Management Toolbar & Clean Directory Styling ================= */
+.users-toolbar {
+    background: linear-gradient(180deg, rgba(30, 35, 41, 0.55) 0%, rgba(24, 26, 32, 0.25) 100%);
+    padding: 18px 22px;
+    gap: 14px;
+}
+
+.search-box-wrapper {
+    position: relative;
+    flex: 1 1 320px;
+    max-width: 480px;
+    min-width: 220px;
+    display: flex;
+    align-items: center;
+}
+
+.search-icon {
+    position: absolute;
+    inset-inline-start: 13px;
+    width: 18px;
+    height: 18px;
+    fill: var(--text-secondary);
+    pointer-events: none;
+    z-index: 2;
+}
+
+.search-users-input {
+    padding-inline-start: 40px !important;
+    height: 40px;
+    background-color: var(--bg-main) !important;
+    border-color: var(--border-color) !important;
+}
+
+.search-users-input:focus {
+    border-color: var(--primary) !important;
+}
+
+.users-filter-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: nowrap;
+}
+
+.users-filter-group .adm-select {
+    min-width: 155px;
+    height: 40px;
+    background-color: var(--bg-main);
+}
+
+.users-pro-table td {
+    vertical-align: middle;
+}
+
+.user-uid-pill {
+    display: inline-block;
+    background: rgba(240, 185, 11, 0.1);
+    border: 1px solid rgba(240, 185, 11, 0.25);
+    color: var(--primary);
+    font-family: monospace;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 6px;
+}
+
+.user-identity-cell {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.user-identity-name {
+    font-weight: 700;
+    color: var(--text-primary);
+    font-size: 13.5px;
+}
+
+.user-identity-sub {
+    font-size: 11.5px;
+    color: var(--text-secondary);
+}
+
+.user-balance-cell {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.user-balance-sub {
+    font-size: 10.5px;
+    color: var(--text-secondary);
+}
+
+.user-actions-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: nowrap;
+}
+
+.btn-user-balance {
+    background: rgba(240, 185, 11, 0.12);
+    border: 1px solid rgba(240, 185, 11, 0.35);
+    color: var(--primary);
+}
+
+.btn-user-balance:hover {
+    background: var(--primary);
+    color: var(--text-dark);
+}
+
+.btn-user-role {
+    background: rgba(30, 136, 229, 0.12);
+    border: 1px solid rgba(30, 136, 229, 0.35);
+    color: #58A6FF;
+}
+
+.btn-user-role:hover {
+    background: #1E88E5;
+    color: #fff;
 }
 
 /* ================= Tables ================= */
@@ -1002,6 +1080,14 @@ input[type="number"] {
     font-weight: 700;
 }
 
+.text-success {
+    color: var(--success) !important;
+}
+
+.text-danger {
+    color: var(--danger) !important;
+}
+
 /* ================= Finance Sub-Nav ================= */
 .pane-sub-nav {
     display: flex;
@@ -1043,75 +1129,6 @@ input[type="number"] {
 }
 .sub-view-pane.active {
     display: block;
-}
-
-/* ================= KYC Lightbox & Image Previews ================= */
-.kyc-thumb-img {
-    width: 44px;
-    height: 44px;
-    border-radius: var(--radius-sm);
-    object-fit: cover;
-    border: 1px solid var(--border-color);
-    cursor: pointer;
-    transition: var(--transition);
-}
-.kyc-thumb-img:hover {
-    transform: scale(1.1);
-    border-color: var(--primary);
-}
-
-.kyc-images-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 16px;
-    margin-top: 14px;
-}
-
-.kyc-image-card {
-    background-color: var(--bg-main);
-    border: 1px solid var(--border-color);
-    border-radius: var(--radius-md);
-    padding: 10px;
-}
-
-.image-label {
-    display: block;
-    font-size: 11.5px;
-    font-weight: 600;
-    color: var(--text-secondary);
-    margin-bottom: 8px;
-}
-
-.image-preview-frame {
-    height: 280px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background-color: #000;
-    border-radius: var(--radius-sm);
-    overflow: hidden;
-}
-
-.image-preview-frame img {
-    max-width: 100%;
-    max-height: 100%;
-    object-fit: contain;
-}
-
-.kyc-details-bar {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 20px;
-    background-color: var(--bg-main);
-    padding: 12px 16px;
-    border-radius: var(--radius-md);
-    border: 1px solid var(--border-color);
-    font-size: 13px;
-}
-
-.meta-label {
-    color: var(--text-secondary);
-    margin-inline-end: 4px;
 }
 
 /* ================= Daily Yield Setup View ================= */
@@ -1402,10 +1419,6 @@ body[dir="rtl"] .rate-percent-symbol { left: 14px; }
     animation: slideUpModal 0.22s ease forwards;
 }
 
-.adm-modal-backdrop.modal-xl .adm-modal {
-    max-width: 780px;
-}
-
 @keyframes slideUpModal {
     from { transform: translateY(16px); }
     to { transform: translateY(0); }
@@ -1446,13 +1459,6 @@ body[dir="rtl"] .rate-percent-symbol { left: 14px; }
     align-items: center;
     justify-content: flex-end;
     gap: 12px;
-}
-.modal-footer.justify-between {
-    justify-content: space-between;
-}
-.footer-right-actions {
-    display: flex;
-    gap: 10px;
 }
 
 .modal-warning-text {
@@ -1519,7 +1525,7 @@ body[dir="rtl"] .adm-toast-container { left: 24px; }
     to { opacity: 1; transform: translateY(0); }
 }
 
-/* ================= Responsive Breakpoints (راهکار اول - چیدمان ۲×۲ متقارن) ================= */
+/* ================= Responsive Breakpoints ================= */
 @media (max-width: 1080px) {
     .yield-control-wrapper {
         grid-template-columns: 1fr;
@@ -1543,7 +1549,7 @@ body[dir="rtl"] .adm-toast-container { left: 24px; }
         margin-inline-start: 0;
     }
     .menu-toggle-btn {
-        display: block;
+        display: inline-flex;
     }
     .mobile-close-btn {
         display: block;
@@ -1562,8 +1568,8 @@ body[dir="rtl"] .adm-toast-container { left: 24px; }
         flex-direction: column;
         align-items: stretch;
     }
-    .kyc-images-grid {
-        grid-template-columns: 1fr;
+    .search-box-wrapper {
+        max-width: 100%;
     }
 }
 
@@ -1583,14 +1589,6 @@ body[dir="rtl"] .adm-toast-container { left: 24px; }
         font-size: 11px;
     }
 
-    .admin-profile-pill {
-        padding: 3px 8px 3px 4px;
-    }
-
-    .profile-role {
-        display: none;
-    }
-
     .header-action-btn {
         padding: 6px 10px;
         font-size: 12px;
@@ -1600,7 +1598,7 @@ body[dir="rtl"] .adm-toast-container { left: 24px; }
         padding: 14px 10px;
     }
 
-    /* ۱. چیدمان متقارن ۲×۲ کارت‌های آمار در موبایل (راهکار اول بایننس) */
+    /* چیدمان متقارن ۲×۲ کارت‌های آمار در موبایل */
     .stats-grid {
         display: grid !important;
         grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
@@ -1700,6 +1698,22 @@ body[dir="rtl"] .adm-toast-container { left: 24px; }
         gap: 10px !important;
     }
 
+    .users-toolbar {
+        padding: 14px 12px !important;
+    }
+
+    .users-filter-group {
+        display: grid !important;
+        grid-template-columns: 1fr 1fr !important;
+        gap: 8px !important;
+        width: 100% !important;
+    }
+
+    .users-filter-group .adm-select {
+        min-width: 0 !important;
+        width: 100% !important;
+    }
+
     .card-actions {
         width: 100%;
     }
@@ -1750,11 +1764,6 @@ body[dir="rtl"] .adm-toast-container { left: 24px; }
     .modal-footer {
         padding: 10px 14px !important;
         flex-wrap: wrap !important;
-    }
-
-    .footer-right-actions {
-        width: 100%;
-        justify-content: flex-end;
     }
 
     /* توست */

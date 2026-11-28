@@ -16,7 +16,6 @@ Full compliance with all golden rules:
       * total_lifetime_profit (Total Lifetime Profit)
   - KYC + $50 Active Capital for daily yield distribution
   - 5-Tier Referral commissions with Leader Capital Cap: min(user_cap, leader_cap)
-  - 90-Day Lot creation on deposit approvals
   - Automatic refund on withdrawal rejections
   - Strict adherence to 10-day holding rule on withdrawable profit
 ================================================================================
@@ -99,9 +98,6 @@ def get_overview():
             cursor.execute("SELECT COUNT(*) AS c FROM transactions WHERE type IN ('withdraw_profit', 'withdraw_principal') AND status = 'pending'")
             pending_withdrawals = cursor.fetchone()['c']
 
-            cursor.execute("SELECT COUNT(*) AS c FROM kyc_verifications WHERE status = 'pending'")
-            pending_kyc = cursor.fetchone()['c']
-
             return jsonify({
                 "status": "success",
                 "success": True,
@@ -110,8 +106,7 @@ def get_overview():
                     "total_profit_distributed": total_profit,
                     "total_users": total_users,
                     "active_verified_investors": active_verified,
-                    "pending_withdrawals_count": pending_withdrawals,
-                    "pending_kyc_count": pending_kyc
+                    "pending_withdrawals_count": pending_withdrawals
                 }
             }), 200
     except Exception as e:
@@ -128,12 +123,6 @@ def get_counters():
             cursor.execute("SELECT COUNT(*) AS c FROM transactions WHERE type IN ('withdraw_profit', 'withdraw_principal') AND status = 'pending'")
             p_withdraw = cursor.fetchone()['c']
 
-            cursor.execute("SELECT COUNT(*) AS c FROM transactions WHERE type = 'deposit' AND status = 'pending'")
-            p_deposit = cursor.fetchone()['c']
-
-            cursor.execute("SELECT COUNT(*) AS c FROM kyc_verifications WHERE status = 'pending'")
-            p_kyc = cursor.fetchone()['c']
-
             cursor.execute("SELECT COUNT(*) AS c FROM support_tickets WHERE status = 'pending'")
             p_tickets = cursor.fetchone()['c']
 
@@ -142,8 +131,6 @@ def get_counters():
                 "success": True,
                 "counters": {
                     "pending_withdrawals": p_withdraw,
-                    "pending_deposits": p_deposit,
-                    "pending_kyc": p_kyc,
                     "pending_tickets": p_tickets
                 }
             }), 200
@@ -451,74 +438,6 @@ def reject_withdrawal():
     finally:
         conn.close()
 
-@admin_bp.route('/deposits/pending', methods=['GET'])
-@admin_required
-def pending_deposits():
-    conn = get_db()
-    try:
-        with conn.cursor() as cursor:
-            cursor.execute("""
-                SELECT t.id, t.tx_id, t.user_id, t.amount, t.network, t.tx_hash, t.created_at,
-                       u.uid, u.username
-                FROM transactions t
-                JOIN users u ON t.user_id = u.id
-                WHERE t.type = 'deposit' AND t.status = 'pending'
-                ORDER BY t.created_at ASC
-            """)
-            raw_d = cursor.fetchall()
-            deposits = []
-            for d in raw_d:
-                d_dict = dict(d)
-                if isinstance(d_dict.get('created_at'), datetime):
-                    d_dict['created_at'] = d_dict['created_at'].strftime('%Y-%m-%d %H:%M')
-                deposits.append(d_dict)
-
-            return jsonify({"status": "success", "success": True, "deposits": deposits}), 200
-    except Exception as e:
-        return jsonify({"status": "error", "success": False, "message": str(e)}), 500
-    finally:
-        conn.close()
-
-@admin_bp.route('/deposits/approve', methods=['POST'])
-@admin_required
-def approve_deposit():
-    data = request.get_json() or {}
-    tx_id = data.get('tx_id')
-
-    conn = get_db()
-    try:
-        with conn.cursor() as cursor:
-            cursor.execute("SELECT * FROM transactions WHERE tx_id = %s AND status = 'pending' FOR UPDATE", (tx_id,))
-            tx = cursor.fetchone()
-            if not tx:
-                return jsonify({"status": "error", "success": False, "message": "Pending deposit not found"}), 404
-
-            user_id = tx['user_id']
-            amount = Decimal(str(tx['amount']))
-
-            cursor.execute("UPDATE transactions SET status = 'completed', updated_at = NOW() WHERE id = %s", (tx['id'],))
-
-            cursor.execute("""
-                INSERT INTO investment_lots (user_id, amount, source, start_date, unlock_date, status, created_at)
-                VALUES (%s, %s, 'deposit', NOW(), DATE_ADD(NOW(), INTERVAL 90 DAY), 'locked', NOW())
-            """, (user_id, amount))
-
-            cursor.execute("""
-                UPDATE user_balances
-                SET active_capital = active_capital + %s,
-                    locked_principal = locked_principal + %s
-                WHERE user_id = %s
-            """, (amount, amount, user_id))
-
-            try_distribute_first_deposit_bonus(cursor, conn, user_id, amount)
-            conn.commit()
-
-            return jsonify({"status": "success", "success": True, "message": "Deposit approved and 90-day lot created"}), 200
-    except Exception as e:
-        return jsonify({"status": "error", "success": False, "message": str(e)}), 500
-    finally:
-        conn.close()
-
 def ensure_referral_matured_col(cursor, conn):
     try:
         cursor.execute("ALTER TABLE referral_commissions ADD COLUMN is_matured TINYINT(1) DEFAULT 0")
@@ -633,27 +552,6 @@ def distribute_first_deposit_bonus(cursor, downline_id, deposit_amount):
 
         curr_id = leader_id
 
-@admin_bp.route('/deposits/reject', methods=['POST'])
-@admin_required
-def reject_deposit():
-    data = request.get_json() or {}
-    tx_id = data.get('tx_id')
-    reason = data.get('reason', '').strip() or 'Invalid on-chain deposit proof'
-
-    conn = get_db()
-    try:
-        with conn.cursor() as cursor:
-            cursor.execute("""
-                UPDATE transactions 
-                SET status = 'rejected', admin_note = %s, updated_at = NOW() 
-                WHERE tx_id = %s AND status = 'pending'
-            """, (reason, tx_id))
-            return jsonify({"status": "success", "success": True, "message": "Deposit marked as rejected"}), 200
-    except Exception as e:
-        return jsonify({"status": "error", "success": False, "message": str(e)}), 500
-    finally:
-        conn.close()
-
 @admin_bp.route('/finance/history', methods=['GET'])
 @admin_required
 def finance_history():
@@ -686,105 +584,7 @@ def finance_history():
     finally:
         conn.close()
 
-# ==================== 4. KYC Verifications ====================
-
-@admin_bp.route('/kyc/pending', methods=['GET'])
-@admin_required
-def pending_kyc():
-    conn = get_db()
-    try:
-        with conn.cursor() as cursor:
-            cursor.execute("""
-                SELECT k.id, k.user_id, k.doc_type, k.doc_number, k.front_image_path, 
-                       k.back_image_path, k.admin_notes, k.submitted_at,
-                       u.uid, u.username, u.email
-                FROM kyc_verifications k
-                JOIN users u ON k.user_id = u.id
-                WHERE k.status = 'pending'
-                ORDER BY k.submitted_at ASC
-            """)
-            raw_k = cursor.fetchall()
-            kyc_records = []
-            for k in raw_k:
-                k_dict = dict(k)
-                if isinstance(k_dict.get('submitted_at'), datetime):
-                    k_dict['submitted_at'] = k_dict['submitted_at'].strftime('%Y-%m-%d %H:%M')
-                kyc_records.append(k_dict)
-
-            return jsonify({"status": "success", "success": True, "kyc_records": kyc_records}), 200
-    except Exception as e:
-        return jsonify({"status": "error", "success": False, "message": str(e)}), 500
-    finally:
-        conn.close()
-
-@admin_bp.route('/kyc/approve', methods=['POST'])
-@admin_required
-def approve_kyc():
-    data = request.get_json() or {}
-    kyc_id = data.get('kyc_id')
-    note = data.get('note', '').strip() or 'Documents verified by Admin'
-    admin_id = session.get('user_id')
-
-    conn = get_db()
-    try:
-        with conn.cursor() as cursor:
-            cursor.execute("SELECT user_id FROM kyc_verifications WHERE id = %s", (kyc_id,))
-            rec = cursor.fetchone()
-            if not rec:
-                return jsonify({"status": "error", "success": False, "message": "KYC record not found"}), 404
-
-            user_id = rec['user_id']
-
-            cursor.execute("""
-                UPDATE kyc_verifications
-                SET status = 'verified', admin_notes = %s, reviewed_at = NOW(), reviewed_by = %s
-                WHERE id = %s
-            """, (note, admin_id, kyc_id))
-
-            cursor.execute("UPDATE users SET kyc_status = 'verified' WHERE id = %s", (user_id,))
-
-            try_distribute_first_deposit_bonus(cursor, conn, user_id)
-            conn.commit()
-
-            return jsonify({"status": "success", "success": True, "message": "KYC approved and user verified successfully"}), 200
-    except Exception as e:
-        return jsonify({"status": "error", "success": False, "message": str(e)}), 500
-    finally:
-        conn.close()
-
-@admin_bp.route('/kyc/reject', methods=['POST'])
-@admin_required
-def reject_kyc():
-    data = request.get_json() or {}
-    kyc_id = data.get('kyc_id')
-    note = data.get('note', '').strip() or 'Document image unreadable or invalid'
-    admin_id = session.get('user_id')
-
-    conn = get_db()
-    try:
-        with conn.cursor() as cursor:
-            cursor.execute("SELECT user_id FROM kyc_verifications WHERE id = %s", (kyc_id,))
-            rec = cursor.fetchone()
-            if not rec:
-                return jsonify({"status": "error", "success": False, "message": "KYC record not found"}), 404
-
-            user_id = rec['user_id']
-
-            cursor.execute("""
-                UPDATE kyc_verifications
-                SET status = 'rejected', admin_notes = %s, reviewed_at = NOW(), reviewed_by = %s
-                WHERE id = %s
-            """, (note, admin_id, kyc_id))
-
-            cursor.execute("UPDATE users SET kyc_status = 'rejected' WHERE id = %s", (user_id,))
-
-            return jsonify({"status": "success", "success": True, "message": "KYC record rejected"}), 200
-    except Exception as e:
-        return jsonify({"status": "error", "success": False, "message": str(e)}), 500
-    finally:
-        conn.close()
-
-# ==================== 5. Daily Yield Engine ====================
+# ==================== 4. Daily Yield Engine ====================
 
 @admin_bp.route('/yield/status', methods=['GET'])
 @admin_required
@@ -1012,7 +812,7 @@ def execute_distribution():
     finally:
         conn.close()
 
-# ==================== 6. Support Desk ====================
+# ==================== 5. Support Desk ====================
 
 @admin_bp.route('/tickets', methods=['GET'])
 @admin_required

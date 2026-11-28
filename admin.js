@@ -24,11 +24,10 @@
             tab_overview: "Dashboard Overview",
             tab_users: "User Management",
             tab_finance: "Finance & Approvals",
-            tab_kyc: "KYC Verifications",
             tab_yield: "Daily Yield Engine",
             tab_support: "Support Desk",
             engine_active: "Engine Active",
-            logout: "Back to Dashboard",
+            logout: "Back to Profile",
             header_subtitle: "Real-time system health & balance metrics",
             stat_total_capital: "Total Circulating Base",
             stat_active_locked: "Allocated & Working in Lots",
@@ -53,10 +52,10 @@
             col_kyc: "KYC",
             col_created: "Registered",
             col_actions: "Actions",
+            search_users_ph: "Search by UID, Email, Username, Phone, Referral Code...",
             filter_all_roles: "All Roles",
             filter_all_kyc: "All KYC Statuses",
             sub_pending_withdrawals: "Pending Settlements",
-            sub_pending_deposits: "Pending Allocations",
             sub_finance_history: "Financial Log History",
             withdrawals_title: "Pending Settlement Requests",
             withdrawals_subtitle: "Verify destination wallet address, selected blockchain network, and last action cooldown tier before approving payout.",
@@ -64,17 +63,8 @@
             col_requested_amount: "Amount",
             col_cooldown_tier: "Cooldown & Fee Tier",
             col_net_payout: "Net to Send",
-            deposits_title: "Manual / On-Chain Allocation Verification",
-            deposits_subtitle: "Confirm incoming USDT hash on blockchain explorer before registering as a 90-day active lot.",
-            col_txhash: "Transaction Hash (TXID)",
             col_fee: "Fee",
             col_note: "Admin Note",
-            kyc_desk_title: "Identity Verification Desk",
-            kyc_desk_subtitle: "KYC approval unlocks daily yield allocation and referral commission participation.",
-            col_doc_type: "Document Type",
-            col_doc_number: "Document Number",
-            col_front_view: "Front View",
-            col_back_view: "Back View",
             yield_config_title: "Today's Yield Configuration",
             label_daily_rate: "Daily Yield Percentage (%)",
             yield_range_hint: "Standard boundary: 0.8000% to 1.3000%.",
@@ -122,14 +112,11 @@
             reject_warning_text: "Rejecting this payout will immediately refund the full requested amount back to the user's available settlement balance.",
             label_rejection_reason: "Rejection Reason (Visible to user)",
             btn_confirm_reject: "Confirm Rejection",
-            modal_inspect_kyc: "Inspect Identity Documents",
-            label_kyc_note: "Verification Note (Included in rejection notification):",
-            btn_reject: "Reject Document",
-            btn_approve: "Approve & Verify User",
             loading_data: "Loading data from server...",
             no_records: "No records found in this category.",
             msg_copied: "Address copied to clipboard!",
-            msg_operation_success: "Operation executed successfully."
+            msg_operation_success: "Operation executed successfully.",
+            msg_new_ticket: "New support ticket received!"
         },
         fa: {
             menu_main: "ناوبری اصلی",
@@ -137,11 +124,10 @@
             tab_overview: "داشبورد عمومی",
             tab_users: "مدیریت کاربران",
             tab_finance: "امور مالی و تاییدها",
-            tab_kyc: "تایید مدارک هویت (KYC)",
             tab_yield: "موتور عملکرد روزانه",
             tab_support: "میز پشتیبانی و تیکت‌ها",
             engine_active: "موتور فعال است",
-            logout: "بازگشت به داشبورد",
+            logout: "بازگشت به پروفایل",
             header_subtitle: "پایش لحظه‌ای سلامت سیستم، موجودی در گردش و شاخص‌ها",
             stat_total_capital: "کل موجودی پایه در گردش",
             stat_active_locked: "تخصیص‌یافته در لات‌های دوره",
@@ -166,10 +152,10 @@
             col_kyc: "احراز هویت",
             col_created: "تاریخ عضویت",
             col_actions: "عملیات",
+            search_users_ph: "جستجو با UID، ایمیل، نام کاربری، شماره یا کد معرف...",
             filter_all_roles: "تمام نقش‌ها",
             filter_all_kyc: "تمام وضعیت‌های KYC",
             sub_pending_withdrawals: "تسویه‌های معلق",
-            sub_pending_deposits: "تخصیص‌های در انتظار",
             sub_finance_history: "تاریخچه کامل مالی",
             withdrawals_title: "درخواست‌های تسویه در انتظار تایید",
             withdrawals_subtitle: "آدرس کیف‌پول کاربر، شبکه انتقال، و فاصله زمانی آخرین عملیات را پیش از تایید دقیقاً بررسی نمایید.",
@@ -177,17 +163,8 @@
             col_requested_amount: "مبلغ درخواستی",
             col_cooldown_tier: "فاصله روزها و پله کارمزد",
             col_net_payout: "خالص واریزی",
-            deposits_title: "بررسی و تایید تخصیص‌های ارزی",
-            deposits_subtitle: "تایید هش تراکنش (TXID) روی اکسپلورر شبکه قبل از فعال‌سازی لات دوره در سیستم.",
-            col_txhash: "هش تراکنش (TXID)",
             col_fee: "کارمزد",
             col_note: "یادداشت مدیر",
-            kyc_desk_title: "میز اعتبارسنجی اسناد هویتی",
-            kyc_desk_subtitle: "تایید هویت، کاربر را مجاز به دریافت بازدهی روزانه ساعت ۲۱:۰۰ و کمیسیون‌های تیمی شبکه می‌نماید.",
-            col_doc_type: "نوع مدرک",
-            col_doc_number: "شماره مدرک",
-            col_front_view: "تصویر روی مدرک",
-            col_back_view: "تصویر پشت مدرک",
             yield_config_title: "تنظیم شاخص روزانه پلتفرم",
             label_daily_rate: "درصد شاخص امروز (%)",
             yield_range_hint: "دامنه مجاز: ۰.۸۰۰۰٪ تا ۱.۳۰۰۰٪",
@@ -235,19 +212,18 @@
             reject_warning_text: "با رد این درخواست، مبلغ به صورت آنی به موجودی در دسترس تسویه کاربر بازگردانده می‌شود.",
             label_rejection_reason: "علت رد درخواست (نمایش به کاربر)",
             btn_confirm_reject: "تایید رد درخواست",
-            modal_inspect_kyc: "بررسی دقیق مدارک هویتی",
-            label_kyc_note: "یادداشت مدیر (در صورت رد برای کاربر ارسال می‌شود):",
-            btn_reject: "رد مدارک",
-            btn_approve: "تایید و احراز هویت",
             loading_data: "در حال دریافت اطلاعات از سرور...",
             no_records: "رکوردی در این بخش وجود ندارد.",
             msg_copied: "آدرس در حافظه کپی شد!",
-            msg_operation_success: "عملیات با موفقیت انجام شد."
+            msg_operation_success: "عملیات با موفقیت انجام شد.",
+            msg_new_ticket: "یک تیکت جدید پشتیبانی ثبت شد!"
         }
     };
 
     let currentLang = localStorage.getItem("adm_admin_lang") || "en";
     let activeTicketId = null;
+    let lastPendingTicketsCount = null;
+    let adminCountersPollTimer = null;
 
     function normalizeAmountInput(val) {
         if (!val) return "";
@@ -264,33 +240,35 @@
         const style = document.createElement("style");
         style.id = styleId;
         style.textContent = `
-            [dir="rtl"] #adminSidebar,
-            body[dir="rtl"] #adminSidebar {
-                right: -290px !important;
-                left: auto !important;
-                transition: right 0.3s cubic-bezier(0.4, 0, 0.2, 1), transform 0.3s ease !important;
-            }
-            [dir="rtl"] #adminSidebar.mobile-open,
-            body[dir="rtl"] #adminSidebar.mobile-open {
-                right: 0 !important;
-                left: auto !important;
-                transform: none !important;
-                display: flex !important;
-                visibility: visible !important;
-                opacity: 1 !important;
-                z-index: 999999 !important;
-                box-shadow: -5px 0 25px rgba(0, 0, 0, 0.75) !important;
-            }
-            [dir="ltr"] #adminSidebar.mobile-open,
-            body[dir="ltr"] #adminSidebar.mobile-open {
-                left: 0 !important;
-                right: auto !important;
-                transform: none !important;
-                display: flex !important;
-                visibility: visible !important;
-                opacity: 1 !important;
-                z-index: 999999 !important;
-                box-shadow: 5px 0 25px rgba(0, 0, 0, 0.75) !important;
+            @media (max-width: 860px) {
+                [dir="rtl"] #adminSidebar,
+                body[dir="rtl"] #adminSidebar {
+                    right: -290px !important;
+                    left: auto !important;
+                    transition: right 0.3s cubic-bezier(0.4, 0, 0.2, 1), transform 0.3s ease !important;
+                }
+                [dir="rtl"] #adminSidebar.mobile-open,
+                body[dir="rtl"] #adminSidebar.mobile-open {
+                    right: 0 !important;
+                    left: auto !important;
+                    transform: none !important;
+                    display: flex !important;
+                    visibility: visible !important;
+                    opacity: 1 !important;
+                    z-index: 999999 !important;
+                    box-shadow: -5px 0 25px rgba(0, 0, 0, 0.75) !important;
+                }
+                [dir="ltr"] #adminSidebar.mobile-open,
+                body[dir="ltr"] #adminSidebar.mobile-open {
+                    left: 0 !important;
+                    right: auto !important;
+                    transform: none !important;
+                    display: flex !important;
+                    visibility: visible !important;
+                    opacity: 1 !important;
+                    z-index: 999999 !important;
+                    box-shadow: 5px 0 25px rgba(0, 0, 0, 0.75) !important;
+                }
             }
             #mobileSidebarToggle {
                 position: relative !important;
@@ -318,6 +296,10 @@
         loadOverviewMetrics();
         loadLiveTransactions();
         loadPendingCounters();
+
+        if (!adminCountersPollTimer) {
+            adminCountersPollTimer = setInterval(loadPendingCounters, 15000);
+        }
     });
 
     function initLanguage() {
@@ -441,7 +423,6 @@
                 if (target) target.classList.add("active");
 
                 if (sub === "withdrawals") loadPendingWithdrawals();
-                if (sub === "deposits") loadPendingDeposits();
                 if (sub === "completed") loadFinanceHistory();
             });
         });
@@ -456,7 +437,6 @@
             overview: "tab_overview",
             users: "tab_users",
             finance: "tab_finance",
-            kyc: "tab_kyc",
             yield: "tab_yield",
             support: "tab_support"
         };
@@ -469,7 +449,6 @@
         if (tabId === "overview") { loadOverviewMetrics(); loadLiveTransactions(); }
         else if (tabId === "users") loadUsers();
         else if (tabId === "finance") loadPendingWithdrawals();
-        else if (tabId === "kyc") loadPendingKYC();
         else if (tabId === "yield") loadYieldEngineData();
         else if (tabId === "support") loadTickets();
     }
@@ -496,11 +475,10 @@
                 document.getElementById("statTotalProfit").textContent = `$${parseFloat(data.stats.total_profit_distributed || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
                 document.getElementById("statTotalUsers").textContent = data.stats.total_users || 0;
                 document.getElementById("statActiveUsers").textContent = `${data.stats.active_verified_investors || 0} ${currentLang === 'fa' ? 'کاربر تاییدشده' : 'Verified Users'}`;
-                
-                const pendingTotal = (data.stats.pending_withdrawals_count || 0) + (data.stats.pending_kyc_count || 0);
+
+                const pendingTotal = (data.stats.pending_withdrawals_count || 0);
                 document.getElementById("statPendingActionsTotal").textContent = pendingTotal;
                 document.getElementById("statPendingWithdrawCount").textContent = `${data.stats.pending_withdrawals_count || 0} ${currentLang === 'fa' ? 'تسویه معلق' : 'Settlements'}`;
-                document.getElementById("statPendingKycCount").textContent = `${data.stats.pending_kyc_count || 0} KYC`;
             }
         } catch (err) {
             console.error("Overview error:", err);
@@ -538,18 +516,31 @@
             const data = await res.json();
             if (data.success) {
                 const fwCount = document.getElementById("badgePendingFinance");
-                const kycCount = document.getElementById("badgePendingKYC");
                 const tixCount = document.getElementById("badgePendingTickets");
 
-                const totalFinance = (data.counters.pending_withdrawals || 0) + (data.counters.pending_deposits || 0);
-                if (fwCount) fwCount.textContent = totalFinance;
-                if (kycCount) kycCount.textContent = data.counters.pending_kyc || 0;
-                if (tixCount) tixCount.textContent = data.counters.pending_tickets || 0;
+                const pendingWithdrawals = data.counters.pending_withdrawals || 0;
+                const pendingTickets = data.counters.pending_tickets || 0;
+
+                if (fwCount) {
+                    fwCount.textContent = pendingWithdrawals;
+                    fwCount.setAttribute("data-val", String(pendingWithdrawals));
+                }
+                if (tixCount) {
+                    tixCount.textContent = pendingTickets;
+                    tixCount.setAttribute("data-val", String(pendingTickets));
+                }
+
+                if (lastPendingTicketsCount !== null && pendingTickets > lastPendingTicketsCount) {
+                    showToast(t("msg_new_ticket"), "warning");
+                    const supportPane = document.getElementById("pane-support");
+                    if (supportPane && supportPane.classList.contains("active")) {
+                        loadTickets();
+                    }
+                }
+                lastPendingTicketsCount = pendingTickets;
 
                 const countWSub = document.getElementById("countWithdrawSub");
-                const countDSub = document.getElementById("countDepositSub");
-                if (countWSub) countWSub.textContent = data.counters.pending_withdrawals || 0;
-                if (countDSub) countDSub.textContent = data.counters.pending_deposits || 0;
+                if (countWSub) countWSub.textContent = pendingWithdrawals;
             }
         } catch (e) {
             console.warn("Counters error:", e);
@@ -575,26 +566,38 @@
                     const unlocked = parseFloat(u.unlocked_principal || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
                     const totalCap = parseFloat(u.active_capital || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
+                    const btnBalText = currentLang === 'fa' ? '± موجودی' : '± Balance';
+                    const btnRoleText = u.role === 'admin'
+                        ? (currentLang === 'fa' ? 'تنزل نقش' : 'Demote')
+                        : (currentLang === 'fa' ? 'ادمین شود' : 'Make Admin');
+                    const btnBanText = u.status === 'banned'
+                        ? (currentLang === 'fa' ? 'رفع مسدودیت' : 'Unban')
+                        : (currentLang === 'fa' ? 'مسدود' : 'Ban');
+
                     return `
                     <tr>
-                        <td class="font-bold text-gold">${escapeHtml(u.uid)}</td>
+                        <td><span class="user-uid-pill">${escapeHtml(u.uid)}</span></td>
                         <td>
-                            <div><strong>${escapeHtml(u.username)}</strong></div>
-                            <small class="text-muted">${escapeHtml(u.email || u.phone || '')}</small>
+                            <div class="user-identity-cell">
+                                <span class="user-identity-name">${escapeHtml(u.username)}</span>
+                                <span class="user-identity-sub">${escapeHtml(u.email || u.phone || '')}</span>
+                            </div>
                         </td>
                         <td>
-                            <div class="font-bold">$${totalCap}</div>
-                            <small class="text-muted" style="font-size:10.5px;">${currentLang === 'fa' ? 'تخصیص‌یافته' : 'Allocated'}: $${locked} | ${currentLang === 'fa' ? 'آزاد' : 'Unlocked'}: $${unlocked}</small>
+                            <div class="user-balance-cell">
+                                <span class="font-bold">$${totalCap}</span>
+                                <span class="user-balance-sub">${currentLang === 'fa' ? 'تخصیص‌یافته' : 'Allocated'}: $${locked} | ${currentLang === 'fa' ? 'آزاد' : 'Unlocked'}: $${unlocked}</span>
+                            </div>
                         </td>
                         <td class="font-bold text-success">$${parseFloat(u.withdrawable_profit || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
                         <td>${renderKycBadge(u.kyc_status)}</td>
                         <td>${renderUserStatusBadge(u.status)}</td>
                         <td>${formatDate(u.created_at)}</td>
                         <td>
-                            <div class="card-actions">
-                                <button class="adm-btn btn-secondary btn-sm" onclick="window.AdminApp.openBalanceModal(${u.id}, '${escapeHtml(u.username)}', '${u.uid}')">&plusmn; Balance</button>
-                                <button class="adm-btn btn-secondary btn-sm" onclick="window.AdminApp.toggleUserRole(${u.id}, '${u.role}')">${u.role === 'admin' ? 'Demote' : 'Make Admin'}</button>
-                                <button class="adm-btn btn-danger btn-sm" onclick="window.AdminApp.toggleUserStatus(${u.id}, '${u.status}')">${u.status === 'banned' ? 'Unban' : 'Ban'}</button>
+                            <div class="user-actions-group">
+                                <button class="adm-btn btn-user-balance btn-sm" onclick="window.AdminApp.openBalanceModal(${u.id}, '${escapeHtml(u.username)}', '${u.uid}')">${btnBalText}</button>
+                                <button class="adm-btn btn-user-role btn-sm" onclick="window.AdminApp.toggleUserRole(${u.id}, '${u.role}')">${btnRoleText}</button>
+                                <button class="adm-btn btn-danger btn-sm" onclick="window.AdminApp.toggleUserStatus(${u.id}, '${u.status}')">${btnBanText}</button>
                             </div>
                         </td>
                     </tr>
@@ -680,48 +683,6 @@
         }
     }
 
-    async function loadPendingDeposits() {
-        const tbody = document.getElementById("pendingDepositsBody");
-        tbody.innerHTML = `<tr><td colspan="7" class="text-center py-4 text-muted">${t('loading_data')}</td></tr>`;
-
-        try {
-            const res = await fetch(resolveApiUrl("/api/admin/deposits/pending"), { credentials: "include" });
-            const data = await res.json();
-
-            if (data.success && data.deposits && data.deposits.length > 0) {
-                tbody.innerHTML = data.deposits.map(d => `
-                    <tr>
-                        <td><span class="font-bold text-gold">${escapeHtml(d.tx_id)}</span></td>
-                        <td>${escapeHtml(d.username)} <small class="text-muted">(${escapeHtml(d.uid)})</small></td>
-                        <td class="font-bold text-success">$${parseFloat(d.amount).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
-                        <td>${renderNetworkBadge(d.network)}</td>
-                        <td>
-                            <div class="address-chip" title="${escapeHtml(d.tx_hash || 'N/A')}">
-                                <span>${escapeHtml(d.tx_hash || 'No Hash')}</span>
-                                ${d.tx_hash ? `
-                                    <button class="copy-icon-btn" onclick="window.AdminApp.copyText('${escapeHtml(d.tx_hash)}')">
-                                        <svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>
-                                    </button>
-                                ` : ''}
-                            </div>
-                        </td>
-                        <td>${formatDate(d.created_at)}</td>
-                        <td>
-                            <div class="card-actions">
-                                <button class="adm-btn btn-success btn-sm" onclick="window.AdminApp.approveDeposit('${d.tx_id}')">Approve Lot</button>
-                                <button class="adm-btn btn-danger btn-sm" onclick="window.AdminApp.rejectDeposit('${d.tx_id}')">Reject</button>
-                            </div>
-                        </td>
-                    </tr>
-                `).join("");
-            } else {
-                tbody.innerHTML = `<tr><td colspan="7" class="text-center py-4 text-muted">${t('no_records')}</td></tr>`;
-            }
-        } catch (err) {
-            tbody.innerHTML = `<tr><td colspan="7" class="text-center py-4 text-danger">Failed to load deposits.</td></tr>`;
-        }
-    }
-
     async function loadFinanceHistory() {
         const tbody = document.getElementById("financeHistoryBody");
         tbody.innerHTML = `<tr><td colspan="10" class="text-center py-4 text-muted">${t('loading_data')}</td></tr>`;
@@ -750,46 +711,6 @@
             }
         } catch (err) {
             tbody.innerHTML = `<tr><td colspan="10" class="text-center py-4 text-danger">Failed to load finance history.</td></tr>`;
-        }
-    }
-
-    async function loadPendingKYC() {
-        const tbody = document.getElementById("kycTableBody");
-        tbody.innerHTML = `<tr><td colspan="8" class="text-center py-4 text-muted">${t('loading_data')}</td></tr>`;
-
-        try {
-            const res = await fetch(resolveApiUrl("/api/admin/kyc/pending"), { credentials: "include" });
-            const data = await res.json();
-
-            if (data.success && data.kyc_records && data.kyc_records.length > 0) {
-                tbody.innerHTML = data.kyc_records.map((k, idx) => `
-                    <tr>
-                        <td>${idx + 1}</td>
-                        <td>
-                            <div><strong>${escapeHtml(k.username)}</strong></div>
-                            <small class="text-muted">UID: ${escapeHtml(k.uid)} | ${escapeHtml(k.email || '')}</small>
-                        </td>
-                        <td><span class="badge-status badge-info">${escapeHtml(k.doc_type)}</span></td>
-                        <td class="font-bold">${escapeHtml(k.doc_number)}</td>
-                        <td>
-                            <img src="${escapeHtml(k.front_image_path)}" class="kyc-thumb-img" alt="Front" onclick="window.AdminApp.inspectKyc(${JSON.stringify(k).replace(/"/g, '&quot;')})">
-                        </td>
-                        <td>
-                            ${k.back_image_path ? `
-                                <img src="${escapeHtml(k.back_image_path)}" class="kyc-thumb-img" alt="Back" onclick="window.AdminApp.inspectKyc(${JSON.stringify(k).replace(/"/g, '&quot;')})">
-                            ` : '<span class="text-muted">N/A</span>'}
-                        </td>
-                        <td>${formatDate(k.submitted_at)}</td>
-                        <td>
-                            <button class="adm-btn btn-primary btn-sm" onclick="window.AdminApp.inspectKyc(${JSON.stringify(k).replace(/"/g, '&quot;')})">Inspect & Decide</button>
-                        </td>
-                    </tr>
-                `).join("");
-            } else {
-                tbody.innerHTML = `<tr><td colspan="8" class="text-center py-4 text-muted">${t('no_records')}</td></tr>`;
-            }
-        } catch (err) {
-            tbody.innerHTML = `<tr><td colspan="8" class="text-center py-4 text-danger">Failed to load KYC verifications.</td></tr>`;
         }
     }
 
@@ -852,7 +773,7 @@
                 container.innerHTML = data.tickets.map(tk => `
                     <div class="ticket-item-row ${activeTicketId === tk.id ? 'active' : ''}" onclick="window.AdminApp.openTicketConversation(${tk.id})">
                         <div class="ticket-row-header">
-                            <span class="ticket-number-tag">${escapeHtml(tk.ticket_number)}</span>
+                            <span class="ticket-number-tag">${escapeHtml(tk.ticket_number || tk.ticket_code)}</span>
                             ${renderTicketStatusBadge(tk.status)}
                         </div>
                         <div class="ticket-row-subject">${escapeHtml(tk.subject)}</div>
@@ -884,8 +805,8 @@
 
             if (data.success) {
                 const tk = data.ticket;
-                document.getElementById("activeTicketNumber").textContent = tk.ticket_number;
-                document.getElementById("activeTicketCategory").textContent = tk.category;
+                document.getElementById("activeTicketNumber").textContent = tk.ticket_number || tk.ticket_code;
+                document.getElementById("activeTicketCategory").textContent = tk.category || tk.department;
                 document.getElementById("activeTicketSubject").textContent = tk.subject;
                 document.getElementById("activeTicketUserMeta").textContent = `${currentLang === 'fa' ? 'کاربر:' : 'User:'} ${tk.username} (UID: ${tk.uid}, Email: ${tk.email || 'N/A'})`;
 
@@ -929,12 +850,8 @@
         if (btnRefLive) btnRefLive.addEventListener("click", () => { loadOverviewMetrics(); loadLiveTransactions(); });
         const btnRefW = document.getElementById("btnRefreshWithdrawals");
         if (btnRefW) btnRefW.addEventListener("click", loadPendingWithdrawals);
-        const btnRefD = document.getElementById("btnRefreshDeposits");
-        if (btnRefD) btnRefD.addEventListener("click", loadPendingDeposits);
         const btnRefH = document.getElementById("btnRefreshFinHistory");
         if (btnRefH) btnRefH.addEventListener("click", loadFinanceHistory);
-        const btnRefKYC = document.getElementById("btnRefreshKYC");
-        if (btnRefKYC) btnRefKYC.addEventListener("click", loadPendingKYC);
 
         const formBal = document.getElementById("formBalanceAdjust");
         if (formBal) {
@@ -1000,23 +917,6 @@
                 } catch (err) {
                     showToast("Error processing request", "error");
                 }
-            });
-        }
-
-        const btnApproveKyc = document.getElementById("btnApproveKycModal");
-        if (btnApproveKyc) {
-            btnApproveKyc.addEventListener("click", async function () {
-                const kycId = document.getElementById("inspectKycId").value;
-                const note = document.getElementById("inspectKycNote").value;
-                await submitKycDecision(kycId, "verify", note);
-            });
-        }
-        const btnRejectKyc = document.getElementById("btnRejectKycModal");
-        if (btnRejectKyc) {
-            btnRejectKyc.addEventListener("click", async function () {
-                const kycId = document.getElementById("inspectKycId").value;
-                const note = document.getElementById("inspectKycNote").value;
-                await submitKycDecision(kycId, "reject", note);
             });
         }
 
@@ -1093,6 +993,8 @@
                     if (d.success) {
                         msgInput.value = "";
                         openTicketConversation(activeTicketId);
+                        loadPendingCounters();
+                        loadTickets();
                         showToast("Reply sent to user", "success");
                     } else {
                         showToast(d.message || "Failed to send reply", "error");
@@ -1120,6 +1022,7 @@
                     if (d.success) {
                         showToast("Ticket closed", "success");
                         loadTickets();
+                        loadPendingCounters();
                         document.getElementById("ticketActiveState").classList.add("hidden");
                         document.getElementById("ticketEmptyState").classList.remove("hidden");
                     } else {
@@ -1134,31 +1037,8 @@
         const logoutBtn = document.getElementById("adminLogoutBtn");
         if (logoutBtn) {
             logoutBtn.addEventListener("click", () => {
-                window.location.href = "home.html";
+                window.location.href = "profile.html";
             });
-        }
-    }
-
-    async function submitKycDecision(kycId, action, note) {
-        try {
-            const url = action === "verify" ? resolveApiUrl("/api/admin/kyc/approve") : resolveApiUrl("/api/admin/kyc/reject");
-            const res = await fetch(url, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                credentials: "include",
-                body: JSON.stringify({ kyc_id: kycId, note })
-            });
-            const d = await res.json();
-            if (d.success) {
-                showToast(d.message || t('msg_operation_success'), "success");
-                closeModal("modalKycInspection");
-                loadPendingKYC();
-                loadPendingCounters();
-            } else {
-                showToast(d.message || "KYC decision failed", "error");
-            }
-        } catch (err) {
-            showToast("Server error during KYC operation", "error");
         }
     }
 
@@ -1297,72 +1177,6 @@
             } catch (err) {
                 showToast("Request failed", "error");
             }
-        },
-
-        approveDeposit: async function (txId) {
-            if (!confirm(`Confirm and create 90-day active lot for deposit: ${txId}?`)) return;
-            try {
-                const res = await fetch(resolveApiUrl("/api/admin/deposits/approve"), {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    credentials: "include",
-                    body: JSON.stringify({ tx_id: txId })
-                });
-                const d = await res.json();
-                if (d.success) {
-                    showToast(d.message || "Deposit approved & 90-day lot created", "success");
-                    loadPendingDeposits();
-                    loadPendingCounters();
-                    loadOverviewMetrics();
-                } else {
-                    showToast(d.message || "Deposit approval failed", "error");
-                }
-            } catch (err) {
-                showToast("Network error", "error");
-            }
-        },
-
-        rejectDeposit: async function (txId) {
-            const reason = prompt("Enter deposit rejection reason:");
-            if (reason === null) return;
-            try {
-                const res = await fetch(resolveApiUrl("/api/admin/deposits/reject"), {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    credentials: "include",
-                    body: JSON.stringify({ tx_id: txId, reason })
-                });
-                const d = await res.json();
-                if (d.success) {
-                    showToast(d.message || "Deposit rejected", "success");
-                    loadPendingDeposits();
-                    loadPendingCounters();
-                } else {
-                    showToast(d.message || "Rejection failed", "error");
-                }
-            } catch (err) {
-                showToast("Request error", "error");
-            }
-        },
-
-        inspectKyc: function (kycRecord) {
-            document.getElementById("inspectKycId").value = kycRecord.id;
-            document.getElementById("inspectUserName").textContent = kycRecord.username;
-            document.getElementById("inspectUserUid").textContent = kycRecord.uid;
-            document.getElementById("inspectDocType").textContent = kycRecord.doc_type;
-            document.getElementById("inspectDocNumber").textContent = kycRecord.doc_number;
-            document.getElementById("inspectImgFront").src = kycRecord.front_image_path;
-
-            const backCard = document.getElementById("cardBackView");
-            if (kycRecord.back_image_path) {
-                document.getElementById("inspectImgBack").src = kycRecord.back_image_path;
-                backCard.style.display = "block";
-            } else {
-                backCard.style.display = "none";
-            }
-
-            document.getElementById("inspectKycNote").value = kycRecord.admin_notes || "";
-            openModal("modalKycInspection");
         },
 
         toggleUserRole: async function (userId, currentRole) {

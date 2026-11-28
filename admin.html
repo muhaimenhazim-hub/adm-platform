@@ -45,11 +45,6 @@
                     <span data-i18n="tab_finance">Finance & Approvals</span>
                     <span class="badge-counter pending-finance-count" id="badgePendingFinance">0</span>
                 </a>
-                <a href="#kyc" class="menu-item" data-tab="kyc">
-                    <svg class="menu-icon" viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-2 16l-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z"/></svg>
-                    <span data-i18n="tab_kyc">KYC Verifications</span>
-                    <span class="badge-counter pending-kyc-count" id="badgePendingKYC">0</span>
-                </a>
 
                 <div class="menu-label" data-i18n="menu_system">SYSTEM AUTOMATION</div>
                 <a href="#yield" class="menu-item" data-tab="yield">
@@ -73,7 +68,7 @@
                 </div>
                 <button class="logout-btn" id="adminLogoutBtn">
                     <svg viewBox="0 0 24 24"><path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z"/></svg>
-                    <span data-i18n="logout">Back to Dashboard</span>
+                    <span data-i18n="logout">Back to Profile</span>
                 </button>
             </div>
         </aside>
@@ -103,17 +98,6 @@
                         <div class="dropdown-menu lang-menu" id="langMenu">
                             <div class="dropdown-item" data-lang="en"><span>🇺🇸</span> English (LTR)</div>
                             <div class="dropdown-item" data-lang="fa"><span>🇦🇫</span> دری / فارسی (RTL)</div>
-                        </div>
-                    </div>
-
-                    <!-- Admin Profile Badge -->
-                    <div class="admin-profile-pill">
-                        <div class="profile-avatar">
-                            <span id="adminAvatarLetter">A</span>
-                        </div>
-                        <div class="profile-details">
-                            <span class="profile-name" id="adminUserName">Administrator</span>
-                            <span class="profile-role">ROOT MASTER</span>
                         </div>
                     </div>
                 </div>
@@ -174,7 +158,6 @@
                             <div class="stat-value" id="statPendingActionsTotal">0</div>
                             <div class="stat-footer-tags">
                                 <span class="tag red" id="statPendingWithdrawCount">0 Settlements</span>
-                                <span class="tag yellow" id="statPendingKycCount">0 KYC</span>
                             </div>
                         </div>
                     </div>
@@ -225,13 +208,13 @@
 
                 <!-- 2. USER MANAGEMENT TAB -->
                 <section class="tab-pane" id="pane-users">
-                    <div class="adm-card">
-                        <div class="card-header flex-wrap-mobile">
+                    <div class="adm-card users-directory-card">
+                        <div class="card-header users-toolbar flex-wrap-mobile">
                             <div class="search-box-wrapper">
                                 <svg class="search-icon" viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
-                                <input type="text" id="userSearchInput" class="adm-input" placeholder="Search by UID, Email, Username, Phone, Referral Code...">
+                                <input type="text" id="userSearchInput" class="adm-input search-users-input" data-i18n="search_users_ph" placeholder="Search by UID, Email, Username, Phone, Referral Code...">
                             </div>
-                            <div class="card-actions">
+                            <div class="card-actions users-filter-group">
                                 <select id="filterUserRole" class="adm-select">
                                     <option value="" data-i18n="filter_all_roles">All Roles</option>
                                     <option value="user">User</option>
@@ -248,7 +231,7 @@
                         </div>
 
                         <div class="card-body no-padding table-responsive">
-                            <table class="adm-table" id="tableUsers">
+                            <table class="adm-table users-pro-table" id="tableUsers">
                                 <thead>
                                     <tr>
                                         <th>UID</th>
@@ -272,8 +255,7 @@
                 <!-- 3. FINANCE & APPROVALS TAB -->
                 <section class="tab-pane" id="pane-finance">
                     <div class="pane-sub-nav">
-                        <button class="sub-nav-btn active" data-sub="withdrawals" data-i18n="sub_pending_withdrawals">Pending Settlements (<span id="countWithdrawSub">0</span>)</button>
-                        <button class="sub-nav-btn" data-sub="deposits" data-i18n="sub_pending_deposits">Pending Allocations (<span id="countDepositSub">0</span>)</button>
+                        <button class="sub-nav-btn active" data-sub="withdrawals"><span data-i18n="sub_pending_withdrawals">Pending Settlements</span> (<span id="countWithdrawSub">0</span>)</button>
                         <button class="sub-nav-btn" data-sub="completed" data-i18n="sub_finance_history">Financial Log History</button>
                     </div>
 
@@ -305,38 +287,6 @@
                                     </thead>
                                     <tbody id="pendingWithdrawalsBody">
                                         <tr><td colspan="9" class="text-center py-4 text-muted" data-i18n="loading_data">Loading pending settlements...</td></tr>
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Pending Deposits Sub-view -->
-                    <div class="sub-view-pane" id="subview-deposits">
-                        <div class="adm-card">
-                            <div class="card-header">
-                                <div>
-                                    <h2 data-i18n="deposits_title">Manual / On-Chain Allocation Verification</h2>
-                                    <p class="section-subtitle" data-i18n="deposits_subtitle">Confirm incoming USDT hash on blockchain explorer before registering as a 90-day active lot.</p>
-                                </div>
-                                <button class="adm-btn btn-secondary btn-sm" id="btnRefreshDeposits" data-i18n="refresh">Refresh</button>
-                            </div>
-
-                            <div class="card-body no-padding table-responsive">
-                                <table class="adm-table" id="tablePendingDeposits">
-                                    <thead>
-                                        <tr>
-                                            <th>TX ID</th>
-                                            <th data-i18n="col_user">User UID</th>
-                                            <th data-i18n="col_amount">Amount</th>
-                                            <th data-i18n="col_network">Network</th>
-                                            <th data-i18n="col_txhash">Transaction Hash (TXID)</th>
-                                            <th data-i18n="col_date">Submitted Date</th>
-                                            <th data-i18n="col_actions">Decision</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody id="pendingDepositsBody">
-                                        <tr><td colspan="7" class="text-center py-4 text-muted" data-i18n="loading_data">Loading pending allocations...</td></tr>
                                     </tbody>
                                 </table>
                             </div>
@@ -375,40 +325,7 @@
                     </div>
                 </section>
 
-                <!-- 4. KYC VERIFICATIONS TAB -->
-                <section class="tab-pane" id="pane-kyc">
-                    <div class="adm-card">
-                        <div class="card-header">
-                            <div>
-                                <h2 data-i18n="kyc_desk_title">Identity Verification Desk</h2>
-                                <p class="section-subtitle" data-i18n="kyc_desk_subtitle">KYC approval unlocks daily yield allocation and referral commission participation.</p>
-                            </div>
-                            <button class="adm-btn btn-secondary btn-sm" id="btnRefreshKYC" data-i18n="refresh">Refresh</button>
-                        </div>
-
-                        <div class="card-body no-padding table-responsive">
-                            <table class="adm-table" id="tableKYC">
-                                <thead>
-                                    <tr>
-                                        <th>#</th>
-                                        <th data-i18n="col_user">User Details</th>
-                                        <th data-i18n="col_doc_type">Document Type</th>
-                                        <th data-i18n="col_doc_number">Document Number</th>
-                                        <th data-i18n="col_front_view">Front Image</th>
-                                        <th data-i18n="col_back_view">Back Image</th>
-                                        <th data-i18n="col_date">Submitted At</th>
-                                        <th data-i18n="col_actions">Decision</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="kycTableBody">
-                                    <tr><td colspan="8" class="text-center py-4 text-muted" data-i18n="loading_data">Loading pending verifications...</td></tr>
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                </section>
-
-                <!-- 5. DAILY YIELD ENGINE TAB -->
+                <!-- 4. DAILY YIELD ENGINE TAB -->
                 <section class="tab-pane" id="pane-yield">
                     <div class="yield-control-wrapper">
                         <!-- Rate Setup Card -->
@@ -502,7 +419,7 @@
                     </div>
                 </section>
 
-                <!-- 6. SUPPORT DESK TAB -->
+                <!-- 5. SUPPORT DESK TAB -->
                 <section class="tab-pane" id="pane-support">
                     <div class="support-desk-layout">
                         <!-- Tickets List -->
@@ -640,52 +557,6 @@
                     <button type="submit" class="adm-btn btn-danger" id="btnConfirmReject" data-i18n="btn_confirm_reject">Confirm Rejection</button>
                 </div>
             </form>
-        </div>
-    </div>
-
-    <!-- Modal 3: KYC Inspection & Zoom Lightbox -->
-    <div class="adm-modal-backdrop modal-xl" id="modalKycInspection">
-        <div class="adm-modal">
-            <div class="modal-header">
-                <h3 data-i18n="modal_inspect_kyc">Inspect Identity Documents</h3>
-                <button class="modal-close-btn" data-close="modalKycInspection">&times;</button>
-            </div>
-            <div class="modal-body">
-                <input type="hidden" id="inspectKycId">
-                <div class="kyc-details-bar">
-                    <div><span class="meta-label">User:</span> <strong id="inspectUserName">--</strong></div>
-                    <div><span class="meta-label">UID:</span> <strong id="inspectUserUid">--</strong></div>
-                    <div><span class="meta-label">Type:</span> <span class="badge-status badge-info" id="inspectDocType">--</span></div>
-                    <div><span class="meta-label">Number:</span> <strong id="inspectDocNumber">--</strong></div>
-                </div>
-
-                <div class="kyc-images-grid">
-                    <div class="kyc-image-card">
-                        <span class="image-label" data-i18n="col_front_view">Front View</span>
-                        <div class="image-preview-frame" id="frameFront">
-                            <img id="inspectImgFront" src="" alt="Document Front">
-                        </div>
-                    </div>
-                    <div class="kyc-image-card" id="cardBackView">
-                        <span class="image-label" data-i18n="col_back_view">Back View</span>
-                        <div class="image-preview-frame" id="frameBack">
-                            <img id="inspectImgBack" src="" alt="Document Back">
-                        </div>
-                    </div>
-                </div>
-
-                <div class="form-group mt-3">
-                    <label data-i18n="label_kyc_note">Verification Note (Included in rejection notification):</label>
-                    <input type="text" id="inspectKycNote" class="adm-input" placeholder="e.g. Image blurry, corners cropped, valid document...">
-                </div>
-            </div>
-            <div class="modal-footer justify-between">
-                <button type="button" class="adm-btn btn-danger" id="btnRejectKycModal" data-i18n="btn_reject">Reject Document</button>
-                <div class="footer-right-actions">
-                    <button type="button" class="adm-btn btn-secondary" data-close="modalKycInspection" data-i18n="cancel">Close</button>
-                    <button type="button" class="adm-btn btn-success" id="btnApproveKycModal" data-i18n="btn_approve">Approve & Verify User</button>
-                </div>
-            </div>
         </div>
     </div>
 

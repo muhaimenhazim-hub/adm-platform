@@ -157,12 +157,15 @@ def get_profile_overview():
                     tk_code = tk.get('ticket_code') or tk.get('ticket_number') or f"#TK-{tk.get('id', 1):04d}"
                     tk_date = tk.get('created_at')
                     date_str = tk_date.strftime('%Y-%m-%d') if isinstance(tk_date, (datetime, date)) else str(tk_date or '')[:10]
+                    tk_updated = tk.get('updated_at') or tk.get('created_at')
+                    updated_str = tk_updated.strftime('%Y-%m-%d %H:%M:%S') if isinstance(tk_updated, (datetime, date)) else str(tk_updated or '')[:19]
                     tickets.append({
                         "id": tk_code,
                         "subject": tk.get('subject', 'Ticket'),
                         "department": tk.get('department') or tk.get('category') or 'General',
                         "status": tk.get('status', 'pending'),
-                        "date": date_str
+                        "date": date_str,
+                        "updatedAt": updated_str
                     })
             except Exception as e_tk:
                 print(f"[Notice] support_tickets read: {e_tk}")
@@ -347,7 +350,7 @@ def submit_ticket():
             cursor.execute("""
                 INSERT INTO support_tickets (user_id, ticket_code, ticket_number, subject, department, category, status, created_at, updated_at)
                 VALUES (%s, %s, %s, %s, %s, %s, 'pending', %s, %s)
-            """, (user_id, ticket_code, ticket_code, subject, department, department, now, now))
+            """, (user_id, ticket_code, ticket_code, subject, department, department[:50], now, now))
             ticket_id = cursor.lastrowid
 
             cursor.execute("""
@@ -364,7 +367,8 @@ def submit_ticket():
                     "subject": subject,
                     "department": department,
                     "status": "pending",
-                    "date": now.strftime('%Y-%m-%d')
+                    "date": now.strftime('%Y-%m-%d'),
+                    "updatedAt": now.strftime('%Y-%m-%d %H:%M:%S')
                 }
             }), 201
 

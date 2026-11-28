@@ -7,23 +7,23 @@
     --card-surface-hover: #1E2329;
     --card-alt: #14171B;
     --input-bg: #121418;
-    
+
     --brand-yellow: #F0B90B;
     --brand-yellow-hover: #FCD535;
-    
+
     --text-primary: #EAECEF;
     --text-secondary: #848E9C;
     --text-muted: #5E6673;
-    
+
     --border-color: #282C35;
     --border-light: #333842;
-    
+
     --profit-green: #0ECB81;
     --danger-red: #E02020;
     --danger-red-hover: #C81818;
     --info-blue: #3E82F7;
-    
-    --shadow-card: 0 8px 24px rgba(0, 0, 0, 0.45);
+
+    --shadow-card: 0 10px 30px rgba(0, 0, 0, 0.45);
     --transition-fast: 0.22s ease;
 }
 
@@ -37,6 +37,7 @@
 html, body {
     width: 100%;
     min-height: 100vh;
+    background: radial-gradient(circle at 50% 0%, rgba(240, 185, 11, 0.05) 0%, #0B0E11 55%);
     background-color: var(--bg-main);
     color: var(--text-primary);
     font-family: 'Inter', 'Vazirmatn', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -206,7 +207,7 @@ input, select, textarea {
 .header-right {
     display: flex;
     align-items: center;
-    gap: 14px;
+    gap: 12px;
 }
 
 .admin-badge-btn {
@@ -221,11 +222,13 @@ input, select, textarea {
     font-size: 12px;
     font-weight: 600;
     transition: var(--transition-fast);
+    white-space: nowrap;
 }
 
 .admin-badge-btn svg {
     width: 16px;
     height: 16px;
+    flex-shrink: 0;
 }
 
 .admin-badge-btn:hover {
@@ -249,6 +252,7 @@ input, select, textarea {
     border-radius: 8px;
     font-size: 13px;
     transition: var(--transition-fast);
+    white-space: nowrap;
 }
 
 .lang-trigger:hover {
@@ -259,6 +263,7 @@ input, select, textarea {
     width: 16px;
     height: 16px;
     stroke: var(--text-secondary);
+    flex-shrink: 0;
 }
 
 .arrow-icon {
@@ -266,6 +271,7 @@ input, select, textarea {
     height: 14px;
     stroke: var(--text-secondary);
     transition: transform var(--transition-fast);
+    flex-shrink: 0;
 }
 
 .custom-dropdown.open .arrow-icon {
@@ -276,14 +282,14 @@ input, select, textarea {
     position: absolute;
     top: calc(100% + 8px);
     right: 0;
-    min-width: 140px;
+    min-width: 155px;
     background: #181A20;
     border: 1px solid var(--border-light);
     border-radius: 10px;
     padding: 6px 0;
-    box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.65);
     display: none;
-    z-index: 1100;
+    z-index: 1500;
 }
 
 [dir="rtl"] .lang-menu {
@@ -299,11 +305,12 @@ input, select, textarea {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 8px 16px;
+    padding: 9px 16px;
     color: var(--text-secondary);
     font-size: 13px;
     cursor: pointer;
     transition: var(--transition-fast);
+    white-space: nowrap;
 }
 
 .lang-item:hover, .lang-item.active {
@@ -325,23 +332,26 @@ input, select, textarea {
    کانتینر اصلی صفحه پروفایل
    ========================================================================== */
 .profile-main-wrapper {
-    padding: 20px 16px 100px;
-    max-width: 1140px;
+    padding: 24px 16px 105px;
+    max-width: 1100px;
     margin: 0 auto;
 }
 
 /* ==========================================================================
-   بخش ۱: کارت هویت و مشخصات کاربر (دیزاین کشیده، حرفه‌ای و لوکس بایننس)
+   بخش ۱: کارت هویت و مشخصات کاربر (مجلل، زیبا و بدون قالب اضافی برای مشخصات)
    ========================================================================== */
 .pro-card-enhanced {
-    background: linear-gradient(145deg, #181A20 0%, #14161B 50%, #0F1115 100%);
-    border: 1px solid #2B313A;
-    border-radius: 18px;
-    padding: 26px 24px;
+    background:
+        radial-gradient(circle at 90% 10%, rgba(240, 185, 11, 0.08) 0%, transparent 45%),
+        radial-gradient(circle at 10% 90%, rgba(14, 203, 129, 0.05) 0%, transparent 45%),
+        linear-gradient(155deg, #1A1D24 0%, #14171D 55%, #0F1216 100%);
+    border: 1px solid rgba(240, 185, 11, 0.18);
+    border-radius: 20px;
+    padding: 32px 28px 46px;
     margin-bottom: 24px;
-    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(240, 185, 11, 0.12);
+    box-shadow: 0 18px 42px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.05);
     position: relative;
-    overflow: hidden;
+    overflow: visible;
     transition: var(--transition-fast);
 }
 
@@ -349,80 +359,23 @@ input, select, textarea {
     content: '';
     position: absolute;
     top: 0;
-    left: 0;
-    right: 0;
+    left: 20px;
+    right: 20px;
     height: 2px;
+    border-radius: 2px;
     background: linear-gradient(90deg, transparent, var(--brand-yellow), transparent);
-}
-
-/* نوار مشخصات بالایی کارت */
-.identity-top-badge-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 20px;
-    padding-bottom: 14px;
-    border-bottom: 1px dashed rgba(40, 44, 53, 0.8);
-    gap: 12px;
-}
-
-.vip-level-chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    background: rgba(240, 185, 11, 0.12);
-    border: 1px solid rgba(240, 185, 11, 0.35);
-    color: var(--brand-yellow);
-    font-size: 11px;
-    font-weight: 700;
-    padding: 4px 10px;
-    border-radius: 6px;
-    letter-spacing: 0.3px;
-}
-
-.vip-level-chip svg {
-    width: 14px;
-    height: 14px;
-    stroke: var(--brand-yellow);
-}
-
-.system-status-indicator {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 11px;
-    color: var(--text-secondary);
-}
-
-.status-live-dot {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background-color: var(--profit-green);
-    box-shadow: 0 0 8px rgba(14, 203, 129, 0.7);
-    animation: pulseDot 2s infinite ease-in-out;
-}
-
-@keyframes pulseDot {
-    0%, 100% { opacity: 1; transform: scale(1); }
-    50% { opacity: 0.4; transform: scale(0.85); }
-}
-
-.status-live-text {
-    font-weight: 600;
-    color: var(--profit-green);
 }
 
 .identity-flex-wrap {
     display: flex;
     align-items: center;
-    gap: 24px;
+    gap: 26px;
 }
 
 .avatar-container {
     position: relative;
-    width: 86px;
-    height: 86px;
+    width: 92px;
+    height: 92px;
     flex-shrink: 0;
 }
 
@@ -430,14 +383,15 @@ input, select, textarea {
     width: 100%;
     height: 100%;
     border-radius: 50%;
-    background: linear-gradient(135deg, #F0B90B 0%, #D49B00 100%);
-    color: #000000;
-    font-size: 28px;
-    font-weight: 700;
+    background: linear-gradient(135deg, #FCD535 0%, #F0B90B 55%, #C99400 100%);
+    color: #0B0E11;
+    font-size: 30px;
+    font-weight: 800;
     display: flex;
     align-items: center;
     justify-content: center;
-    box-shadow: 0 6px 20px rgba(240, 185, 11, 0.4);
+    border: 3px solid rgba(240, 185, 11, 0.35);
+    box-shadow: 0 8px 26px rgba(240, 185, 11, 0.32);
     overflow: hidden;
 }
 
@@ -451,8 +405,8 @@ input, select, textarea {
     position: absolute;
     bottom: -2px;
     right: -2px;
-    width: 28px;
-    height: 28px;
+    width: 30px;
+    height: 30px;
     background: #181A20;
     border: 2px solid var(--brand-yellow);
     border-radius: 50%;
@@ -462,6 +416,7 @@ input, select, textarea {
     cursor: pointer;
     transition: var(--transition-fast);
     z-index: 5;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
 }
 
 .avatar-upload-badge svg {
@@ -472,6 +427,7 @@ input, select, textarea {
 
 .avatar-upload-badge:hover {
     background: var(--brand-yellow);
+    transform: scale(1.06);
 }
 
 .avatar-upload-badge:hover svg {
@@ -481,16 +437,16 @@ input, select, textarea {
 /* منوی عملیات عکس آواتار */
 .avatar-action-menu {
     position: absolute;
-    top: calc(100% + 8px);
+    top: calc(100% + 10px);
     right: 0;
-    background: #181A20;
-    border: 1px solid var(--border-light);
-    border-radius: 10px;
+    background: #1E2329;
+    border: 1px solid rgba(240, 185, 11, 0.3);
+    border-radius: 12px;
     padding: 6px 0;
-    min-width: 170px;
-    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.65);
+    min-width: 195px;
+    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.78);
     display: none;
-    z-index: 1200;
+    z-index: 1600;
 }
 
 [dir="rtl"] .avatar-action-menu {
@@ -512,8 +468,8 @@ input, select, textarea {
     display: flex;
     align-items: center;
     gap: 10px;
-    padding: 9px 14px;
-    font-size: 12px;
+    padding: 10px 15px;
+    font-size: 12.5px;
     color: var(--text-primary);
     text-align: right;
     transition: var(--transition-fast);
@@ -535,12 +491,13 @@ input, select, textarea {
 }
 
 .avatar-menu-item:hover {
-    background: #20242B;
+    background: rgba(240, 185, 11, 0.08);
     color: var(--brand-yellow);
 }
 
 .avatar-menu-item.text-danger:hover {
-    color: var(--danger-red);
+    background: rgba(224, 32, 32, 0.08);
+    color: #FF5C6C;
 }
 
 .user-details-area {
@@ -552,14 +509,17 @@ input, select, textarea {
     display: flex;
     align-items: center;
     gap: 12px;
-    margin-bottom: 14px;
+    margin-bottom: 18px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
     flex-wrap: wrap;
 }
 
 .user-username {
-    font-size: 20px;
+    font-size: 22px;
     font-weight: 700;
     color: var(--text-primary);
+    letter-spacing: 0.2px;
     word-break: break-word;
 }
 
@@ -567,81 +527,77 @@ input, select, textarea {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    padding: 3px 12px;
+    padding: 4px 12px;
     border-radius: 20px;
-    font-size: 11px;
+    font-size: 11.5px;
     font-weight: 600;
     white-space: nowrap;
 }
 
 .kyc-badge.verified {
-    background: rgba(14, 203, 129, 0.12);
-    border: 1px solid rgba(14, 203, 129, 0.3);
+    background: rgba(14, 203, 129, 0.14);
+    border: 1px solid rgba(14, 203, 129, 0.35);
     color: var(--profit-green);
 }
 
 .kyc-badge.verified svg {
-    width: 12px;
-    height: 12px;
+    width: 13px;
+    height: 13px;
     stroke: var(--profit-green);
 }
 
 .kyc-badge.pending {
-    background: rgba(240, 185, 11, 0.12);
-    border: 1px solid rgba(240, 185, 11, 0.3);
+    background: rgba(240, 185, 11, 0.14);
+    border: 1px solid rgba(240, 185, 11, 0.35);
     color: var(--brand-yellow);
 }
 
 .kyc-badge.pending svg {
-    width: 12px;
-    height: 12px;
+    width: 13px;
+    height: 13px;
     stroke: var(--brand-yellow);
 }
 
 .kyc-badge.unverified {
-    background: rgba(224, 32, 32, 0.12);
-    border: 1px solid rgba(224, 32, 32, 0.3);
-    color: var(--danger-red);
+    background: rgba(224, 32, 32, 0.14);
+    border: 1px solid rgba(224, 32, 32, 0.35);
+    color: #FF5C6C;
 }
 
 .kyc-badge.unverified svg {
-    width: 12px;
-    height: 12px;
-    stroke: var(--danger-red);
+    width: 13px;
+    height: 13px;
+    stroke: #FF5C6C;
 }
 
-/* شبکه ستون‌های شکیل اطلاعات کاربر */
+/* اطلاعات افقی کاربر به شکل متن خالص بدون کادر و قالب */
 .user-meta-grid {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 14px;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr) minmax(0, 1fr);
+    gap: 20px;
+    align-items: start;
 }
 
 .meta-item {
-    background: rgba(18, 20, 24, 0.65);
-    border: 1px solid rgba(40, 44, 53, 0.65);
-    border-radius: 10px;
-    padding: 10px 14px;
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    padding: 0;
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: 5px;
     min-width: 0;
-    transition: var(--transition-fast);
-}
-
-.meta-item:hover {
-    border-color: rgba(240, 185, 11, 0.3);
-    background: rgba(24, 26, 32, 0.85);
 }
 
 .meta-label {
-    font-size: 11px;
+    font-size: 11.5px;
     color: var(--text-secondary);
+    font-weight: 500;
     white-space: nowrap;
 }
 
 .meta-value {
-    font-size: 13px;
+    font-size: 13.5px;
     font-weight: 600;
     color: var(--text-primary);
     overflow: hidden;
@@ -652,24 +608,28 @@ input, select, textarea {
 .uid-copy-flex {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 7px;
     min-width: 0;
 }
 
 .copy-mini-btn {
     display: inline-flex;
+    align-items: center;
+    justify-content: center;
     color: var(--text-secondary);
     transition: var(--transition-fast);
     flex-shrink: 0;
+    padding: 2px;
 }
 
 .copy-mini-btn svg {
-    width: 14px;
-    height: 14px;
+    width: 15px;
+    height: 15px;
 }
 
 .copy-mini-btn:hover {
     color: var(--brand-yellow);
+    transform: scale(1.1);
 }
 
 /* ==========================================================================
@@ -678,50 +638,83 @@ input, select, textarea {
 .profile-tabs-nav {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 8px;
-    background: var(--input-bg);
+    gap: 10px;
+    background: rgba(20, 23, 28, 0.92);
     border: 1px solid var(--border-color);
-    border-radius: 12px;
-    padding: 6px;
-    margin-bottom: 20px;
+    border-radius: 14px;
+    padding: 7px;
+    margin-bottom: 22px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
 }
 
 .p-tab-btn {
+    position: relative;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 8px;
-    padding: 10px 12px;
-    border-radius: 8px;
-    font-size: 12.5px;
+    padding: 12px 10px;
+    border-radius: 10px;
+    font-size: 13px;
     font-weight: 600;
     color: var(--text-secondary);
     transition: var(--transition-fast);
     text-align: center;
-    line-height: 1.3;
+    line-height: 1.35;
     min-width: 0;
 }
 
 .p-tab-btn span {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    white-space: normal;
+    word-break: break-word;
 }
 
 .p-tab-btn svg {
-    width: 16px;
-    height: 16px;
+    width: 17px;
+    height: 17px;
     flex-shrink: 0;
 }
 
 .p-tab-btn:hover {
     color: var(--text-primary);
+    background: rgba(255, 255, 255, 0.03);
 }
 
 .p-tab-btn.active {
-    background: var(--card-surface);
+    background: linear-gradient(135deg, rgba(240, 185, 11, 0.16) 0%, rgba(240, 185, 11, 0.05) 100%);
     color: var(--brand-yellow);
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+    border: 1px solid rgba(240, 185, 11, 0.3);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+}
+
+/* نشانگر اعلان پاسخ جدید ادمین روی تب پشتیبانی */
+.tab-notif-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 6px;
+    border-radius: 999px;
+    background: var(--profit-green);
+    color: #0B0E11;
+    font-size: 11px;
+    font-weight: 800;
+    line-height: 1;
+    box-shadow: 0 0 12px rgba(14, 203, 129, 0.65);
+    animation: tabBadgePulse 1.8s infinite ease-in-out;
+    flex-shrink: 0;
+}
+
+@keyframes tabBadgePulse {
+    0%, 100% {
+        transform: scale(1);
+        box-shadow: 0 0 8px rgba(14, 203, 129, 0.5);
+    }
+    50% {
+        transform: scale(1.1);
+        box-shadow: 0 0 16px rgba(14, 203, 129, 0.85);
+    }
 }
 
 .profile-tab-content {
@@ -730,14 +723,26 @@ input, select, textarea {
 
 .profile-tab-content.active {
     display: block;
+    animation: fadeSlideDown 0.24s ease;
+}
+
+@keyframes fadeSlideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-6px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
 /* کارت‌های تنظیمات */
 .settings-card {
-    background: var(--card-surface);
+    background: linear-gradient(160deg, #191C23 0%, #15181E 100%);
     border: 1px solid var(--border-color);
-    border-radius: 14px;
-    padding: 22px;
+    border-radius: 16px;
+    padding: 24px;
     margin-bottom: 20px;
     box-shadow: var(--shadow-card);
 }
@@ -758,10 +763,11 @@ input, select, textarea {
 }
 
 .head-icon-box {
-    width: 40px;
-    height: 40px;
-    border-radius: 10px;
-    background: rgba(240, 185, 11, 0.1);
+    width: 42px;
+    height: 42px;
+    border-radius: 11px;
+    background: rgba(240, 185, 11, 0.12);
+    border: 1px solid rgba(240, 185, 11, 0.22);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -791,7 +797,7 @@ input, select, textarea {
     display: flex;
     flex-direction: column;
     gap: 16px;
-    max-width: 460px;
+    max-width: 480px;
     width: 100%;
 }
 
@@ -802,7 +808,7 @@ input, select, textarea {
 }
 
 .form-group label {
-    font-size: 12px;
+    font-size: 12.5px;
     color: var(--text-secondary);
     font-weight: 500;
 }
@@ -820,12 +826,11 @@ input, select, textarea {
     border: 1px solid var(--border-color);
     color: var(--text-primary);
     padding: 11px 14px;
-    border-radius: 8px;
+    border-radius: 10px;
     font-size: 13px;
     transition: var(--transition-fast);
 }
 
-/* هماهنگی کادر تقویم با تم تاریک بایننس */
 input[type="date"].binance-form-input {
     color-scheme: dark;
 }
@@ -834,6 +839,7 @@ input[type="date"].binance-form-input {
 .binance-form-input:focus,
 .binance-textarea:focus {
     border-color: var(--brand-yellow);
+    box-shadow: 0 0 0 2px rgba(240, 185, 11, 0.12);
 }
 
 .toggle-pass-btn {
@@ -886,18 +892,20 @@ input[type="date"].binance-form-input {
 }
 
 .btn-primary-binance {
-    background: var(--brand-yellow);
-    color: #000000;
-    padding: 11px 24px;
-    border-radius: 8px;
-    font-size: 13px;
+    background: linear-gradient(135deg, #FCD535 0%, #F0B90B 100%);
+    color: #0B0E11;
+    padding: 12px 26px;
+    border-radius: 10px;
+    font-size: 13.5px;
     font-weight: 700;
     transition: var(--transition-fast);
+    box-shadow: 0 4px 14px rgba(240, 185, 11, 0.25);
 }
 
 .btn-primary-binance:hover {
     background: var(--brand-yellow-hover);
-    box-shadow: 0 4px 15px rgba(240, 185, 11, 0.35);
+    box-shadow: 0 6px 20px rgba(240, 185, 11, 0.42);
+    transform: translateY(-1px);
 }
 
 /* ================= نشست‌های فعال ================= */
@@ -913,14 +921,14 @@ input[type="date"].binance-form-input {
     gap: 16px;
     background: var(--input-bg);
     border: 1px solid var(--border-color);
-    border-radius: 10px;
-    padding: 12px 16px;
+    border-radius: 12px;
+    padding: 13px 16px;
 }
 
 .session-icon {
-    width: 36px;
-    height: 36px;
-    border-radius: 8px;
+    width: 38px;
+    height: 38px;
+    border-radius: 9px;
     background: var(--card-surface);
     display: flex;
     align-items: center;
@@ -936,6 +944,7 @@ input[type="date"].binance-form-input {
 
 .session-info {
     flex: 1;
+    min-width: 0;
 }
 
 .session-title-row {
@@ -943,6 +952,7 @@ input[type="date"].binance-form-input {
     align-items: center;
     gap: 10px;
     margin-bottom: 2px;
+    flex-wrap: wrap;
 }
 
 .session-title-row strong {
@@ -954,35 +964,37 @@ input[type="date"].binance-form-input {
     background: rgba(14, 203, 129, 0.12);
     border: 1px solid rgba(14, 203, 129, 0.25);
     color: var(--profit-green);
-    font-size: 10px;
-    padding: 2px 6px;
+    font-size: 10.5px;
+    padding: 2px 7px;
     border-radius: 4px;
     font-weight: 600;
 }
 
 .session-meta {
-    font-size: 11px;
+    font-size: 11.5px;
     color: var(--text-secondary);
 }
 
 .btn-danger-outline {
-    border: 1px solid rgba(224, 32, 32, 0.4);
-    color: var(--danger-red);
-    padding: 7px 14px;
-    border-radius: 8px;
+    border: 1px solid rgba(224, 32, 32, 0.45);
+    color: #FF5C6C;
+    padding: 8px 16px;
+    border-radius: 9px;
     font-size: 12px;
     font-weight: 600;
     transition: var(--transition-fast);
+    white-space: nowrap;
 }
 
 .btn-danger-outline:hover {
-    background: rgba(224, 32, 32, 0.12);
+    background: rgba(224, 32, 32, 0.14);
     border-color: var(--danger-red);
 }
 
 /* ================= منوهای کشویی سفارشی داخل تب‌ها ================= */
 .form-custom-dropdown {
     width: 100%;
+    position: relative;
 }
 
 .dropdown-trigger-btn {
@@ -995,10 +1007,17 @@ input[type="date"].binance-form-input {
     border: 1px solid var(--border-color);
     color: var(--text-primary);
     padding: 11px 14px;
-    border-radius: 8px;
+    border-radius: 10px;
     font-size: 13px;
     cursor: pointer;
     transition: var(--transition-fast);
+    text-align: start;
+}
+
+.dropdown-trigger-btn span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 .dropdown-trigger-btn:hover,
@@ -1019,23 +1038,25 @@ input[type="date"].binance-form-input {
     top: calc(100% + 6px);
     right: 0;
     left: 0;
-    background: #181A20;
+    width: 100%;
+    min-width: 100%;
+    background: #1E2329;
     border: 1px solid var(--border-light);
     border-radius: 10px;
     padding: 6px 0;
-    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.55);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.65);
     display: none;
-    z-index: 1100;
+    z-index: 1400;
 }
 
 [dir="rtl"] .dropdown-menu-list {
     right: 0;
-    left: auto;
+    left: 0;
 }
 
 [dir="ltr"] .dropdown-menu-list {
     left: 0;
-    right: auto;
+    right: 0;
 }
 
 .form-custom-dropdown.open .dropdown-menu-list {
@@ -1046,16 +1067,19 @@ input[type="date"].binance-form-input {
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 10px;
     padding: 10px 16px;
     color: var(--text-secondary);
     font-size: 13px;
     cursor: pointer;
     transition: var(--transition-fast);
+    white-space: normal;
+    line-height: 1.4;
 }
 
 .dropdown-menu-item:hover,
 .dropdown-menu-item.active {
-    background: #20242B;
+    background: rgba(240, 185, 11, 0.08);
     color: var(--brand-yellow);
 }
 
@@ -1085,7 +1109,7 @@ input[type="date"].binance-form-input {
 }
 
 .upload-title {
-    font-size: 12px;
+    font-size: 12.5px;
     font-weight: 600;
     color: var(--text-secondary);
 }
@@ -1094,7 +1118,7 @@ input[type="date"].binance-form-input {
     background: var(--input-bg);
     border: 2px dashed var(--border-light);
     border-radius: 12px;
-    height: 140px;
+    height: 150px;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -1104,11 +1128,13 @@ input[type="date"].binance-form-input {
     position: relative;
     overflow: hidden;
     transition: var(--transition-fast);
+    padding: 10px;
+    text-align: center;
 }
 
 .dropzone-box:hover {
     border-color: var(--brand-yellow);
-    background: rgba(240, 185, 11, 0.02);
+    background: rgba(240, 185, 11, 0.03);
 }
 
 .dropzone-box svg {
@@ -1129,6 +1155,42 @@ input[type="date"].binance-form-input {
     width: 100%;
     height: 100%;
     object-fit: cover;
+    z-index: 2;
+}
+
+/* دکمه ضربدر لغو / حذف عکس اضافه‌شده در بخش احراز هویت */
+.remove-doc-img-btn {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: rgba(11, 14, 17, 0.88);
+    border: 1px solid rgba(255, 92, 108, 0.7);
+    color: #FF5C6C;
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 6;
+    cursor: pointer;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.6);
+    transition: var(--transition-fast);
+}
+
+[dir="rtl"] .remove-doc-img-btn {
+    right: auto;
+    left: 8px;
+}
+
+.remove-doc-img-btn:hover {
+    background: var(--danger-red);
+    color: #FFFFFF;
+    border-color: var(--danger-red);
+    transform: scale(1.08);
 }
 
 /* ================= بخش پشتیبانی و تیکت‌ها ================= */
@@ -1138,7 +1200,7 @@ input[type="date"].binance-form-input {
     border: 1px solid var(--border-color);
     color: var(--text-primary);
     padding: 12px 14px;
-    border-radius: 8px;
+    border-radius: 10px;
     font-size: 13px;
     resize: vertical;
 }
@@ -1158,7 +1220,7 @@ input[type="date"].binance-form-input {
 
 .tickets-table-container {
     overflow-x: auto;
-    border-radius: 8px;
+    border-radius: 10px;
     border: 1px solid var(--border-color);
 }
 
@@ -1179,28 +1241,30 @@ input[type="date"].binance-form-input {
     font-size: 12px;
     color: var(--text-secondary);
     border-bottom: 1px solid var(--border-color);
+    white-space: nowrap;
 }
 
 .tickets-table td {
     padding: 12px 14px;
-    font-size: 12px;
+    font-size: 12.5px;
     border-bottom: 1px solid rgba(40, 44, 53, 0.4);
 }
 
 .status-badge {
-    padding: 2px 8px;
-    border-radius: 4px;
+    padding: 3px 9px;
+    border-radius: 6px;
     font-size: 11px;
     font-weight: 600;
+    white-space: nowrap;
 }
 
 .status-badge.completed {
-    background: rgba(14, 203, 129, 0.12);
+    background: rgba(14, 203, 129, 0.14);
     color: var(--profit-green);
 }
 
 .status-badge.pending {
-    background: rgba(240, 185, 11, 0.12);
+    background: rgba(240, 185, 11, 0.14);
     color: var(--brand-yellow);
 }
 
@@ -1213,22 +1277,22 @@ input[type="date"].binance-form-input {
 .standalone-rule-banner {
     display: flex;
     align-items: center;
-    gap: 10px;
-    background: rgba(240, 185, 11, 0.08);
-    border: 1px solid rgba(240, 185, 11, 0.28);
-    border-radius: 10px;
-    padding: 12px 16px;
+    gap: 12px;
+    background: linear-gradient(90deg, rgba(240, 185, 11, 0.1) 0%, rgba(240, 185, 11, 0.04) 100%);
+    border: 1px solid rgba(240, 185, 11, 0.3);
+    border-radius: 12px;
+    padding: 14px 18px;
     font-size: 12.5px;
     color: var(--brand-yellow);
     font-weight: 500;
-    margin-top: 14px;
-    margin-bottom: 24px;
-    line-height: 1.5;
+    margin-top: 16px;
+    margin-bottom: 26px;
+    line-height: 1.55;
 }
 
 .standalone-rule-banner svg {
-    width: 18px;
-    height: 18px;
+    width: 20px;
+    height: 20px;
     stroke: var(--brand-yellow);
     flex-shrink: 0;
 }
@@ -1237,40 +1301,123 @@ input[type="date"].binance-form-input {
 .logout-action-area {
     display: flex;
     justify-content: center;
-    margin-bottom: 20px;
+    margin-bottom: 24px;
 }
 
 .btn-logout {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 8px;
-    background-color: var(--danger-red);
+    gap: 9px;
+    background: linear-gradient(135deg, #E82C2C 0%, #C81818 100%);
     color: #FFFFFF;
-    padding: 12px 36px;
-    border-radius: 8px;
-    font-size: 13px;
+    padding: 13px 40px;
+    border-radius: 11px;
+    font-size: 13.5px;
     font-weight: 700;
     border: none;
     cursor: pointer;
-    box-shadow: 0 2px 8px rgba(224, 32, 32, 0.25);
+    box-shadow: 0 6px 18px rgba(224, 32, 32, 0.3);
     transition: var(--transition-fast);
 }
 
 .btn-logout svg {
-    width: 16px;
-    height: 16px;
+    width: 17px;
+    height: 17px;
     stroke: #FFFFFF;
 }
 
 .btn-logout:hover {
-    background-color: var(--danger-red-hover);
-    box-shadow: 0 4px 14px rgba(224, 32, 32, 0.4);
+    background: linear-gradient(135deg, #F53D3D 0%, #D91E1E 100%);
+    box-shadow: 0 8px 24px rgba(224, 32, 32, 0.45);
     transform: translateY(-1px);
 }
 
 .btn-logout:active {
     transform: translateY(0);
+}
+
+/* ================= مودال تایید خروج ================= */
+.logout-modal-card {
+    background: #181A20;
+    border: 1px solid #2B313A;
+    border-radius: 18px;
+    width: 100%;
+    max-width: 390px;
+    padding: 28px 24px 24px;
+    text-align: center;
+    box-shadow: 0 22px 55px rgba(0, 0, 0, 0.85);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+}
+
+.logout-modal-icon {
+    width: 54px;
+    height: 54px;
+    border-radius: 50%;
+    background: rgba(224, 32, 32, 0.14);
+    border: 1px solid rgba(224, 32, 32, 0.35);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 4px;
+}
+
+.logout-modal-icon svg {
+    width: 24px;
+    height: 24px;
+    stroke: #FF5C6C;
+}
+
+.logout-modal-title {
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--text-primary);
+}
+
+.logout-modal-desc {
+    font-size: 13px;
+    color: var(--text-secondary);
+    line-height: 1.6;
+    margin-bottom: 8px;
+}
+
+.logout-modal-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    width: 100%;
+}
+
+.btn-logout-cancel {
+    background: #2B313A;
+    color: var(--text-primary);
+    border: 1px solid var(--border-light);
+    border-radius: 10px;
+    padding: 11px 16px;
+    font-size: 13px;
+    font-weight: 600;
+    transition: var(--transition-fast);
+}
+
+.btn-logout-cancel:hover {
+    background: #363D48;
+}
+
+.btn-logout-confirm {
+    background: var(--danger-red);
+    color: #FFFFFF;
+    border-radius: 10px;
+    padding: 11px 16px;
+    font-size: 13px;
+    font-weight: 700;
+    transition: var(--transition-fast);
+}
+
+.btn-logout-confirm:hover {
+    background: var(--danger-red-hover);
 }
 
 /* ==========================================================================
@@ -1340,66 +1487,56 @@ input[type="date"].binance-form-input {
 }
 
 /* ==========================================================================
-   طراحی واکنش‌گرا (Responsive)
+   طراحی واکنش‌گرا (یکسان و متوازن در کامپیوتر و موبایل)
    ========================================================================== */
-@media (max-width: 900px) {
-    .user-meta-grid {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 10px;
-    }
-}
-
 @media (max-width: 768px) {
+    .app-header {
+        padding: 0 14px;
+    }
+
     .profile-main-wrapper {
-        padding: 14px 10px 85px;
+        padding: 16px 10px 90px;
     }
 
     .pro-card-enhanced {
-        padding: 18px 14px;
-        border-radius: 14px;
-        margin-bottom: 16px;
-    }
-
-    .identity-top-badge-row {
-        margin-bottom: 14px;
-        padding-bottom: 10px;
+        padding: 24px 16px 38px;
+        border-radius: 16px;
+        margin-bottom: 18px;
     }
 
     .identity-flex-wrap {
         gap: 14px;
+        align-items: center;
     }
 
     .avatar-container {
-        width: 72px;
-        height: 72px;
+        width: 70px;
+        height: 70px;
+    }
+
+    .avatar-circle {
+        font-size: 23px;
     }
 
     .user-top-row {
-        margin-bottom: 10px;
+        margin-bottom: 12px;
+        padding-bottom: 10px;
         gap: 8px;
     }
 
     .user-username {
-        font-size: 16px;
+        font-size: 16.5px;
     }
 
     .kyc-badge {
-        font-size: 9.5px;
-        padding: 2px 7px;
+        font-size: 10px;
+        padding: 3px 9px;
     }
 
-    /* متوازن‌سازی ستون‌های اطلاعات کاربر در موبایل */
+    /* حفظ چینش ۳ ستونه افقی یکسان با دسکتاپ بدون کادر */
     .user-meta-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 8px;
-    }
-
-    .meta-item {
-        padding: 8px 10px;
-    }
-
-    .meta-item:last-child {
-        grid-column: span 2;
+        grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.95fr) minmax(0, 1fr);
+        gap: 10px;
     }
 
     .meta-label {
@@ -1407,22 +1544,27 @@ input[type="date"].binance-form-input {
     }
 
     .meta-value {
-        font-size: 11.5px;
+        font-size: 11px;
     }
 
-    /* تب‌های سه‌گانه در یک ردیف افقی کامل */
+    .copy-mini-btn svg {
+        width: 13px;
+        height: 13px;
+    }
+
+    /* تب‌های سه‌گانه در یک ردیف افقی کامل و بدون بریدگی متن */
     .profile-tabs-nav {
         grid-template-columns: repeat(3, minmax(0, 1fr));
         gap: 6px;
-        padding: 4px;
+        padding: 5px;
         margin-bottom: 16px;
     }
 
     .p-tab-btn {
         flex-direction: column;
-        gap: 4px;
-        padding: 8px 4px;
-        font-size: 10.5px;
+        gap: 5px;
+        padding: 9px 4px;
+        font-size: 11px;
     }
 
     .p-tab-btn svg {
@@ -1430,19 +1572,23 @@ input[type="date"].binance-form-input {
         height: 17px;
     }
 
-    .p-tab-btn span {
-        white-space: normal;
-        display: -webkit-box;
-        -webkit-line-clamp: 2;
-        line-clamp: 2;
-        -webkit-box-orient: vertical;
-        overflow: hidden;
-        line-height: 1.25;
+    .tab-notif-badge {
+        position: absolute;
+        top: 4px;
+        right: 6px;
+        min-width: 18px;
+        height: 18px;
+        font-size: 10px;
+    }
+
+    [dir="rtl"] .tab-notif-badge {
+        right: auto;
+        left: 6px;
     }
 
     .settings-card {
-        padding: 16px 12px;
-        border-radius: 12px;
+        padding: 18px 14px;
+        border-radius: 14px;
     }
 
     .form-row-grid, .upload-dropzones-grid {
@@ -1461,13 +1607,13 @@ input[type="date"].binance-form-input {
     }
 
     .standalone-rule-banner {
-        padding: 10px 12px;
-        font-size: 11px;
-        gap: 8px;
+        padding: 12px 14px;
+        font-size: 11.5px;
+        gap: 10px;
     }
 
     .btn-logout {
         width: 100%;
-        padding: 11px;
+        padding: 12px;
     }
 }

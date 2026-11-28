@@ -102,6 +102,10 @@ const profileI18n = {
         ticketStatusClosed: 'Closed',
         ticketStatusPending: 'In Review',
         logoutBtn: 'Log Out of Account',
+        logoutConfirmTitle: 'Log Out of Account',
+        logoutConfirmDesc: 'Are you sure you want to log out of your account?',
+        logoutCancelBtn: 'Cancel',
+        logoutConfirmBtn: 'Confirm Log Out',
         copiedNotice: 'Copied to clipboard!',
         passMismatch: 'New passwords do not match!',
         passSuccess: 'Password changed successfully.',
@@ -200,6 +204,10 @@ const profileI18n = {
         ticketStatusClosed: 'Fermé',
         ticketStatusPending: 'En cours',
         logoutBtn: 'Se déconnecter',
+        logoutConfirmTitle: 'Déconnexion du compte',
+        logoutConfirmDesc: 'Êtes-vous sûr de vouloir vous déconnecter de votre compte ?',
+        logoutCancelBtn: 'Annuler',
+        logoutConfirmBtn: 'Confirmer',
         copiedNotice: 'Copié dans le presse-papiers !',
         passMismatch: 'Les mots de passe ne correspondent pas !',
         passSuccess: 'Mot de passe mis à jour avec succès.',
@@ -298,6 +306,10 @@ const profileI18n = {
         ticketStatusClosed: 'Закрыт',
         ticketStatusPending: 'В обработке',
         logoutBtn: 'Выйти из аккаунта',
+        logoutConfirmTitle: 'Выход из аккаунта',
+        logoutConfirmDesc: 'Вы уверены, что хотите выйти из своего аккаунта?',
+        logoutCancelBtn: 'Отмена',
+        logoutConfirmBtn: 'Подтвердить',
         copiedNotice: 'Скопировано в буфер обмена!',
         passMismatch: 'Пароли не совпадают!',
         passSuccess: 'Пароль успешно обновлен.',
@@ -396,6 +408,10 @@ const profileI18n = {
         ticketStatusClosed: 'مغلقة',
         ticketStatusPending: 'قيد المراجعة',
         logoutBtn: 'تسجيل الخروج من الحساب',
+        logoutConfirmTitle: 'تسجيل الخروج من الحساب',
+        logoutConfirmDesc: 'هل أنت متأكد أنك تريد تسجيل الخروج من حسابك؟',
+        logoutCancelBtn: 'إلغاء',
+        logoutConfirmBtn: 'تأكيد الخروج',
         copiedNotice: 'تم النسخ بنجاح!',
         passMismatch: 'كلمتا المرور غير متطابقتين!',
         passSuccess: 'تم تغيير كلمة المرور بنجاح.',
@@ -494,6 +510,10 @@ const profileI18n = {
         ticketStatusClosed: 'بسته شده',
         ticketStatusPending: 'در حال بررسی',
         logoutBtn: 'خروج از حساب کاربری (Log Out)',
+        logoutConfirmTitle: 'خروج از حساب کاربری',
+        logoutConfirmDesc: 'آیا مطمئن هستید که می‌خواهید از حساب کاربری خود خارج شوید؟',
+        logoutCancelBtn: 'لغو',
+        logoutConfirmBtn: 'تایید و خروج',
         copiedNotice: 'در حافظه کپی شد!',
         passMismatch: 'رمز عبور جدید با تکرار آن یکسان نیست!',
         passSuccess: 'کلمه عبور شما با موفقیت تغییر یافت.',
@@ -540,6 +560,7 @@ const adminPanelBtn = document.getElementById('adminPanelBtn');
 
 const tabButtons = document.querySelectorAll('.p-tab-btn');
 const tabContents = document.querySelectorAll('.profile-tab-content');
+const supportTabNotifBadge = document.getElementById('supportTabNotifBadge');
 
 const displayUsername = document.getElementById('displayUsername');
 const displayEmail = document.getElementById('displayEmail');
@@ -586,6 +607,8 @@ const previewDocFront = document.getElementById('previewDocFront');
 const previewDocBack = document.getElementById('previewDocBack');
 const labelDocFront = document.getElementById('labelDocFront');
 const labelDocBack = document.getElementById('labelDocBack');
+const removeDocFrontBtn = document.getElementById('removeDocFrontBtn');
+const removeDocBackBtn = document.getElementById('removeDocBackBtn');
 
 const newTicketForm = document.getElementById('newTicketForm');
 const ticketSubjectInput = document.getElementById('ticketSubjectInput');
@@ -593,6 +616,9 @@ const ticketMessageInput = document.getElementById('ticketMessageInput');
 const ticketsTbody = document.getElementById('ticketsTbody');
 
 const directLogoutBtn = document.getElementById('directLogoutBtn');
+const logoutConfirmModal = document.getElementById('logoutConfirmModal');
+const cancelLogoutBtn = document.getElementById('cancelLogoutBtn');
+const confirmLogoutBtn = document.getElementById('confirmLogoutBtn');
 
 // المان‌های گفت‌وگوی چت تیکت
 const ticketChatModal = document.getElementById('ticketChatModal');
@@ -625,6 +651,35 @@ function escapeHtml(str) {
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;')
         .replace(/'/g, '&#039;');
+}
+
+function closeProfileTab(tabName) {
+    const btn = document.querySelector(`.p-tab-btn[data-tab="${tabName}"]`);
+    const content = document.getElementById(`tab-${tabName}`);
+    if (btn) btn.classList.remove('active');
+    if (content) content.classList.remove('active');
+}
+
+function clearDocFrontImage() {
+    frontImageBase64 = '';
+    if (fileDocFront) fileDocFront.value = '';
+    if (previewDocFront) {
+        previewDocFront.src = '';
+        previewDocFront.classList.add('hidden');
+    }
+    if (labelDocFront) labelDocFront.classList.remove('hidden');
+    if (removeDocFrontBtn) removeDocFrontBtn.classList.add('hidden');
+}
+
+function clearDocBackImage() {
+    backImageBase64 = '';
+    if (fileDocBack) fileDocBack.value = '';
+    if (previewDocBack) {
+        previewDocBack.src = '';
+        previewDocBack.classList.add('hidden');
+    }
+    if (labelDocBack) labelDocBack.classList.remove('hidden');
+    if (removeDocBackBtn) removeDocBackBtn.classList.add('hidden');
 }
 
 /**
@@ -745,12 +800,17 @@ function getReadTicketReplies() {
     }
 }
 
-function markTicketReplyAsRead(ticketCode) {
-    if (!ticketCode) return;
+function getTicketReadKey(tk) {
+    if (!tk) return '';
+    return tk.updatedAt ? `${tk.id}__${tk.updatedAt}` : String(tk.id || '');
+}
+
+function markTicketReplyAsRead(readKey) {
+    if (!readKey) return;
     try {
         const readList = getReadTicketReplies();
-        if (!readList.includes(ticketCode)) {
-            readList.push(ticketCode);
+        if (!readList.includes(readKey)) {
+            readList.push(readKey);
             localStorage.setItem('adm_read_tickets', JSON.stringify(readList));
         }
     } catch (e) {}
@@ -760,23 +820,42 @@ function resetTicketReplyReadState(ticketCode) {
     if (!ticketCode) return;
     try {
         let readList = getReadTicketReplies();
-        readList = readList.filter(c => c !== ticketCode);
+        readList = readList.filter(c => c !== ticketCode && !String(c).startsWith(`${ticketCode}__`));
         localStorage.setItem('adm_read_tickets', JSON.stringify(readList));
     } catch (e) {}
 }
 
-function isTicketReplyUnread(ticketCode, status) {
-    if (status !== 'answered') return false;
+function isTicketReplyUnread(tk) {
+    if (!tk || tk.status !== 'answered') return false;
     const readList = getReadTicketReplies();
-    return !readList.includes(ticketCode);
+    const key = getTicketReadKey(tk);
+    return !readList.includes(key);
 }
 
 /**
- * رندر جدول تیکت‌ها
+ * رندر جدول تیکت‌ها و نشانگر اعلان پاسخ روی تب پشتیبانی
  */
 function renderTicketsTable() {
-    if (!ticketsTbody) return;
     const dict = profileI18n[currentLanguage] || profileI18n.en;
+    let unreadCount = 0;
+
+    if (currentUser.tickets && currentUser.tickets.length > 0) {
+        currentUser.tickets.forEach(tk => {
+            if (isTicketReplyUnread(tk)) unreadCount++;
+        });
+    }
+
+    if (supportTabNotifBadge) {
+        if (unreadCount > 0) {
+            supportTabNotifBadge.textContent = unreadCount;
+            supportTabNotifBadge.classList.remove('hidden');
+        } else {
+            supportTabNotifBadge.textContent = '0';
+            supportTabNotifBadge.classList.add('hidden');
+        }
+    }
+
+    if (!ticketsTbody) return;
     ticketsTbody.innerHTML = '';
 
     if (!currentUser.tickets || currentUser.tickets.length === 0) {
@@ -790,7 +869,7 @@ function renderTicketsTable() {
         let statusLabel = dict.ticketStatusPending;
 
         const isAnswered = (tk.status === 'answered');
-        const isUnread = isTicketReplyUnread(tk.id, tk.status);
+        const isUnread = isTicketReplyUnread(tk);
 
         if (isAnswered) {
             statusClass = 'completed';
@@ -804,6 +883,7 @@ function renderTicketsTable() {
         const safeSubject = escapeHtml(tk.subject);
         const safeDept = escapeHtml(tk.department);
         const safeStatus = escapeHtml(tk.status);
+        const safeReadKey = escapeHtml(getTicketReadKey(tk));
 
         const replyBadgeHtml = isUnread
             ? `<span class="adm-reply-badge">● ${dict.newReplyBadge || 'پاسخ جدید'}</span>`
@@ -816,7 +896,7 @@ function renderTicketsTable() {
             <td><span class="status-badge ${statusClass}">${statusLabel}</span></td>
             <td>${tk.date}</td>
             <td>
-                <button type="button" class="btn-open-chat ${isUnread ? 'has-admin-reply' : ''}" onclick="openTicketChat('${safeCode}', '${safeSubject}', '${safeDept}', '${safeStatus}')">
+                <button type="button" class="btn-open-chat ${isUnread ? 'has-admin-reply' : ''}" onclick="openTicketChat('${safeCode}', '${safeSubject}', '${safeDept}', '${safeStatus}', '${safeReadKey}')">
                     ${replyBadgeHtml}
                     <span>${dict.openChatBtn}</span>
                 </button>
@@ -829,11 +909,11 @@ function renderTicketsTable() {
 /**
  * باز کردن پنجره گفت‌وگو
  */
-window.openTicketChat = async function (ticketCode, subject, department, status) {
+window.openTicketChat = async function (ticketCode, subject, department, status, readKey) {
     if (!ticketChatModal) return;
     const dict = profileI18n[currentLanguage] || profileI18n.en;
 
-    markTicketReplyAsRead(ticketCode);
+    markTicketReplyAsRead(readKey || ticketCode);
     renderTicketsTable();
 
     if (chatModalTicketCode) chatModalTicketCode.textContent = ticketCode;
@@ -883,8 +963,8 @@ async function loadTicketMessages(ticketCode) {
                     const bubble = document.createElement('div');
                     bubble.className = `chat-bubble ${isUser ? 'user-msg' : 'admin-msg'}`;
 
-                    const senderTitle = isUser 
-                        ? (currentUser.username || 'You') 
+                    const senderTitle = isUser
+                        ? (currentUser.username || 'You')
                         : dict.officialSupportName;
 
                     bubble.innerHTML = `
@@ -953,6 +1033,7 @@ if (chatReplyForm) {
                 resetTicketReplyReadState(ticketCode);
                 showToast(dict.replySuccess, false);
                 await loadTicketMessages(ticketCode);
+                await fetchProfileData();
             } else {
                 showToast(data.message || dict.errGeneral, true);
             }
@@ -1222,6 +1303,8 @@ if (changePasswordForm) {
                 passStrengthBar.style.width = '25%';
                 passStrengthBar.style.background = 'var(--danger-red)';
                 passStrengthLabel.textContent = dict.strengthWeak;
+                passStrengthLabel.className = 'text-danger';
+                closeProfileTab('security');
             } else {
                 showToast(data.message || dict.errGeneral, true);
             }
@@ -1260,9 +1343,11 @@ if (terminateSessionsBtn) {
                 sessionsListWrap.innerHTML = '';
                 if (currentDeviceEl) sessionsListWrap.appendChild(currentDeviceEl);
                 showToast(dict.sessionsTerminated, false);
+                closeProfileTab('security');
             }
         } catch (err) {
             showToast(dict.sessionsTerminated, false);
+            closeProfileTab('security');
         }
     });
 }
@@ -1303,6 +1388,7 @@ if (fileDocFront) {
             previewDocFront.src = frontImageBase64;
             previewDocFront.classList.remove('hidden');
             if (labelDocFront) labelDocFront.classList.add('hidden');
+            if (removeDocFrontBtn) removeDocFrontBtn.classList.remove('hidden');
         }
     });
 }
@@ -1314,7 +1400,24 @@ if (fileDocBack) {
             previewDocBack.src = backImageBase64;
             previewDocBack.classList.remove('hidden');
             if (labelDocBack) labelDocBack.classList.add('hidden');
+            if (removeDocBackBtn) removeDocBackBtn.classList.remove('hidden');
         }
+    });
+}
+
+if (removeDocFrontBtn) {
+    removeDocFrontBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        clearDocFrontImage();
+    });
+}
+
+if (removeDocBackBtn) {
+    removeDocBackBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        clearDocBackImage();
     });
 }
 
@@ -1323,7 +1426,7 @@ if (kycSubmitForm) {
     kycSubmitForm.addEventListener('submit', async (e) => {
         e.preventDefault();
         const dict = profileI18n[currentLanguage] || profileI18n.en;
-        
+
         const fullName = kycFullNameInput ? kycFullNameInput.value.trim() : '';
         const birthDate = kycBirthDateInput ? kycBirthDateInput.value.trim() : '';
         const docNum = kycDocNumberInput ? kycDocNumberInput.value.trim() : '';
@@ -1355,7 +1458,11 @@ if (kycSubmitForm) {
             if (res.ok && data.status === 'success') {
                 showToast(dict.kycSuccess, false);
                 currentUser.kycStatus = 'pending';
+                kycSubmitForm.reset();
+                clearDocFrontImage();
+                clearDocBackImage();
                 renderProfileInfo();
+                closeProfileTab('kyc');
             } else {
                 showToast(data.message || dict.errGeneral, true);
             }
@@ -1394,10 +1501,18 @@ if (newTicketForm) {
             if (res.ok && data.status === 'success') {
                 showToast(dict.ticketSuccess, false);
                 newTicketForm.reset();
+                selectedTicketCategory = 'financial';
+                if (ticketCatMenu) {
+                    ticketCatMenu.querySelectorAll('.dropdown-menu-item').forEach(i => {
+                        i.classList.toggle('active', i.getAttribute('data-value') === 'financial');
+                    });
+                }
+                updateDropdownLabels();
                 if (data.ticket) {
                     currentUser.tickets.unshift(data.ticket);
                     renderTicketsTable();
                 }
+                closeProfileTab('support');
             } else {
                 showToast(data.message || dict.errGeneral, true);
             }
@@ -1437,7 +1552,32 @@ if (avatarCameraInput) {
 }
 
 if (directLogoutBtn) {
-    directLogoutBtn.addEventListener('click', async () => {
+    directLogoutBtn.addEventListener('click', () => {
+        if (logoutConfirmModal) {
+            logoutConfirmModal.classList.remove('hidden');
+        }
+    });
+}
+
+if (cancelLogoutBtn) {
+    cancelLogoutBtn.addEventListener('click', () => {
+        if (logoutConfirmModal) {
+            logoutConfirmModal.classList.add('hidden');
+        }
+    });
+}
+
+if (logoutConfirmModal) {
+    logoutConfirmModal.addEventListener('click', (e) => {
+        if (e.target === logoutConfirmModal) {
+            logoutConfirmModal.classList.add('hidden');
+        }
+    });
+}
+
+if (confirmLogoutBtn) {
+    confirmLogoutBtn.addEventListener('click', async () => {
+        confirmLogoutBtn.disabled = true;
         try {
             const logoutApi = resolveApiUrl('/api/logout');
             await fetch(logoutApi, { method: 'POST', credentials: 'include' });
@@ -1773,10 +1913,18 @@ function injectChatModalStyles() {
     document.head.appendChild(styleEl);
 }
 
+let profilePollTimer = null;
+
 async function initProfilePage() {
     injectChatModalStyles();
     setLanguage(currentLanguage);
     await fetchProfileData();
+
+    if (!profilePollTimer) {
+        profilePollTimer = setInterval(() => {
+            fetchProfileData();
+        }, 20000);
+    }
 }
 
 try { injectChatModalStyles(); } catch (e) {}
