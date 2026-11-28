@@ -61,6 +61,10 @@
     -webkit-tap-highlight-color: transparent;
 }
 
+.hidden {
+    display: none !important;
+}
+
 body.adm-theme-dark {
     background-color: var(--bg-main);
     color: var(--text-primary);
@@ -364,12 +368,13 @@ body[dir="rtl"] .admin-sidebar { right: 0; left: auto; }
 
 .menu-toggle-btn {
     display: none;
+    position: relative;
     background: none;
     border: none;
     color: var(--text-primary);
     cursor: pointer;
-    width: 28px;
-    height: 28px;
+    width: 30px;
+    height: 30px;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
@@ -378,6 +383,61 @@ body[dir="rtl"] .admin-sidebar { right: 0; left: auto; }
     width: 24px;
     height: 24px;
     fill: currentColor;
+}
+
+.mobile-menu-badge {
+    position: absolute;
+    top: -4px;
+    inset-inline-end: -6px;
+    min-width: 17px;
+    height: 17px;
+    padding: 0 4px;
+    border-radius: 999px;
+    background-color: var(--danger);
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+    box-shadow: 0 0 8px rgba(246, 70, 93, 0.6);
+}
+
+.mobile-ticket-alert-btn {
+    display: none;
+    position: relative;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    background: rgba(246, 70, 93, 0.14);
+    border: 1px solid rgba(246, 70, 93, 0.45);
+    color: var(--text-primary);
+    padding: 6px 10px;
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.mobile-ticket-alert-btn svg {
+    width: 17px;
+    height: 17px;
+    fill: var(--primary);
+}
+
+.mobile-ticket-alert-count {
+    background-color: var(--danger);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
 }
 
 .current-section-title {
@@ -404,7 +464,7 @@ body[dir="rtl"] .admin-sidebar { right: 0; left: auto; }
 .header-right {
     display: flex;
     align-items: center;
-    gap: 14px;
+    gap: 10px;
     flex-shrink: 0;
 }
 
@@ -1549,6 +1609,9 @@ body[dir="rtl"] .adm-toast-container { left: 24px; }
         margin-inline-start: 0;
     }
     .menu-toggle-btn {
+        display: inline-flex;
+    }
+    .mobile-ticket-alert-btn {
         display: inline-flex;
     }
     .mobile-close-btn {

@@ -403,6 +403,17 @@
             closeBtn.addEventListener("touchstart", handleClose, { passive: false });
         }
 
+        const mobileTicketBtn = document.getElementById("mobileHeaderTicketBtn");
+        if (mobileTicketBtn) {
+            mobileTicketBtn.addEventListener("click", function () {
+                menuItems.forEach(m => {
+                    m.classList.toggle("active", m.getAttribute("data-tab") === "support");
+                });
+                switchTab("support");
+                if (sidebar) sidebar.classList.remove("mobile-open");
+            });
+        }
+
         document.addEventListener("click", function (e) {
             if (sidebar && sidebar.classList.contains("mobile-open")) {
                 if (!sidebar.contains(e.target) && toggleBtn && !toggleBtn.contains(e.target)) {
@@ -517,9 +528,13 @@
             if (data.success) {
                 const fwCount = document.getElementById("badgePendingFinance");
                 const tixCount = document.getElementById("badgePendingTickets");
+                const mobileMenuBadge = document.getElementById("mobileMenuNotifBadge");
+                const mobileTicketBtn = document.getElementById("mobileHeaderTicketBtn");
+                const mobileTicketCount = document.getElementById("mobileHeaderTicketCount");
 
                 const pendingWithdrawals = data.counters.pending_withdrawals || 0;
                 const pendingTickets = data.counters.pending_tickets || 0;
+                const totalPending = pendingWithdrawals + pendingTickets;
 
                 if (fwCount) {
                     fwCount.textContent = pendingWithdrawals;
@@ -529,9 +544,19 @@
                     tixCount.textContent = pendingTickets;
                     tixCount.setAttribute("data-val", String(pendingTickets));
                 }
+                if (mobileMenuBadge) {
+                    mobileMenuBadge.textContent = totalPending;
+                    mobileMenuBadge.classList.toggle("hidden", totalPending <= 0);
+                }
+                if (mobileTicketBtn && mobileTicketCount) {
+                    mobileTicketCount.textContent = pendingTickets;
+                    mobileTicketBtn.classList.toggle("hidden", pendingTickets <= 0);
+                }
 
-                if (lastPendingTicketsCount !== null && pendingTickets > lastPendingTicketsCount) {
-                    showToast(t("msg_new_ticket"), "warning");
+                if (lastPendingTicketsCount !== null && pendingTickets !== lastPendingTicketsCount) {
+                    if (pendingTickets > lastPendingTicketsCount) {
+                        showToast(t("msg_new_ticket"), "warning");
+                    }
                     const supportPane = document.getElementById("pane-support");
                     if (supportPane && supportPane.classList.contains("active")) {
                         loadTickets();
