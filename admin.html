@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>ADM - Master Administration Panel</title>
     <meta name="description" content="ADM Master Control and Administration Panel">
-    <link rel="stylesheet" href="admin.css?v=aura1">
+    <link rel="stylesheet" href="admin.css?v=aura2">
     <link rel="icon" type="image/x-icon" href="favicon.ico">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -44,6 +44,11 @@
                     <svg class="menu-icon" viewBox="0 0 24 24"><path d="M21 18v1c0 1.1-.9 2-2 2H5c-1.11 0-2-.9-2-2V5c0-1.1.89-2 2-2h14c1.1 0 2 .9 2 2v1h-9c-1.11 0-2 .9-2 2v8c0 1.1.89 2 2 2h9zm-9-2h10V8H12v8zm4-2.5c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/></svg>
                     <span data-i18n="tab_finance">Finance & Approvals</span>
                     <span class="badge-counter pending-finance-count" id="badgePendingFinance">0</span>
+                </a>
+                <a href="#deposits" class="menu-item" data-tab="deposits">
+                    <svg class="menu-icon" viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 14l-5-5h3V8h4v4h3l-5 5z"/></svg>
+                    <span data-i18n="tab_deposits">Network Deposits</span>
+                    <span class="badge-counter pending-deposits-count" id="badgePendingDeposits">0</span>
                 </a>
 
                 <div class="menu-label" data-i18n="menu_system">SYSTEM AUTOMATION</div>
@@ -169,6 +174,97 @@
                         </div>
                     </div>
 
+                    <div class="overview-sub-title" data-i18n="extended_stats_heading">Real Network Capital & 24h Cashflow</div>
+                    <div class="stats-grid" id="extendedStatsGrid">
+                        <div class="stat-card">
+                            <div class="stat-header">
+                                <span class="stat-label" data-i18n="stat_real_deposits">Real Network Deposits (TRC20/BEP20)</span>
+                                <div class="stat-icon-box green">
+                                    <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 13l-4-4 1.41-1.41L11 12.17V7h2v5.17l2.59-2.58L17 11l-5 5z"/></svg>
+                                </div>
+                            </div>
+                            <div class="stat-value" id="statRealDepositsTotal">$0.00</div>
+                            <div class="stat-footer positive"><span data-i18n="stat_real_deposits_sub">Verified on-chain USDT inflow</span></div>
+                        </div>
+
+                        <div class="stat-card">
+                            <div class="stat-header">
+                                <span class="stat-label" data-i18n="stat_approved_withdrawals_all">All Approved Withdrawals</span>
+                                <div class="stat-icon-box cyan">
+                                    <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+                                </div>
+                            </div>
+                            <div class="stat-value" id="statApprovedWithdrawalsTotal">$0.00</div>
+                            <div class="stat-footer neutral"><span data-i18n="stat_approved_withdrawals_all_sub">Total completed payouts</span></div>
+                        </div>
+
+                        <div class="stat-card">
+                            <div class="stat-header">
+                                <span class="stat-label" data-i18n="stat_approved_withdrawals_real">Approved Withdrawals (Real Depositors)</span>
+                                <div class="stat-icon-box gold">
+                                    <svg viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z"/></svg>
+                                </div>
+                            </div>
+                            <div class="stat-value" id="statApprovedWithdrawalsReal">$0.00</div>
+                            <div class="stat-footer highlight"><span data-i18n="stat_approved_withdrawals_real_sub">Users with TRC20/BEP20 deposits</span></div>
+                        </div>
+
+                        <div class="stat-card">
+                            <div class="stat-header">
+                                <span class="stat-label" data-i18n="stat_approved_withdrawals_admin">Approved Withdrawals (Admin Funded)</span>
+                                <div class="stat-icon-box red">
+                                    <svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+                                </div>
+                            </div>
+                            <div class="stat-value" id="statApprovedWithdrawalsAdmin">$0.00</div>
+                            <div class="stat-footer neutral"><span data-i18n="stat_approved_withdrawals_admin_sub">Users funded by Admin only</span></div>
+                        </div>
+
+                        <div class="stat-card">
+                            <div class="stat-header">
+                                <span class="stat-label" data-i18n="stat_compound_real">Compounded Profit (Real Depositors)</span>
+                                <div class="stat-icon-box green">
+                                    <svg viewBox="0 0 24 24"><path d="M17.65 6.35A7.958 7.958 0 0012 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0112 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>
+                                </div>
+                            </div>
+                            <div class="stat-value" id="statCompoundReal">$0.00</div>
+                            <div class="stat-footer positive"><span data-i18n="stat_compound_real_sub">Profit added to capital (real users)</span></div>
+                        </div>
+
+                        <div class="stat-card">
+                            <div class="stat-header">
+                                <span class="stat-label" data-i18n="stat_compound_admin">Compounded Profit (Admin Funded)</span>
+                                <div class="stat-icon-box cyan">
+                                    <svg viewBox="0 0 24 24"><path d="M17.65 6.35A7.958 7.958 0 0012 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0112 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>
+                                </div>
+                            </div>
+                            <div class="stat-value" id="statCompoundAdmin">$0.00</div>
+                            <div class="stat-footer neutral"><span data-i18n="stat_compound_admin_sub">Profit added to capital (admin-funded)</span></div>
+                        </div>
+
+                        <div class="stat-card">
+                            <div class="stat-header">
+                                <span class="stat-label" data-i18n="stat_inflow_24h">24h System Inflow</span>
+                                <div class="stat-icon-box green">
+                                    <svg viewBox="0 0 24 24"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"/></svg>
+                                </div>
+                            </div>
+                            <div class="stat-value" id="statInflow24h">$0.00</div>
+                            <div class="stat-footer positive"><span id="statInflow24hSub">TRC20/BEP20 last 24h</span></div>
+                        </div>
+
+                        <div class="stat-card">
+                            <div class="stat-header">
+                                <span class="stat-label" data-i18n="stat_outflow_compound_24h">24h Withdrawals & Compound</span>
+                                <div class="stat-icon-box gold">
+                                    <svg viewBox="0 0 24 24"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"/></svg>
+                                </div>
+                            </div>
+                            <div class="stat-value" id="statOutflowCompound24h">$0.00</div>
+                            <div class="stat-footer neutral"><span id="statOutflowCompound24hSub">--</span></div>
+                        </div>
+                    </div>
+
                     <!-- Quick Engine Operations -->
                     <div class="dashboard-engine-bar">
                         <div class="engine-bar-info">
@@ -243,6 +339,7 @@
                                     <tr>
                                         <th>UID</th>
                                         <th data-i18n="col_user">Identity</th>
+                                        <th data-i18n="col_unique_key">Unique Key / Wallet</th>
                                         <th data-i18n="col_active_capital">Active Base Balance</th>
                                         <th data-i18n="col_profit_balance">Available Settlement Balance</th>
                                         <th data-i18n="col_kyc">KYC</th>
@@ -252,7 +349,7 @@
                                     </tr>
                                 </thead>
                                 <tbody id="usersTableBody">
-                                    <tr><td colspan="8" class="text-center py-4 text-muted" data-i18n="loading_data">Loading user directory...</td></tr>
+                                    <tr><td colspan="9" class="text-center py-4 text-muted" data-i18n="loading_data">Loading user directory...</td></tr>
                                 </tbody>
                             </table>
                         </div>
@@ -327,6 +424,24 @@
                                         <tr><td colspan="10" class="text-center py-4 text-muted" data-i18n="loading_data">Loading history records...</td></tr>
                                     </tbody>
                                 </table>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 3B. REAL NETWORK DEPOSITS TAB -->
+                <section class="tab-pane" id="pane-deposits">
+                    <div class="adm-card">
+                        <div class="card-header">
+                            <div>
+                                <h2 data-i18n="deposits_title">Real Network Depositors (TRC20 / BEP20)</h2>
+                                <p class="section-subtitle" data-i18n="deposits_subtitle">Users who deposited real USDT via TRC20 or BEP20, with deposit addresses, notification status, and collection confirmation.</p>
+                            </div>
+                            <button class="adm-btn btn-secondary btn-sm" id="btnRefreshDeposits" data-i18n="refresh">Refresh</button>
+                        </div>
+                        <div class="card-body">
+                            <div id="realDepositorsContainer" class="depositors-list-wrap">
+                                <div class="text-center py-4 text-muted" data-i18n="loading_data">Loading depositors...</div>
                             </div>
                         </div>
                     </div>
@@ -572,6 +687,6 @@
 
     <!-- Scripts: بارگذاری کانفیگ مرکزی قبل از اسکریپت ادمین -->
     <script src="config.js"></script>
-    <script src="admin.js"></script>
+    <script src="admin.js?v=2"></script>
 </body>
 </html>

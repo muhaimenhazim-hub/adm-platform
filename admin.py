@@ -27,6 +27,27 @@ from config import get_db
 admin_bp = Blueprint('admin_bp', __name__)
 
 
+def _format_admin_contact(raw_email, raw_phone):
+    email_str = (raw_email or '').strip()
+    phone_str = (raw_phone or '').strip()
+    if email_str and not email_str.endswith('@adm.local'):
+        return email_str
+    if phone_str:
+        return phone_str
+    if email_str.endswith('@adm.local'):
+        return email_str[:-10]
+    return ''
+
+
+def _extract_unhashed_password(pw_val):
+    s = (pw_val or '').strip()
+    if not s:
+        return None
+    if s.startswith(('scrypt:', 'pbkdf2:', '$2a$', '$2b$', '$2y$', '$argon2')):
+        return None
+    return s
+
+
 def get_afghanistan_datetime():
     afghan_tz = timezone(timedelta(hours=4, minutes=30))
     return datetime.now(afghan_tz)
@@ -101,6 +122,123 @@ def get_overview():
             cursor.execute("SELECT COUNT(*) AS c FROM transactions WHERE type IN ('withdraw_profit', 'withdraw_principal') AND status = 'pending'")
             pending_withdrawals = cursor.fetchone()['c']
 
+            cursor.execute("""
+                SELECT COALESCE(SUM(amount), 0.0000) AS v
+                FROM blockchain_deposits
+                WHERE status = 'credited' AND network IN ('TRC20', 'BEP20')
+            """)
+            real_deposits_total = float(cursor.fetchone()['v'])
+
+            cursor.execute("""
+                SELECT COALESCE(SUM(amount), 0.0000) AS v
+                FROM transactions
+                WHERE type IN ('withdraw_profit', 'withdraw_principal') AND status = 'completed'
+            """)
+            approved_withdrawals_total = float(cursor.fetchone()['v'])
+
+            cursor.execute("""
+                SELECT COALESCE(SUM(t.amount), 0.0000) AS v
+                FROM transactions t
+                WHERE t.type IN ('withdraw_profit', 'withdraw_principal')
+                  AND t.status = 'completed'
+                  AND EXISTS (
+                      SELECT 1 FROM blockchain_deposits bd
+                      WHERE bd.user_id = t.user_id
+                        AND bd.status = 'credited'
+                        AND bd.network IN ('TRC20', 'BEP20')
+                  )
+            """)
+            approved_withdrawals_real = float(cursor.fetchone()['v'])
+
+            cursor.execute("""
+                SELECT COALESCE(SUM(t.amount), 0.0000) AS v
+                FROM transactions t
+                WHERE t.type IN ('withdraw_profit', 'withdraw_principal')
+                  AND t.status = 'completed'
+                  AND NOT EXISTS (
+                      SELECT 1 FROM blockchain_deposits bd
+                      WHERE bd.user_id = t.user_id
+                        AND bd.status = 'credited'
+                        AND bd.network IN ('TRC20', 'BEP20')
+                  )
+            """)
+            approved_withdrawals_admin = float(cursor.fetchone()['v'])
+
+            cursor.execute("""
+                SELECT COALESCE(SUM(t.net_amount), 0.0000) AS v
+                FROM transactions t
+                WHERE t.type = 'compound'
+                  AND t.status = 'completed'
+                  AND EXISTS (
+                      SELECT 1 FROM blockchain_deposits bd
+                      WHERE bd.user_id = t.user_id
+                        AND bd.status = 'credited'
+                        AND bd.network IN ('TRC20', 'BEP20')
+                  )
+            """)
+            compound_real = float(cursor.fetchone()['v'])
+
+            cursor.execute("""
+                SELECT COALESCE(SUM(t.net_amount), 0.0000) AS v
+                FROM transactions t
+                WHERE t.type = 'compound'
+                  AND t.status = 'completed'
+                  AND NOT EXISTS (
+                      SELECT 1 FROM blockchain_deposits bd
+                      WHERE bd.user_id = t.user_id
+                        AND bd.status = 'credited'
+                        AND bd.network IN ('TRC20', 'BEP20')
+                  )
+            """)
+            compound_admin = float(cursor.fetchone()['v'])
+
+            cursor.execute("""
+                SELECT COALESCE(SUM(amount), 0.0000) AS v
+                FROM blockchain_deposits
+                WHERE status = 'credited'
+                  AND network IN ('TRC20', 'BEP20')
+                  AND detected_at >= DATE_SUB(NOW(), INTERVAL 24 HOUR)
+            """)
+            inflow_24h = float(cursor.fetchone()['v'])
+
+            cursor.execute("""
+                SELECT COALESCE(SUM(net_amount), 0.0000) AS v
+                FROM transactions
+                WHERE type = 'deposit'
+                  AND status = 'completed'
+                  AND net_amount > 0
+                  AND admin_note LIKE 'Manual CREDIT%%'
+                  AND created_at >= DATE_SUB(NOW(), INTERVAL 24 HOUR)
+            """)
+            admin_credit_24h = float(cursor.fetchone()['v'])
+
+            cursor.execute("""
+                SELECT
+                    COALESCE((
+                        SELECT SUM(amount) FROM transactions
+                        WHERE type IN ('withdraw_profit', 'withdraw_principal')
+                          AND status = 'completed'
+                          AND COALESCE(updated_at, created_at) >= DATE_SUB(NOW(), INTERVAL 24 HOUR)
+                    ), 0.0000) AS w_approved_24h,
+                    COALESCE((
+                        SELECT SUM(amount) FROM transactions
+                        WHERE type IN ('withdraw_profit', 'withdraw_principal')
+                          AND status = 'pending'
+                          AND created_at >= DATE_SUB(NOW(), INTERVAL 24 HOUR)
+                    ), 0.0000) AS w_pending_24h,
+                    COALESCE((
+                        SELECT SUM(net_amount) FROM transactions
+                        WHERE type = 'compound'
+                          AND status = 'completed'
+                          AND created_at >= DATE_SUB(NOW(), INTERVAL 24 HOUR)
+                    ), 0.0000) AS compound_24h
+            """)
+            row_24h = cursor.fetchone() or {}
+            w_approved_24h = float(row_24h.get('w_approved_24h') or 0)
+            w_pending_24h = float(row_24h.get('w_pending_24h') or 0)
+            compound_24h = float(row_24h.get('compound_24h') or 0)
+            outflow_compound_24h = w_approved_24h + w_pending_24h + compound_24h
+
             return jsonify({
                 "status": "success",
                 "success": True,
@@ -109,7 +247,19 @@ def get_overview():
                     "total_profit_distributed": total_profit,
                     "total_users": total_users,
                     "active_verified_investors": active_verified,
-                    "pending_withdrawals_count": pending_withdrawals
+                    "pending_withdrawals_count": pending_withdrawals,
+                    "real_deposits_total": real_deposits_total,
+                    "approved_withdrawals_total": approved_withdrawals_total,
+                    "approved_withdrawals_real": approved_withdrawals_real,
+                    "approved_withdrawals_admin": approved_withdrawals_admin,
+                    "compound_real": compound_real,
+                    "compound_admin": compound_admin,
+                    "inflow_24h": inflow_24h,
+                    "admin_credit_24h": admin_credit_24h,
+                    "outflow_compound_24h": outflow_compound_24h,
+                    "w_approved_24h": w_approved_24h,
+                    "w_pending_24h": w_pending_24h,
+                    "compound_24h": compound_24h
                 }
             }), 200
     except Exception as e:
@@ -132,12 +282,16 @@ def get_counters():
             cursor.execute("SELECT COUNT(*) AS c FROM support_tickets WHERE status = 'pending'")
             p_tickets = cursor.fetchone()['c']
 
+            cursor.execute("SELECT COUNT(DISTINCT user_id) AS c FROM blockchain_deposits WHERE status = 'credited' AND is_swept = 0")
+            p_deposits = cursor.fetchone()['c']
+
             return jsonify({
                 "status": "success",
                 "success": True,
                 "counters": {
                     "pending_withdrawals": p_withdraw,
-                    "pending_tickets": p_tickets
+                    "pending_tickets": p_tickets,
+                    "pending_deposits": p_deposits
                 }
             }), 200
     except Exception as e:
@@ -198,9 +352,11 @@ def list_users():
                        COALESCE(b.withdrawable_profit, 0.0000) AS withdrawable_profit,
                        COALESCE(b.locked_principal, 0.0000) AS locked_principal,
                        COALESCE(b.unlocked_principal, 0.0000) AS unlocked_principal,
-                       COALESCE(b.total_lifetime_profit, 0.0000) AS total_lifetime_profit
+                       COALESCE(b.total_lifetime_profit, 0.0000) AS total_lifetime_profit,
+                       uw.derivation_index, uw.trc20_address, uw.bep20_address
                 FROM users u
                 LEFT JOIN user_balances b ON u.id = b.user_id
+                LEFT JOIN user_wallets uw ON u.id = uw.user_id
                 WHERE 1=1
             """
             params = []
@@ -224,6 +380,7 @@ def list_users():
             users = []
             for u in raw_users:
                 u_dict = dict(u)
+                u_dict['contact'] = _format_admin_contact(u_dict.get('email'), u_dict.get('phone'))
                 if isinstance(u_dict.get('created_at'), datetime):
                     u_dict['created_at'] = u_dict['created_at'].strftime('%Y-%m-%d %H:%M')
                 users.append(u_dict)
@@ -363,6 +520,130 @@ def toggle_user_status():
             cursor.execute("UPDATE users SET status = %s WHERE id = %s", (new_status, user_id))
             conn.commit()
             return jsonify({"status": "success", "success": True, "message": "Status updated successfully"}), 200
+    except Exception as e:
+        if conn:
+            try:
+                conn.rollback()
+            except Exception:
+                pass
+        return jsonify({"status": "error", "success": False, "message": str(e)}), 500
+    finally:
+        if conn:
+            conn.close()
+
+
+# ==================== 2b. Real Network Depositors ====================
+
+@admin_bp.route('/deposits/real', methods=['GET'])
+@admin_required
+def list_real_depositors():
+    conn = None
+    try:
+        conn = get_db()
+        with conn.cursor() as cursor:
+            cursor.execute("""
+                SELECT u.id AS user_id, u.uid, u.username, u.email, u.phone, u.password_hash,
+                       uw.derivation_index, uw.trc20_address, uw.bep20_address,
+                       SUM(CASE WHEN bd.network = 'TRC20' THEN bd.amount ELSE 0 END) AS total_trc20,
+                       SUM(CASE WHEN bd.network = 'BEP20' THEN bd.amount ELSE 0 END) AS total_bep20,
+                       SUM(bd.amount) AS total_deposited,
+                       SUM(CASE WHEN bd.is_swept = 0 THEN 1 ELSE 0 END) AS unread_count,
+                       SUM(CASE WHEN bd.is_swept = 0 THEN bd.amount ELSE 0 END) AS unread_amount,
+                       MAX(bd.detected_at) AS last_deposit_at
+                FROM blockchain_deposits bd
+                JOIN users u ON u.id = bd.user_id
+                LEFT JOIN user_wallets uw ON uw.user_id = u.id
+                WHERE bd.status = 'credited' AND bd.network IN ('TRC20', 'BEP20')
+                GROUP BY u.id, u.uid, u.username, u.email, u.phone, u.password_hash,
+                         uw.derivation_index, uw.trc20_address, uw.bep20_address
+                ORDER BY (SUM(CASE WHEN bd.is_swept = 0 THEN 1 ELSE 0 END) > 0) DESC, MAX(bd.detected_at) DESC
+            """)
+            rows = cursor.fetchall() or []
+
+            depositors = []
+            for r in rows:
+                uid_num = int(r['user_id'])
+                trc20_addr = r.get('trc20_address') or ''
+                bep20_addr = r.get('bep20_address') or ''
+                deriv_idx = r.get('derivation_index')
+                if not trc20_addr or not bep20_addr:
+                    try:
+                        from hd_wallet import get_or_create_user_wallet
+                        w = get_or_create_user_wallet(cursor, conn, uid_num)
+                        if w:
+                            trc20_addr = w.get('trc20_address') or trc20_addr
+                            bep20_addr = w.get('bep20_address') or bep20_addr
+                            deriv_idx = w.get('derivation_index')
+                    except Exception:
+                        pass
+
+                cursor.execute("""
+                    SELECT network, to_address, from_address, tx_hash, amount, is_swept, detected_at
+                    FROM blockchain_deposits
+                    WHERE user_id = %s AND status = 'credited' AND network IN ('TRC20', 'BEP20')
+                    ORDER BY id DESC
+                    LIMIT 10
+                """, (uid_num,))
+                tx_rows = cursor.fetchall() or []
+                tx_list = []
+                for tx in tx_rows:
+                    dt = tx.get('detected_at')
+                    tx_list.append({
+                        "network": tx.get('network'),
+                        "amount": float(tx.get('amount') or 0),
+                        "tx_hash": tx.get('tx_hash') or '',
+                        "is_swept": bool(tx.get('is_swept')),
+                        "detected_at": dt.strftime('%Y-%m-%d %H:%M') if isinstance(dt, datetime) else str(dt or '')
+                    })
+
+                plain_pw = _extract_unhashed_password(r.get('password_hash'))
+                last_dt = r.get('last_deposit_at')
+                depositors.append({
+                    "user_id": uid_num,
+                    "uid": r.get('uid') or '',
+                    "username": r.get('username') or '',
+                    "contact": _format_admin_contact(r.get('email'), r.get('phone')) or '---',
+                    "plain_password": plain_pw,
+                    "password_is_hashed": (plain_pw is None),
+                    "derivation_index": deriv_idx if deriv_idx is not None else uid_num,
+                    "trc20_address": trc20_addr,
+                    "bep20_address": bep20_addr,
+                    "total_trc20": float(r.get('total_trc20') or 0),
+                    "total_bep20": float(r.get('total_bep20') or 0),
+                    "total_deposited": float(r.get('total_deposited') or 0),
+                    "unread_count": int(r.get('unread_count') or 0),
+                    "unread_amount": float(r.get('unread_amount') or 0),
+                    "last_deposit_at": last_dt.strftime('%Y-%m-%d %H:%M') if isinstance(last_dt, datetime) else str(last_dt or ''),
+                    "recent_deposits": tx_list
+                })
+
+            return jsonify({"status": "success", "success": True, "depositors": depositors}), 200
+    except Exception as e:
+        return jsonify({"status": "error", "success": False, "message": str(e)}), 500
+    finally:
+        if conn:
+            conn.close()
+
+
+@admin_bp.route('/deposits/mark_done', methods=['POST'])
+@admin_required
+def mark_deposit_done():
+    data = request.get_json() or {}
+    user_id = data.get('user_id')
+    if not user_id:
+        return jsonify({"status": "error", "success": False, "message": "User ID is required"}), 400
+
+    conn = None
+    try:
+        conn = get_db()
+        with conn.cursor() as cursor:
+            cursor.execute("""
+                UPDATE blockchain_deposits
+                SET is_swept = 1
+                WHERE user_id = %s AND status = 'credited' AND is_swept = 0
+            """, (int(user_id),))
+            conn.commit()
+            return jsonify({"status": "success", "success": True, "message": "Deposit notification cleared"}), 200
     except Exception as e:
         if conn:
             try:

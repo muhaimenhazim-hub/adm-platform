@@ -182,17 +182,17 @@
 
       <!-- بخش بازشونده جزئیات سطح انتخابی (در حالت اولیه بسته است) -->
       <div id="genDetailsWrapper" class="gen-details-wrapper hidden">
-        <!-- کادر افقی خلاصه تعداد اعضای کل، فعال و غیرفعال سطح انتخابی -->
-        <div class="binance-card gen-summary-bar">
-          <div class="gen-summary-item">
+        <!-- کادر افقی خلاصه تعداد اعضای کل، فعال و غیرفعال سطح انتخابی (قابل انتخاب جهت فیلتر) -->
+        <div class="binance-card gen-summary-bar" id="genSummaryFilterBar">
+          <div class="gen-summary-item active" data-member-filter="ALL" role="button" tabindex="0">
             <span class="gen-sum-label" data-i18n="gen_total_members">کل اعضای این سطح:</span>
             <span class="gen-sum-val" id="genTotalMembersCount">0</span>
           </div>
-          <div class="gen-summary-item">
+          <div class="gen-summary-item" data-member-filter="ACTIVE" role="button" tabindex="0">
             <span class="gen-sum-label" data-i18n="gen_active_members">اعضای فعال (سرمایه‌گذاری‌کرده):</span>
             <span class="gen-sum-val text-success" id="genActiveMembersCount">0</span>
           </div>
-          <div class="gen-summary-item">
+          <div class="gen-summary-item" data-member-filter="INACTIVE" role="button" tabindex="0">
             <span class="gen-sum-label" data-i18n="gen_inactive_members">اعضای غیرفعال (سرمایه‌گذاری‌نکرده):</span>
             <span class="gen-sum-val text-muted" id="genInactiveMembersCount">0</span>
           </div>

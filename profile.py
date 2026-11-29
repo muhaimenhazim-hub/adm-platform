@@ -15,6 +15,10 @@ Includes:
 ================================================================================
 """
 
+import os
+import time
+import base64
+import re
 import random
 from datetime import datetime, date
 import pymysql
@@ -23,6 +27,19 @@ from werkzeug.security import generate_password_hash, check_password_hash
 from config import get_db
 
 profile_bp = Blueprint('profile_bp', __name__)
+AVATAR_UPLOAD_DIR = os.path.join(os.path.abspath(os.path.dirname(__file__)), 'uploads', 'avatars')
+
+
+def _format_user_contact(raw_email, raw_phone):
+    email_str = (raw_email or '').strip()
+    phone_str = (raw_phone or '').strip()
+    if email_str and not email_str.endswith('@adm.local'):
+        return email_str
+    if phone_str:
+        return phone_str
+    if email_str.endswith('@adm.local'):
+        return email_str[:-10]
+    return '---'
 
 
 def _get_authenticated_user_id():
@@ -151,7 +168,7 @@ def get_profile_overview():
 
             cursor.execute("""
                 SELECT u.id, u.uid, u.username, u.email, u.phone, u.role, u.status,
-                       u.referral_code, u.kyc_status, u.created_at,
+                       u.referral_code, u.kyc_status, u.avatar_url, u.created_at,
                        COALESCE(b.active_capital, 0.00) AS active_capital
                 FROM users u
                 LEFT JOIN user_balances b ON u.id = b.user_id
@@ -203,8 +220,10 @@ def get_profile_overview():
 
             conn.commit()
 
-            email_val = user.get('email') or user.get('phone') or '---'
+            email_val = _format_user_contact(user.get('email'), user.get('phone'))
             ref_code = user.get('referral_code') or f"ADM-{user['id']}"
+            raw_avatar = (user.get('avatar_url') or '').strip()
+            avatar_url = raw_avatar if (raw_avatar and raw_avatar != '/assets/avatars/default.png') else ''
 
             return jsonify({
                 "status": "success",
@@ -215,6 +234,7 @@ def get_profile_overview():
                     "username": user['username'] or 'Investor',
                     "email": email_val,
                     "phone": user.get('phone') or '',
+                    "avatarUrl": avatar_url,
                     "role": user.get('role') or 'user',
                     "kycStatus": user.get('kyc_status') or 'unverified',
                     "isKycVerified": (user.get('kyc_status') == 'verified'),
@@ -231,6 +251,82 @@ def get_profile_overview():
             except Exception:
                 pass
         print(f"[Error in profile overview]: {e}")
+        return jsonify({"status": "error", "message": str(e)}), 500
+    finally:
+        if conn:
+            conn.close()
+
+
+# ==================== ۱ب. بروزرسانی یا حذف تصویر پروفایل اختصاصی کاربر ====================
+
+@profile_bp.route('/update_avatar', methods=['POST'])
+def update_avatar():
+    user_id = _get_authenticated_user_id()
+    if not user_id:
+        return jsonify({"status": "unauthenticated", "message": "Please log in first"}), 401
+
+    data = request.get_json() or {}
+    remove_flag = bool(data.get('remove'))
+    avatar_data = (data.get('avatar') or '').strip()
+
+    conn = None
+    try:
+        conn = get_db()
+        with conn.cursor() as cursor:
+            cursor.execute("SELECT status, avatar_url FROM users WHERE id = %s", (user_id,))
+            user = cursor.fetchone()
+            if not user or user.get('status') != 'active':
+                return jsonify({"status": "error", "message": "Account inactive or not found"}), 403
+
+            old_avatar = (user.get('avatar_url') or '').strip()
+
+            def _delete_old_avatar_file(path_str):
+                if path_str and path_str.startswith('/uploads/avatars/'):
+                    fname = os.path.basename(path_str)
+                    fpath = os.path.join(AVATAR_UPLOAD_DIR, fname)
+                    if os.path.isfile(fpath):
+                        try:
+                            os.remove(fpath)
+                        except Exception:
+                            pass
+
+            if remove_flag or not avatar_data:
+                _delete_old_avatar_file(old_avatar)
+                cursor.execute("UPDATE users SET avatar_url = '/assets/avatars/default.png' WHERE id = %s", (user_id,))
+                conn.commit()
+                return jsonify({"status": "success", "avatarUrl": ""}), 200
+
+            match = re.match(r'^data:image/(jpeg|jpg|png|webp);base64,(.+)$', avatar_data, re.IGNORECASE | re.DOTALL)
+            if not match:
+                return jsonify({"status": "error", "message": "Invalid image format"}), 400
+
+            ext = match.group(1).lower()
+            if ext == 'jpeg':
+                ext = 'jpg'
+            raw_bytes = base64.b64decode(match.group(2))
+            if len(raw_bytes) > 2 * 1024 * 1024:
+                return jsonify({"status": "error", "message": "Image too large (max 2MB)"}), 400
+
+            os.makedirs(AVATAR_UPLOAD_DIR, exist_ok=True)
+            _delete_old_avatar_file(old_avatar)
+
+            filename = f"avatar_{user_id}_{int(time.time())}.{ext}"
+            file_path = os.path.join(AVATAR_UPLOAD_DIR, filename)
+            with open(file_path, 'wb') as f:
+                f.write(raw_bytes)
+
+            new_url = f"/uploads/avatars/{filename}"
+            cursor.execute("UPDATE users SET avatar_url = %s WHERE id = %s", (new_url, user_id))
+            conn.commit()
+
+            return jsonify({"status": "success", "avatarUrl": new_url}), 200
+
+    except Exception as e:
+        if conn:
+            try:
+                conn.rollback()
+            except Exception:
+                pass
         return jsonify({"status": "error", "message": str(e)}), 500
     finally:
         if conn:

@@ -1629,3 +1629,26 @@ html, body, body.binance-dark {
         inset 0 1px 0 rgba(255, 255, 255, 0.07),
         inset 0 -1px 0 rgba(240, 185, 11, 0.12) !important;
 }
+
+.gen-summary-item[data-member-filter] {
+    cursor: pointer;
+    user-select: none;
+    transition: var(--transition-smooth);
+}
+
+.gen-summary-item[data-member-filter]:hover {
+    border-color: rgba(240, 185, 11, 0.65) !important;
+    transform: translateY(-1px);
+}
+
+.gen-summary-item[data-member-filter].active {
+    border: 1.5px solid var(--brand-yellow) !important;
+    box-shadow:
+        0 0 18px rgba(240, 185, 11, 0.22),
+        inset 0 0 12px rgba(240, 185, 11, 0.12) !important;
+}
+
+.gen-summary-item[data-member-filter].active .gen-sum-label {
+    color: var(--brand-yellow);
+    font-weight: 700;
+}

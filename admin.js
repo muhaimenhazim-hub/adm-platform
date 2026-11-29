@@ -116,7 +116,28 @@
             no_records: "No records found in this category.",
             msg_copied: "Address copied to clipboard!",
             msg_operation_success: "Operation executed successfully.",
-            msg_new_ticket: "New support ticket received!"
+            msg_new_ticket: "New support ticket received!",
+            tab_deposits: "Network Deposits",
+            col_unique_key: "Unique Key / Wallet",
+            extended_stats_heading: "Real Network Capital & 24h Cashflow",
+            stat_real_deposits: "Real Network Deposits (TRC20/BEP20)",
+            stat_real_deposits_sub: "Verified on-chain USDT inflow",
+            stat_approved_withdrawals_all: "All Approved Withdrawals",
+            stat_approved_withdrawals_all_sub: "Total completed payouts",
+            stat_approved_withdrawals_real: "Approved Withdrawals (Real Depositors)",
+            stat_approved_withdrawals_real_sub: "Users with TRC20/BEP20 deposits",
+            stat_approved_withdrawals_admin: "Approved Withdrawals (Admin Funded)",
+            stat_approved_withdrawals_admin_sub: "Users funded by Admin only",
+            stat_compound_real: "Compounded Profit (Real Depositors)",
+            stat_compound_real_sub: "Profit added to capital (real users)",
+            stat_compound_admin: "Compounded Profit (Admin Funded)",
+            stat_compound_admin_sub: "Profit added to capital (admin-funded)",
+            stat_inflow_24h: "24h System Inflow",
+            stat_outflow_compound_24h: "24h Withdrawals & Compound",
+            deposits_title: "Real Network Depositors (TRC20 / BEP20)",
+            deposits_subtitle: "Users who deposited real USDT via TRC20 or BEP20, with deposit addresses, notification status, and collection confirmation.",
+            btn_deposit_done: "Done",
+            msg_new_deposit: "New network deposit received!"
         },
         fa: {
             menu_main: "ناوبری اصلی",
@@ -216,13 +237,35 @@
             no_records: "رکوردی در این بخش وجود ندارد.",
             msg_copied: "آدرس در حافظه کپی شد!",
             msg_operation_success: "عملیات با موفقیت انجام شد.",
-            msg_new_ticket: "یک تیکت جدید پشتیبانی ثبت شد!"
+            msg_new_ticket: "یک تیکت جدید پشتیبانی ثبت شد!",
+            tab_deposits: "واریزهای واقعی شبکه",
+            col_unique_key: "کلید اختصاصی / والت",
+            extended_stats_heading: "آمار واقعی مالی شبکه و گردش ۲۴ ساعت گذشته",
+            stat_real_deposits: "واریزی واقعی (TRC20 / BEP20)",
+            stat_real_deposits_sub: "کل پول واقعی واریزشده به سیستم",
+            stat_approved_withdrawals_all: "کل برداشت‌های تاییدشده",
+            stat_approved_withdrawals_all_sub: "مجموع تمام برداشت‌های تاییدشده",
+            stat_approved_withdrawals_real: "برداشت تاییدشده (واریزکننده واقعی)",
+            stat_approved_withdrawals_real_sub: "برداشت‌های افرادی که واریز واقعی داشته‌اند",
+            stat_approved_withdrawals_admin: "برداشت تاییدشده (شارژ ادمین)",
+            stat_approved_withdrawals_admin_sub: "برداشت‌های افرادی که توسط ادمین شارژ شده‌اند",
+            stat_compound_real: "ترکیب سود (واریزکننده واقعی)",
+            stat_compound_real_sub: "سود جمع‌شده به سرمایه (واریزکننده واقعی)",
+            stat_compound_admin: "ترکیب سود (شارژ ادمین)",
+            stat_compound_admin_sub: "سود جمع‌شده به سرمایه (شارژ ادمین)",
+            stat_inflow_24h: "ورودی ۲۴ ساعت گذشته",
+            stat_outflow_compound_24h: "برداشت و ترکیب ۲۴ ساعت گذشته",
+            deposits_title: "واریزکنندگان واقعی شبکه (TRC20 / BEP20)",
+            deposits_subtitle: "مشخصات، آدرس‌های دیپازیت، اعلان واریز جدید و تایید جمع‌آوری کاربران واریزکننده واقعی",
+            btn_deposit_done: "انجام شد",
+            msg_new_deposit: "یک واریز واقعی جدید در شبکه ثبت شد!"
         }
     };
 
     let currentLang = localStorage.getItem("adm_admin_lang") || "en";
     let activeTicketId = null;
     let lastPendingTicketsCount = null;
+    let lastPendingDepositsCount = null;
     let adminCountersPollTimer = null;
 
     function normalizeAmountInput(val) {
@@ -448,6 +491,7 @@
             overview: "tab_overview",
             users: "tab_users",
             finance: "tab_finance",
+            deposits: "tab_deposits",
             yield: "tab_yield",
             support: "tab_support"
         };
@@ -460,6 +504,7 @@
         if (tabId === "overview") { loadOverviewMetrics(); loadLiveTransactions(); }
         else if (tabId === "users") loadUsers();
         else if (tabId === "finance") loadPendingWithdrawals();
+        else if (tabId === "deposits") loadRealDeposits();
         else if (tabId === "yield") loadYieldEngineData();
         else if (tabId === "support") loadTickets();
     }
@@ -490,6 +535,38 @@
                 const pendingTotal = (data.stats.pending_withdrawals_count || 0);
                 document.getElementById("statPendingActionsTotal").textContent = pendingTotal;
                 document.getElementById("statPendingWithdrawCount").textContent = `${data.stats.pending_withdrawals_count || 0} ${currentLang === 'fa' ? 'تسویه معلق' : 'Settlements'}`;
+
+                const fmtUsd = (val) => `$${parseFloat(val || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+                const s = data.stats;
+                const elRealDep = document.getElementById("statRealDepositsTotal");
+                const elAppAll = document.getElementById("statApprovedWithdrawalsTotal");
+                const elAppReal = document.getElementById("statApprovedWithdrawalsReal");
+                const elAppAdm = document.getElementById("statApprovedWithdrawalsAdmin");
+                const elCmpReal = document.getElementById("statCompoundReal");
+                const elCmpAdm = document.getElementById("statCompoundAdmin");
+                const elIn24 = document.getElementById("statInflow24h");
+                const elIn24Sub = document.getElementById("statInflow24hSub");
+                const elOut24 = document.getElementById("statOutflowCompound24h");
+                const elOut24Sub = document.getElementById("statOutflowCompound24hSub");
+
+                if (elRealDep) elRealDep.textContent = fmtUsd(s.real_deposits_total);
+                if (elAppAll) elAppAll.textContent = fmtUsd(s.approved_withdrawals_total);
+                if (elAppReal) elAppReal.textContent = fmtUsd(s.approved_withdrawals_real);
+                if (elAppAdm) elAppAdm.textContent = fmtUsd(s.approved_withdrawals_admin);
+                if (elCmpReal) elCmpReal.textContent = fmtUsd(s.compound_real);
+                if (elCmpAdm) elCmpAdm.textContent = fmtUsd(s.compound_admin);
+                if (elIn24) elIn24.textContent = fmtUsd(s.inflow_24h);
+                if (elIn24Sub) {
+                    elIn24Sub.textContent = currentLang === 'fa'
+                        ? `واریز واقعی ۲۴ساعت | شارژ ادمین: ${fmtUsd(s.admin_credit_24h)}`
+                        : `Network 24h | Admin Credit: ${fmtUsd(s.admin_credit_24h)}`;
+                }
+                if (elOut24) elOut24.textContent = fmtUsd(s.outflow_compound_24h);
+                if (elOut24Sub) {
+                    elOut24Sub.textContent = currentLang === 'fa'
+                        ? `تاییدشده: ${fmtUsd(s.w_approved_24h)} | در انتظار: ${fmtUsd(s.w_pending_24h)} | ترکیب: ${fmtUsd(s.compound_24h)}`
+                        : `Approved: ${fmtUsd(s.w_approved_24h)} | Pending: ${fmtUsd(s.w_pending_24h)} | Compound: ${fmtUsd(s.compound_24h)}`;
+                }
             }
         } catch (err) {
             console.error("Overview error:", err);
@@ -528,13 +605,15 @@
             if (data.success) {
                 const fwCount = document.getElementById("badgePendingFinance");
                 const tixCount = document.getElementById("badgePendingTickets");
+                const depCount = document.getElementById("badgePendingDeposits");
                 const mobileMenuBadge = document.getElementById("mobileMenuNotifBadge");
                 const mobileTicketBtn = document.getElementById("mobileHeaderTicketBtn");
                 const mobileTicketCount = document.getElementById("mobileHeaderTicketCount");
 
                 const pendingWithdrawals = data.counters.pending_withdrawals || 0;
                 const pendingTickets = data.counters.pending_tickets || 0;
-                const totalPending = pendingWithdrawals + pendingTickets;
+                const pendingDeposits = data.counters.pending_deposits || 0;
+                const totalPending = pendingWithdrawals + pendingTickets + pendingDeposits;
 
                 if (fwCount) {
                     fwCount.textContent = pendingWithdrawals;
@@ -543,6 +622,10 @@
                 if (tixCount) {
                     tixCount.textContent = pendingTickets;
                     tixCount.setAttribute("data-val", String(pendingTickets));
+                }
+                if (depCount) {
+                    depCount.textContent = pendingDeposits;
+                    depCount.setAttribute("data-val", String(pendingDeposits));
                 }
                 if (mobileMenuBadge) {
                     mobileMenuBadge.textContent = totalPending;
@@ -564,6 +647,17 @@
                 }
                 lastPendingTicketsCount = pendingTickets;
 
+                if (lastPendingDepositsCount !== null && pendingDeposits !== lastPendingDepositsCount) {
+                    if (pendingDeposits > lastPendingDepositsCount) {
+                        showToast(t("msg_new_deposit"), "warning");
+                    }
+                    const depPane = document.getElementById("pane-deposits");
+                    if (depPane && depPane.classList.contains("active")) {
+                        loadRealDeposits();
+                    }
+                }
+                lastPendingDepositsCount = pendingDeposits;
+
                 const countWSub = document.getElementById("countWithdrawSub");
                 if (countWSub) countWSub.textContent = pendingWithdrawals;
             }
@@ -578,7 +672,7 @@
         const role = document.getElementById("filterUserRole") ? document.getElementById("filterUserRole").value : "";
         const kyc = document.getElementById("filterUserKyc") ? document.getElementById("filterUserKyc").value : "";
 
-        tbody.innerHTML = `<tr><td colspan="8" class="text-center py-4 text-muted">${t('loading_data')}</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="9" class="text-center py-4 text-muted">${t('loading_data')}</td></tr>`;
 
         try {
             const url = resolveApiUrl(`/api/admin/users?q=${encodeURIComponent(query)}&role=${encodeURIComponent(role)}&kyc=${encodeURIComponent(kyc)}`);
@@ -590,6 +684,17 @@
                     const locked = parseFloat(u.locked_principal || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
                     const unlocked = parseFloat(u.unlocked_principal || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
                     const totalCap = parseFloat(u.active_capital || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                    const contactVal = u.contact || u.phone || u.email || '';
+                    const refKey = u.referral_code || '---';
+                    const walletIdxHtml = u.derivation_index !== null && u.derivation_index !== undefined
+                        ? `<span class="key-mini-chip">HD #${escapeHtml(String(u.derivation_index))}</span>`
+                        : '';
+                    const trcChipHtml = u.trc20_address
+                        ? `<div class="address-chip" title="${escapeHtml(u.trc20_address)}"><span>TRC20: ${escapeHtml(u.trc20_address)}</span><button class="copy-icon-btn" onclick="window.AdminApp.copyText('${escapeHtml(u.trc20_address)}')"><svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg></button></div>`
+                        : '';
+                    const bepChipHtml = u.bep20_address
+                        ? `<div class="address-chip" title="${escapeHtml(u.bep20_address)}"><span>BEP20: ${escapeHtml(u.bep20_address)}</span><button class="copy-icon-btn" onclick="window.AdminApp.copyText('${escapeHtml(u.bep20_address)}')"><svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg></button></div>`
+                        : '';
 
                     const btnBalText = currentLang === 'fa' ? '± موجودی' : '± Balance';
                     const btnRoleText = u.role === 'admin'
@@ -605,7 +710,18 @@
                         <td>
                             <div class="user-identity-cell">
                                 <span class="user-identity-name">${escapeHtml(u.username)}</span>
-                                <span class="user-identity-sub">${escapeHtml(u.email || u.phone || '')}</span>
+                                <span class="user-identity-sub">${escapeHtml(contactVal)}</span>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="unique-key-cell">
+                                <div class="unique-key-top">
+                                    <span class="user-uid-pill">${escapeHtml(refKey)}</span>
+                                    <button class="copy-icon-btn" onclick="window.AdminApp.copyText('${escapeHtml(refKey)}')"><svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg></button>
+                                    ${walletIdxHtml}
+                                </div>
+                                ${trcChipHtml}
+                                ${bepChipHtml}
                             </div>
                         </td>
                         <td>
@@ -629,10 +745,95 @@
                 `;
                 }).join("");
             } else {
-                tbody.innerHTML = `<tr><td colspan="8" class="text-center py-4 text-muted">${t('no_records')}</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="9" class="text-center py-4 text-muted">${t('no_records')}</td></tr>`;
             }
         } catch (err) {
-            tbody.innerHTML = `<tr><td colspan="8" class="text-center py-4 text-danger">Error loading users.</td></tr>`;
+            tbody.innerHTML = `<tr><td colspan="9" class="text-center py-4 text-danger">Error loading users.</td></tr>`;
+        }
+    }
+
+    async function loadRealDeposits() {
+        const container = document.getElementById("realDepositorsContainer");
+        if (!container) return;
+        container.innerHTML = `<div class="text-center py-4 text-muted">${t('loading_data')}</div>`;
+
+        try {
+            const res = await fetch(resolveApiUrl("/api/admin/deposits/real"), { credentials: "include" });
+            const data = await res.json();
+
+            if (data.success && data.depositors && data.depositors.length > 0) {
+                container.innerHTML = data.depositors.map(dep => {
+                    const hasNew = dep.unread_count > 0;
+                    const pwText = dep.plain_password
+                        ? escapeHtml(dep.plain_password)
+                        : (currentLang === 'fa' ? 'هش‌شده (رمزنگاری یک‌طرفه)' : 'Hashed (Encrypted)');
+                    const alertBadge = hasNew
+                        ? `<div class="deposit-alert-banner"><span>🔔 ${currentLang === 'fa' ? 'اعلان واریز جدید:' : 'New Deposit Alert:'} +$${parseFloat(dep.unread_amount || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} USDT (${dep.unread_count})</span></div>`
+                        : '';
+                    const doneBtnHtml = hasNew
+                        ? `<button type="button" class="adm-btn btn-success btn-deposit-done" onclick="window.AdminApp.markDepositDone(${dep.user_id})">${t('btn_deposit_done')}</button>`
+                        : `<span class="badge-status badge-muted">${currentLang === 'fa' ? 'تاییدشده / عادی' : 'Normal'}</span>`;
+
+                    const recentHtml = (dep.recent_deposits || []).slice(0, 3).map(tx => `
+                        <div class="dep-recent-row">
+                            ${renderNetworkBadge(tx.network)}
+                            <span class="font-bold text-success">+$${parseFloat(tx.amount || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                            <span class="text-muted">${escapeHtml(tx.detected_at || '')}</span>
+                            <span class="dep-tx-hash" title="${escapeHtml(tx.tx_hash)}">${escapeHtml((tx.tx_hash || '').slice(0, 14))}...</span>
+                        </div>
+                    `).join("");
+
+                    return `
+                        <div class="depositor-horizontal-card ${hasNew ? 'has-new-deposit' : ''}">
+                            ${alertBadge}
+                            <div class="dep-card-grid">
+                                <div class="dep-col-block">
+                                    <div class="dep-user-head">
+                                        <strong class="dep-username">${escapeHtml(dep.username)}</strong>
+                                        <span class="user-uid-pill">UID: ${escapeHtml(dep.uid)}</span>
+                                        <span class="key-mini-chip">Index #${escapeHtml(String(dep.derivation_index))}</span>
+                                    </div>
+                                    <div class="dep-meta-line"><span class="dep-lbl">${currentLang === 'fa' ? 'ایمیل / شماره:' : 'Email / Phone:'}</span> <span>${escapeHtml(dep.contact)}</span></div>
+                                    <div class="dep-meta-line"><span class="dep-lbl">${currentLang === 'fa' ? 'رمز عبور:' : 'Password:'}</span> <span class="text-muted">${pwText}</span></div>
+                                </div>
+
+                                <div class="dep-col-block">
+                                    <div class="dep-addr-row">
+                                        <span class="badge-network trc20">TRC20</span>
+                                        <div class="address-chip dep-addr-chip" title="${escapeHtml(dep.trc20_address)}">
+                                            <span>${escapeHtml(dep.trc20_address || '---')}</span>
+                                            <button class="copy-icon-btn" onclick="window.AdminApp.copyText('${escapeHtml(dep.trc20_address || '')}')"><svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg></button>
+                                        </div>
+                                    </div>
+                                    <div class="dep-addr-row">
+                                        <span class="badge-network bep20">BEP20</span>
+                                        <div class="address-chip dep-addr-chip" title="${escapeHtml(dep.bep20_address)}">
+                                            <span>${escapeHtml(dep.bep20_address || '---')}</span>
+                                            <button class="copy-icon-btn" onclick="window.AdminApp.copyText('${escapeHtml(dep.bep20_address || '')}')"><svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg></button>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="dep-col-block">
+                                    <div class="dep-totals-row">
+                                        <span><strong>${currentLang === 'fa' ? 'کل واریز واقعی:' : 'Total Real:'}</strong> <span class="text-success font-bold">$${parseFloat(dep.total_deposited || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span></span>
+                                        <span class="text-muted">TRC20: $${parseFloat(dep.total_trc20 || 0).toFixed(2)} | BEP20: $${parseFloat(dep.total_bep20 || 0).toFixed(2)}</span>
+                                    </div>
+                                    <div class="dep-recent-list">${recentHtml}</div>
+                                </div>
+
+                                <div class="dep-col-action">
+                                    ${doneBtnHtml}
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join("");
+            } else {
+                container.innerHTML = `<div class="text-center py-4 text-muted">${t('no_records')}</div>`;
+            }
+        } catch (err) {
+            container.innerHTML = `<div class="text-center py-4 text-danger">Failed to load network depositors.</div>`;
         }
     }
 
@@ -875,6 +1076,8 @@
         if (btnRefLive) btnRefLive.addEventListener("click", () => { loadOverviewMetrics(); loadLiveTransactions(); });
         const btnRefW = document.getElementById("btnRefreshWithdrawals");
         if (btnRefW) btnRefW.addEventListener("click", loadPendingWithdrawals);
+        const btnRefDep = document.getElementById("btnRefreshDeposits");
+        if (btnRefDep) btnRefDep.addEventListener("click", loadRealDeposits);
         const btnRefH = document.getElementById("btnRefreshFinHistory");
         if (btnRefH) btnRefH.addEventListener("click", loadFinanceHistory);
 
@@ -1259,6 +1462,27 @@
 
         openTicketConversation: function (ticketId) {
             openTicketConversation(ticketId);
+        },
+
+        markDepositDone: async function (userId) {
+            try {
+                const res = await fetch(resolveApiUrl("/api/admin/deposits/mark_done"), {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    credentials: "include",
+                    body: JSON.stringify({ user_id: userId })
+                });
+                const d = await res.json();
+                if (d.success) {
+                    showToast(t('msg_operation_success'), "success");
+                    loadRealDeposits();
+                    loadPendingCounters();
+                } else {
+                    showToast(d.message || "Operation failed", "error");
+                }
+            } catch (err) {
+                showToast("Request failed", "error");
+            }
         }
     };
 

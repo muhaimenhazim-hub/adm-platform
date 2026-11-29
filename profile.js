@@ -588,11 +588,19 @@ const STORAGE_LANG_KEY = 'platform_lang';
 let currentLanguage = localStorage.getItem(STORAGE_LANG_KEY) || 'en';
 if (!profileI18n[currentLanguage]) currentLanguage = 'en';
 
+function sanitizeContactText(val) {
+    if (!val) return '---';
+    const s = String(val).trim();
+    if (s.endsWith('@adm.local')) return s.slice(0, -10) || '---';
+    return s;
+}
+
 const savedSession = JSON.parse(sessionStorage.getItem('current_user') || '{}');
 let currentUser = {
     userId: savedSession.userId || savedSession.id || localStorage.getItem('user_id') || '',
     username: savedSession.username || localStorage.getItem('user_name') || 'Investor',
-    email: savedSession.email || localStorage.getItem('user_email') || '---',
+    email: sanitizeContactText(savedSession.email || localStorage.getItem('user_email') || '---'),
+    avatarUrl: '',
     referralCode: savedSession.referral_code || savedSession.referralCode || localStorage.getItem('user_ref_code') || '---',
     role: savedSession.role || localStorage.getItem('user_role') || 'user',
     createdAt: localStorage.getItem('user_created_at') || '---',
@@ -775,13 +783,22 @@ async function fetchProfileData() {
                 const d = json.data;
                 currentUser.userId = d.userId || currentUserId;
                 currentUser.username = d.username || 'Investor';
-                currentUser.email = d.email || d.phone || '---';
+                currentUser.email = sanitizeContactText(d.email || d.phone || '---');
+                currentUser.avatarUrl = d.avatarUrl || '';
                 currentUser.referralCode = d.referralCode || d.referral_code || '---';
                 currentUser.role = d.role || 'user';
                 currentUser.createdAt = (d.createdAt && d.createdAt !== 'None' && d.createdAt !== 'null') ? d.createdAt : (currentUser.createdAt !== '---' ? currentUser.createdAt : '2026-09-26');
                 currentUser.kycStatus = d.kycStatus || 'unverified';
                 currentUser.tickets = d.tickets || [];
 
+                localStorage.removeItem('user_avatar');
+                if (currentUser.userId) {
+                    if (currentUser.avatarUrl) {
+                        localStorage.setItem(`user_avatar_${currentUser.userId}`, currentUser.avatarUrl);
+                    } else {
+                        localStorage.removeItem(`user_avatar_${currentUser.userId}`);
+                    }
+                }
                 localStorage.setItem('user_role', currentUser.role);
                 localStorage.setItem('user_name', currentUser.username);
                 localStorage.setItem('user_ref_code', currentUser.referralCode);
@@ -808,11 +825,13 @@ function renderProfileInfo() {
     const dict = profileI18n[currentLanguage] || profileI18n.en;
 
     if (displayUsername) displayUsername.textContent = currentUser.username || localStorage.getItem('user_name') || 'Investor';
-    if (displayEmail) displayEmail.textContent = currentUser.email || localStorage.getItem('user_email') || '---';
+    if (displayEmail) displayEmail.textContent = sanitizeContactText(currentUser.email || localStorage.getItem('user_email') || '---');
     if (displayReferralCode) displayReferralCode.textContent = currentUser.referralCode || localStorage.getItem('user_ref_code') || '---';
     if (displayCreatedAt) displayCreatedAt.textContent = currentUser.createdAt || localStorage.getItem('user_created_at') || '---';
 
-    const savedAvatar = localStorage.getItem('user_avatar');
+    localStorage.removeItem('user_avatar');
+    const avatarKey = currentUser.userId ? `user_avatar_${currentUser.userId}` : '';
+    const savedAvatar = currentUser.avatarUrl || (avatarKey ? localStorage.getItem(avatarKey) : '');
     if (savedAvatar && avatarImage) {
         avatarImage.src = savedAvatar;
         avatarImage.classList.remove('hidden');
@@ -821,7 +840,10 @@ function renderProfileInfo() {
         const uname = currentUser.username || localStorage.getItem('user_name') || 'ADM';
         avatarInitials.textContent = uname.substring(0, 2).toUpperCase();
         avatarInitials.classList.remove('hidden');
-        if (avatarImage) avatarImage.classList.add('hidden');
+        if (avatarImage) {
+            avatarImage.src = '';
+            avatarImage.classList.add('hidden');
+        }
     }
 
     if (adminPanelBtn) {
@@ -1235,9 +1257,27 @@ if (avatarMenuTriggerBtn && avatarActionMenu) {
     }
 
     if (btnRemoveAvatar) {
-        btnRemoveAvatar.addEventListener('click', () => {
+        btnRemoveAvatar.addEventListener('click', async () => {
             avatarActionMenu.classList.remove('show');
+            const dict = profileI18n[currentLanguage] || profileI18n.en;
+            try {
+                const res = await fetch(resolveApiUrl('/api/profile/update_avatar'), {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'include',
+                    body: JSON.stringify({ remove: true })
+                });
+                if (!res.ok) {
+                    showToast(dict.errGeneral, true);
+                    return;
+                }
+            } catch (err) {
+                showToast(dict.errConnection, true);
+                return;
+            }
+            currentUser.avatarUrl = '';
             localStorage.removeItem('user_avatar');
+            if (currentUser.userId) localStorage.removeItem(`user_avatar_${currentUser.userId}`);
             if (avatarImage) {
                 avatarImage.src = '';
                 avatarImage.classList.add('hidden');
@@ -1245,7 +1285,6 @@ if (avatarMenuTriggerBtn && avatarActionMenu) {
             if (avatarInitials) {
                 avatarInitials.classList.remove('hidden');
             }
-            const dict = profileI18n[currentLanguage] || profileI18n.en;
             showToast(dict.avatarRemoved, false);
         });
     }
@@ -1573,15 +1612,35 @@ if (newTicketForm) {
 
 async function handleAvatarFileSelect(file) {
     if (!file) return;
-    const compressed = await compressImage(file, 250, 0.85);
-    localStorage.setItem('user_avatar', compressed);
-    if (avatarImage) {
-        avatarImage.src = compressed;
-        avatarImage.classList.remove('hidden');
-    }
-    if (avatarInitials) avatarInitials.classList.add('hidden');
     const dict = profileI18n[currentLanguage] || profileI18n.en;
-    showToast(dict.avatarSuccess, false);
+    const compressed = await compressImage(file, 250, 0.85);
+    try {
+        const res = await fetch(resolveApiUrl('/api/profile/update_avatar'), {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            credentials: 'include',
+            body: JSON.stringify({ avatar: compressed })
+        });
+        const data = await res.json();
+        if (!res.ok || data.status !== 'success') {
+            showToast(data.message || dict.errGeneral, true);
+            return;
+        }
+        const finalUrl = data.avatarUrl || compressed;
+        currentUser.avatarUrl = finalUrl;
+        localStorage.removeItem('user_avatar');
+        if (currentUser.userId) {
+            localStorage.setItem(`user_avatar_${currentUser.userId}`, finalUrl);
+        }
+        if (avatarImage) {
+            avatarImage.src = finalUrl;
+            avatarImage.classList.remove('hidden');
+        }
+        if (avatarInitials) avatarInitials.classList.add('hidden');
+        showToast(dict.avatarSuccess, false);
+    } catch (err) {
+        showToast(dict.errConnection, true);
+    }
 }
 
 if (avatarUploadInput) {
@@ -1640,6 +1699,7 @@ if (confirmLogoutBtn) {
         localStorage.removeItem('user_created_at');
         localStorage.removeItem('user_name');
         localStorage.removeItem('user_email');
+        localStorage.removeItem('user_avatar');
         localStorage.removeItem('cache_active_cap');
         localStorage.removeItem('cache_withdrawable_profit');
         localStorage.removeItem('cache_lifetime_profit');

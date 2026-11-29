@@ -347,6 +347,7 @@
   if (!translations[currentLang]) currentLang = 'en';
 
   let activeGenerationTab = null;
+  let activeGenMemberFilter = "ALL";
   let currentFilterGen = "ALL";
   let currentFilterType = "ALL";
 
@@ -434,13 +435,22 @@
     if (genActiveMembersCount) genActiveMembersCount.textContent = activeCount;
     if (genInactiveMembersCount) genInactiveMembersCount.textContent = inactiveCount;
 
+    document.querySelectorAll('#genSummaryFilterBar .gen-summary-item').forEach(card => {
+      card.classList.toggle('active', card.getAttribute('data-member-filter') === activeGenMemberFilter);
+    });
+
     if (!genMembersTableBody) return;
     const t = translations[currentLang] || translations.en;
     const membersList = Array.isArray(data.membersList) ? data.membersList : [];
+    const filteredMembers = membersList.filter(m => {
+      if (activeGenMemberFilter === 'ACTIVE') return Boolean(m.isActive);
+      if (activeGenMemberFilter === 'INACTIVE') return !m.isActive;
+      return true;
+    });
 
     genMembersTableBody.innerHTML = '';
 
-    if (membersList.length === 0) {
+    if (filteredMembers.length === 0) {
       genMembersTableBody.innerHTML = `
         <tr>
           <td colspan="5" style="text-align: center; color: var(--text-secondary); padding: 28px;">
@@ -450,7 +460,7 @@
       return;
     }
 
-    membersList.forEach(m => {
+    filteredMembers.forEach(m => {
       const tr = document.createElement('tr');
       const capVal = Number(m.activeCapital || 0);
       const capClass = m.isActive ? 'text-success' : 'text-muted';
@@ -709,7 +719,27 @@
           if (activeGenerationTab === clickedGen) {
             renderGenerationsTab(null);
           } else {
+            activeGenMemberFilter = 'ALL';
             renderGenerationsTab(clickedGen);
+          }
+        };
+      });
+    }
+
+    const genSummaryFilterBar = document.getElementById('genSummaryFilterBar');
+    if (genSummaryFilterBar) {
+      genSummaryFilterBar.querySelectorAll('.gen-summary-item').forEach(card => {
+        const selectFilter = () => {
+          activeGenMemberFilter = card.getAttribute('data-member-filter') || 'ALL';
+          if (activeGenerationTab) {
+            renderGenerationsTab(activeGenerationTab);
+          }
+        };
+        card.onclick = selectFilter;
+        card.onkeydown = (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            selectFilter();
           }
         };
       });

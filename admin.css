@@ -1853,7 +1853,8 @@ html, body, body.binance-dark {
 }
 
 .stat-card,
-.adm-card {
+.adm-card,
+.depositor-horizontal-card {
     background:
         radial-gradient(circle at 88% 14%, rgba(240, 185, 11, 0.14) 0%, transparent 48%),
         radial-gradient(circle at 12% 88%, rgba(14, 203, 129, 0.09) 0%, transparent 48%),
@@ -1865,4 +1866,176 @@ html, body, body.binance-dark {
         0 0 28px rgba(240, 185, 11, 0.07),
         inset 0 1px 0 rgba(255, 255, 255, 0.07),
         inset 0 -1px 0 rgba(240, 185, 11, 0.12) !important;
+}
+
+.overview-sub-title {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--primary);
+    margin: 4px 0 12px 0;
+    letter-spacing: 0.3px;
+}
+
+.unique-key-cell {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.unique-key-top {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.key-mini-chip {
+    display: inline-block;
+    background: rgba(14, 203, 129, 0.12);
+    border: 1px solid rgba(14, 203, 129, 0.35);
+    color: var(--success);
+    font-family: monospace;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 5px;
+}
+
+.depositors-list-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.depositor-horizontal-card {
+    border: 1px solid rgba(240, 185, 11, 0.22);
+    border-radius: var(--radius-lg);
+    padding: 16px 18px;
+    transition: var(--transition);
+}
+
+.depositor-horizontal-card.has-new-deposit {
+    border: 1.5px solid #0ECB81 !important;
+    box-shadow: 0 0 22px rgba(14, 203, 129, 0.28), inset 0 0 14px rgba(14, 203, 129, 0.08) !important;
+}
+
+.deposit-alert-banner {
+    background: rgba(14, 203, 129, 0.15);
+    border: 1px solid rgba(14, 203, 129, 0.4);
+    color: #0ECB81;
+    font-size: 12.5px;
+    font-weight: 700;
+    padding: 7px 12px;
+    border-radius: var(--radius-md);
+    margin-bottom: 12px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.dep-card-grid {
+    display: grid;
+    grid-template-columns: 1.2fr 1.5fr 1.3fr auto;
+    gap: 16px;
+    align-items: center;
+}
+
+.dep-col-block {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+}
+
+.dep-user-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.dep-username {
+    font-size: 14.5px;
+    color: var(--text-primary);
+}
+
+.dep-meta-line {
+    font-size: 12.5px;
+    color: var(--text-primary);
+    word-break: break-word;
+}
+
+.dep-lbl {
+    color: var(--text-secondary);
+    font-weight: 600;
+}
+
+.dep-addr-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.dep-addr-chip {
+    max-width: 260px;
+    flex: 1;
+}
+
+.dep-totals-row {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    font-size: 12px;
+}
+
+.dep-recent-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-top: 4px;
+}
+
+.dep-recent-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11.5px;
+    flex-wrap: wrap;
+}
+
+.dep-tx-hash {
+    font-family: monospace;
+    color: var(--text-secondary);
+    font-size: 11px;
+}
+
+.dep-col-action {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+}
+
+.btn-deposit-done {
+    min-width: 96px;
+    padding: 9px 16px;
+    font-weight: 700;
+}
+
+@media (max-width: 1024px) {
+    .dep-card-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+@media (max-width: 768px) {
+    .dep-card-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+    .dep-col-action {
+        justify-content: flex-start;
+    }
+    .dep-addr-chip {
+        max-width: 100%;
+    }
 }
