@@ -13,6 +13,7 @@
             var isRtl = (savedLang === 'fa' || savedLang === 'ar');
             document.documentElement.lang = savedLang;
             document.documentElement.dir = isRtl ? 'rtl' : 'ltr';
+            var cu = {}; try { cu = JSON.parse(sessionStorage.getItem("current_user") || localStorage.getItem("current_user") || "{}"); } catch (e) {} var uid = (cu && (cu.userId || cu.id)) || localStorage.getItem("user_id") || sessionStorage.getItem("user_id"); if (!uid) { document.documentElement.style.display = "none"; window.location.replace("index.html"); }
         })();
     </script>
 
@@ -378,6 +379,6 @@
 
     <!-- اتصال کانفیگ مرکزی قبل از اسکریپت داشبورد -->
     <script src="config.js"></script>
-    <script src="home.js?v=hd1"></script>
+    <script src="home.js?v=hd2"></script>
 </body>
 </html>
