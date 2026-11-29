@@ -423,20 +423,45 @@ function showToast(message, isError = false) {
 }
 window.showToast = showToast;
 
-/**
- * دریافت اطلاعات زنده داشبورد متصل به بک‌اند و ذخیره در کش آنی
- */
-async function fetchUserDashboardData() {
+function getStoredUserId() {
     let sessionUser = {};
     try {
         sessionUser = JSON.parse(sessionStorage.getItem('current_user') || localStorage.getItem('current_user') || '{}');
     } catch (e) {
         sessionUser = {};
     }
-    const currentUserId = sessionUser.userId || sessionUser.id || localStorage.getItem('user_id') || sessionStorage.getItem('user_id');
+    return sessionUser.userId || sessionUser.id || localStorage.getItem('user_id') || sessionStorage.getItem('user_id') || '';
+}
+
+function clearLocalAuthAndRedirect() {
+    sessionStorage.clear();
+    localStorage.removeItem('current_user');
+    localStorage.removeItem('user_id');
+    localStorage.removeItem('user_uid');
+    localStorage.removeItem('user_role');
+    localStorage.removeItem('user_ref_code');
+    localStorage.removeItem('user_created_at');
+    localStorage.removeItem('user_name');
+    localStorage.removeItem('user_email');
+    localStorage.removeItem('cache_active_cap');
+    localStorage.removeItem('cache_withdrawable_profit');
+    localStorage.removeItem('cache_lifetime_profit');
+    localStorage.removeItem('cache_unlocked_cap');
+    localStorage.removeItem('cache_days_held');
+    localStorage.removeItem('cache_daily_rate');
+    localStorage.removeItem('cache_today_profit');
+    localStorage.removeItem('cache_is_released');
+    window.location.href = 'index.html';
+}
+
+/**
+ * دریافت اطلاعات زنده داشبورد متصل به بک‌اند و ذخیره در کش آنی
+ */
+async function fetchUserDashboardData() {
+    const currentUserId = getStoredUserId();
 
     if (!currentUserId) {
-        window.location.href = 'index.html';
+        clearLocalAuthAndRedirect();
         return;
     }
 
@@ -450,6 +475,12 @@ async function fetchUserDashboardData() {
             credentials: 'include',
             body: JSON.stringify({ userId: currentUserId })
         });
+
+        if (response.status === 401) {
+            clearLocalAuthAndRedirect();
+            return;
+        }
+
         const result = await response.json();
 
         if (response.ok && (result.success || result.status === 'success')) {
@@ -1035,6 +1066,11 @@ function initPlatformVideo() {
 }
 
 function initHomePage() {
+    if (!getStoredUserId()) {
+        clearLocalAuthAndRedirect();
+        return;
+    }
+
     // ۱. رندر در ثانیه صفر (همان لحظه اول مقادیر واقعی از کش خوانده و روی کارت‌ها درج می‌شوند)
     updateDashboardStats();
     setLanguage(currentLanguage);
@@ -1055,6 +1091,10 @@ if (document.readyState === 'loading') {
 }
 
 window.addEventListener('pageshow', () => {
+    if (!getStoredUserId()) {
+        clearLocalAuthAndRedirect();
+        return;
+    }
     updateDashboardStats();
     setLanguage(currentLanguage);
     fetchUserDashboardData();

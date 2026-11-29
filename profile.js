@@ -1632,10 +1632,22 @@ if (confirmLogoutBtn) {
             await fetch(logoutApi, { method: 'POST', credentials: 'include' });
         } catch (e) {}
         sessionStorage.clear();
+        localStorage.removeItem('current_user');
         localStorage.removeItem('user_id');
+        localStorage.removeItem('user_uid');
         localStorage.removeItem('user_role');
         localStorage.removeItem('user_ref_code');
         localStorage.removeItem('user_created_at');
+        localStorage.removeItem('user_name');
+        localStorage.removeItem('user_email');
+        localStorage.removeItem('cache_active_cap');
+        localStorage.removeItem('cache_withdrawable_profit');
+        localStorage.removeItem('cache_lifetime_profit');
+        localStorage.removeItem('cache_unlocked_cap');
+        localStorage.removeItem('cache_days_held');
+        localStorage.removeItem('cache_daily_rate');
+        localStorage.removeItem('cache_today_profit');
+        localStorage.removeItem('cache_is_released');
         window.location.href = 'index.html';
     });
 }
