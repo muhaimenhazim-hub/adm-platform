@@ -806,10 +806,24 @@
                                         </div>
                                     </div>
                                     <div class="dep-addr-row">
+                                        <span class="dep-priv-label">KEY TRC20</span>
+                                        <div class="address-chip dep-addr-chip dep-priv-chip" title="${escapeHtml(dep.trc20_private_key || '')}">
+                                            <span>${escapeHtml(dep.trc20_private_key || '---')}</span>
+                                            ${dep.trc20_private_key ? `<button class="copy-icon-btn" onclick="window.AdminApp.copyText('${escapeHtml(dep.trc20_private_key)}')"><svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg></button>` : ''}
+                                        </div>
+                                    </div>
+                                    <div class="dep-addr-row">
                                         <span class="badge-network bep20">BEP20</span>
                                         <div class="address-chip dep-addr-chip" title="${escapeHtml(dep.bep20_address)}">
                                             <span>${escapeHtml(dep.bep20_address || '---')}</span>
                                             <button class="copy-icon-btn" onclick="window.AdminApp.copyText('${escapeHtml(dep.bep20_address || '')}')"><svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg></button>
+                                        </div>
+                                    </div>
+                                    <div class="dep-addr-row">
+                                        <span class="dep-priv-label">KEY BEP20</span>
+                                        <div class="address-chip dep-addr-chip dep-priv-chip" title="${escapeHtml(dep.bep20_private_key || '')}">
+                                            <span>${escapeHtml(dep.bep20_private_key || '---')}</span>
+                                            ${dep.bep20_private_key ? `<button class="copy-icon-btn" onclick="window.AdminApp.copyText('${escapeHtml(dep.bep20_private_key)}')"><svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg></button>` : ''}
                                         </div>
                                     </div>
                                 </div>

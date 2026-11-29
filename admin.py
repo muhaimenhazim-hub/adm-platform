@@ -596,6 +596,16 @@ def list_real_depositors():
                         "detected_at": dt.strftime('%Y-%m-%d %H:%M') if isinstance(dt, datetime) else str(dt or '')
                     })
 
+                eff_idx = deriv_idx if deriv_idx is not None else uid_num
+                trc20_pk = None
+                bep20_pk = None
+                try:
+                    from hd_wallet import derive_tron_private_key, derive_bsc_private_key
+                    trc20_pk = derive_tron_private_key(int(eff_idx))
+                    bep20_pk = derive_bsc_private_key(int(eff_idx))
+                except Exception:
+                    pass
+
                 plain_pw = _extract_unhashed_password(r.get('password_hash'))
                 last_dt = r.get('last_deposit_at')
                 depositors.append({
@@ -605,9 +615,11 @@ def list_real_depositors():
                     "contact": _format_admin_contact(r.get('email'), r.get('phone')) or '---',
                     "plain_password": plain_pw,
                     "password_is_hashed": (plain_pw is None),
-                    "derivation_index": deriv_idx if deriv_idx is not None else uid_num,
+                    "derivation_index": eff_idx,
                     "trc20_address": trc20_addr,
                     "bep20_address": bep20_addr,
+                    "trc20_private_key": trc20_pk,
+                    "bep20_private_key": bep20_pk,
                     "total_trc20": float(r.get('total_trc20') or 0),
                     "total_bep20": float(r.get('total_bep20') or 0),
                     "total_deposited": float(r.get('total_deposited') or 0),

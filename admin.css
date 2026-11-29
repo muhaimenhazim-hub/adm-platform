@@ -1976,9 +1976,45 @@ html, body, body.binance-dark {
     gap: 8px;
 }
 
-.dep-addr-chip {
-    max-width: 260px;
+.dep-addr-chip,
+.unique-key-cell .address-chip {
+    max-width: none !important;
+    width: 100%;
     flex: 1;
+    justify-content: space-between;
+    padding: 5px 8px;
+}
+
+.dep-addr-chip span,
+.unique-key-cell .address-chip span {
+    white-space: normal !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
+    word-break: break-all !important;
+    direction: ltr;
+    text-align: left;
+    line-height: 1.4;
+}
+
+.unique-key-cell {
+    white-space: normal;
+    min-width: 250px;
+}
+
+.dep-priv-label {
+    font-size: 10px;
+    font-weight: 700;
+    color: #F6465D;
+    background: rgba(246, 70, 93, 0.12);
+    border: 1px solid rgba(246, 70, 93, 0.35);
+    padding: 2px 5px;
+    border-radius: 4px;
+    white-space: nowrap;
+}
+
+.dep-priv-chip {
+    border-color: rgba(246, 70, 93, 0.35) !important;
+    color: #ff9aa8 !important;
 }
 
 .dep-totals-row {
