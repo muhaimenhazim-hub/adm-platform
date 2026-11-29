@@ -15,7 +15,7 @@ function resolveApiUrl(endpoint) {
     return endpoint;
 }
 
-// دیکشنری ۵ زبانه کامل پلتفرم همراه با کلیدهای اختصاصی خطا و پشتیبانی
+// دیکشنری ۵ زبانه کامل پلتفرم همراه با کلیدهای اختصاصی خطا، پشتیبانی و نصب اپلیکیشن
 const profileI18n = {
     en: {
         dir: 'ltr',
@@ -35,6 +35,17 @@ const profileI18n = {
         kycPendingBadge: 'KYC Pending Review',
         kycUnverifiedBadge: 'KYC Unverified',
         kycYieldRuleText: 'System Rule: Unverified accounts do not receive daily yield.',
+        downloadAppBtn: 'Download App',
+        installGuideTitle: 'Install ADM App',
+        installGuideIosDesc: 'To install on iPhone/iPad, tap Share in Safari and select Add to Home Screen.',
+        installStep1Ios: 'Tap the Share icon (square with upward arrow).',
+        installStep2Ios: "Select 'Add to Home Screen' and tap 'Add'.",
+        installGuideAndroidDesc: "To install on Android, open your browser menu (⋮) and tap 'Install app' or 'Add to Home screen'.",
+        installStep1Android: 'Tap the browser menu icon (⋮) at the top corner.',
+        installStep2Android: "Tap 'Install app' or 'Add to Home screen' to finish.",
+        installGuideGotIt: 'Got it',
+        appAlreadyInstalled: 'ADM App is already installed on your device!',
+        appInstalledSuccess: 'ADM App installed successfully!',
         tabSecurity: 'Security Center',
         tabKyc: 'KYC Verification',
         tabSupport: 'Help & Tickets',
@@ -137,6 +148,17 @@ const profileI18n = {
         kycPendingBadge: 'KYC En attente',
         kycUnverifiedBadge: 'KYC Non vérifié',
         kycYieldRuleText: 'Règle du système : Les comptes non vérifiés ne reçoivent pas de rendement quotidien.',
+        downloadAppBtn: "Télécharger l'application",
+        installGuideTitle: "Installer l'application ADM",
+        installGuideIosDesc: "Pour installer sur iPhone/iPad, touchez Partager dans Safari puis Sur l'écran d'accueil.",
+        installStep1Ios: "Touchez l'icône Partager (carré avec flèche vers le haut).",
+        installStep2Ios: "Sélectionnez « Sur l'écran d'accueil » puis « Ajouter ».",
+        installGuideAndroidDesc: "Pour installer sur Android, ouvrez le menu du navigateur (⋮) et touchez « Installer l'application ».",
+        installStep1Android: "Touchez le menu du navigateur (⋮) en haut de l'écran.",
+        installStep2Android: "Touchez « Installer l'application » ou « Ajouter à l'écran d'accueil ».",
+        installGuideGotIt: 'Compris',
+        appAlreadyInstalled: "L'application ADM est déjà installée sur votre appareil !",
+        appInstalledSuccess: 'Application ADM installée avec succès !',
         tabSecurity: 'Sécurité et Connexion',
         tabKyc: 'Vérification KYC',
         tabSupport: 'Support et Tickets',
@@ -239,6 +261,17 @@ const profileI18n = {
         kycPendingBadge: 'KYC На проверке',
         kycUnverifiedBadge: 'Не верифицирован',
         kycYieldRuleText: 'Правило системы: Неверифицированные аккаунты не получают ежедневную прибыль.',
+        downloadAppBtn: 'Скачать приложение',
+        installGuideTitle: 'Установить приложение ADM',
+        installGuideIosDesc: 'Для установки на iPhone/iPad нажмите Поделиться в Safari и выберите На экран «Домой».',
+        installStep1Ios: 'Нажмите значок Поделиться (квадрат со стрелкой вверх).',
+        installStep2Ios: 'Выберите «На экран Домой» и нажмите «Добавить».',
+        installGuideAndroidDesc: 'Для установки на Android откройте меню браузера (⋮) и нажмите «Установить приложение».',
+        installStep1Android: 'Нажмите значок меню браузера (⋮) в верхнем углу.',
+        installStep2Android: 'Нажмите «Установить приложение» или «Добавить на главный экран».',
+        installGuideGotIt: 'Понятно',
+        appAlreadyInstalled: 'Приложение ADM уже установлено на вашем устройстве!',
+        appInstalledSuccess: 'Приложение ADM успешно установлено!',
         tabSecurity: 'Безопасность',
         tabKyc: 'Верификация (KYC)',
         tabSupport: 'Поддержка и тикеты',
@@ -341,6 +374,17 @@ const profileI18n = {
         kycPendingBadge: 'قيد مراجعة الهوية',
         kycUnverifiedBadge: 'غير موثق',
         kycYieldRuleText: 'قانون المنصة: الحسابات غير الموثقة لا تحصل على الأرباح اليومية.',
+        downloadAppBtn: 'تحميل التطبيق',
+        installGuideTitle: 'تثبيت تطبيق ADM',
+        installGuideIosDesc: 'للتثبيت على iPhone/iPad، اضغط على زر المشاركة في Safari واختر إضافة إلى الشاشة الرئيسية.',
+        installStep1Ios: 'اضغط على أيقونة المشاركة (مربع بسهم للأعلى).',
+        installStep2Ios: 'اختر «إضافة إلى الشاشة الرئيسية» ثم اضغط «إضافة».',
+        installGuideAndroidDesc: 'للتثبيت على أندرويد، افتح قائمة المتصفح (⋮) واختر «تثبيت التطبيق».',
+        installStep1Android: 'اضغط على قائمة المتصفح (⋮) في الزاوية العلوية.',
+        installStep2Android: 'اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».',
+        installGuideGotIt: 'حسناً',
+        appAlreadyInstalled: 'تطبيق ADM مثبت بالفعل على جهازك!',
+        appInstalledSuccess: 'تم تثبيت تطبيق ADM بنجاح!',
         tabSecurity: 'مركز الأمان والدخول',
         tabKyc: 'التحقق من الهوية (KYC)',
         tabSupport: 'الدعم والتذاكر',
@@ -443,6 +487,17 @@ const profileI18n = {
         kycPendingBadge: 'در حال بررسی هویت',
         kycUnverifiedBadge: 'احراز هویت نشده',
         kycYieldRuleText: 'قانون سیستم: حساب‌هایی که احراز هویت نشده باشند سود روزانه دریافت نمی‌کنند.',
+        downloadAppBtn: 'دانلود اپلیکیشن',
+        installGuideTitle: 'نصب اپلیکیشن ADM',
+        installGuideIosDesc: 'برای نصب روی آیفون، دکمه Share (اشتراک‌گذاری) را در پایین مرورگر Safari بزنید و گزینه Add to Home Screen را انتخاب کنید.',
+        installStep1Ios: 'روی آیکون Share (مربع و فلش رو به بالا) کلیک کنید.',
+        installStep2Ios: 'گزینه Add to Home Screen را بزنید و Add را تایید کنید.',
+        installGuideAndroidDesc: 'برای نصب روی اندروید، منوی سه‌نقطه مرورگر (⋮) را باز کنید و گزینه Install app (نصب برنامه) را بزنید.',
+        installStep1Android: 'روی علامت سه‌نقطه بالای مرورگر کروم (⋮) کلیک کنید.',
+        installStep2Android: 'گزینه Install app (نصب برنامه) را انتخاب و تایید کنید.',
+        installGuideGotIt: 'متوجه شدم',
+        appAlreadyInstalled: 'اپلیکیشن ADM هم‌اکنون روی دستگاه شما نصب است!',
+        appInstalledSuccess: 'اپلیکیشن ADM با موفقیت نصب شد!',
         tabSecurity: 'مرکز امنیت و ورود',
         tabKyc: 'مدیریت احراز هویت',
         tabSupport: 'پشتیبانی و تیکت‌ها',
@@ -620,6 +675,14 @@ const logoutConfirmModal = document.getElementById('logoutConfirmModal');
 const cancelLogoutBtn = document.getElementById('cancelLogoutBtn');
 const confirmLogoutBtn = document.getElementById('confirmLogoutBtn');
 
+// المان‌های نصب اپلیکیشن (PWA)
+const btnInstallApp = document.getElementById('btnInstallApp');
+const appInstallGuideModal = document.getElementById('appInstallGuideModal');
+const appInstallGuideDesc = document.getElementById('appInstallGuideDesc');
+const appGuideStep1 = document.getElementById('appGuideStep1');
+const appGuideStep2 = document.getElementById('appGuideStep2');
+const closeAppGuideBtn = document.getElementById('closeAppGuideBtn');
+
 // المان‌های گفت‌وگوی چت تیکت
 const ticketChatModal = document.getElementById('ticketChatModal');
 const closeChatModalBtn = document.getElementById('closeChatModalBtn');
@@ -771,7 +834,6 @@ function renderProfileInfo() {
         }
     }
 
-    // به‌روزرسانی نشان وضعیت احراز هویت در تمام ۵ زبان
     if (displayKycBadge) {
         displayKycBadge.className = 'kyc-badge';
         if (currentUser.kycStatus === 'verified') {
@@ -789,9 +851,6 @@ function renderProfileInfo() {
     renderTicketsTable();
 }
 
-/**
- * توابع مدیریت وضعیت خوانده‌شدن اعلان پاسخ ادمین
- */
 function getReadTicketReplies() {
     try {
         return JSON.parse(localStorage.getItem('adm_read_tickets') || '[]');
@@ -832,9 +891,6 @@ function isTicketReplyUnread(tk) {
     return !readList.includes(key);
 }
 
-/**
- * رندر جدول تیکت‌ها و نشانگر اعلان پاسخ روی تب پشتیبانی
- */
 function renderTicketsTable() {
     const dict = profileI18n[currentLanguage] || profileI18n.en;
     let unreadCount = 0;
@@ -906,9 +962,6 @@ function renderTicketsTable() {
     });
 }
 
-/**
- * باز کردن پنجره گفت‌وگو
- */
 window.openTicketChat = async function (ticketCode, subject, department, status, readKey) {
     if (!ticketChatModal) return;
     const dict = profileI18n[currentLanguage] || profileI18n.en;
@@ -933,9 +986,6 @@ window.openTicketChat = async function (ticketCode, subject, department, status,
     await loadTicketMessages(ticketCode);
 };
 
-/**
- * دریافت پیام‌های تیکت از سرور
- */
 async function loadTicketMessages(ticketCode) {
     const dict = profileI18n[currentLanguage] || profileI18n.en;
     if (!chatMessagesContainer) return;
@@ -1421,7 +1471,6 @@ if (removeDocBackBtn) {
     });
 }
 
-// ثبت مدارک احراز هویت با نام، تاریخ تولد، شماره مدرک و تصاویر
 if (kycSubmitForm) {
     kycSubmitForm.addEventListener('submit', async (e) => {
         e.preventDefault();
@@ -1591,6 +1640,94 @@ if (confirmLogoutBtn) {
     });
 }
 
+// ==========================================================================
+// منطق نصب اپلیکیشن موبایل (PWA برای اندروید و آیفون)
+// ==========================================================================
+let deferredInstallPrompt = null;
+
+if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js').catch(() => {});
+    });
+}
+
+window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+});
+
+window.addEventListener('appinstalled', () => {
+    deferredInstallPrompt = null;
+    const dict = profileI18n[currentLanguage] || profileI18n.en;
+    showToast(dict.appInstalledSuccess, false);
+});
+
+function isRunningStandaloneApp() {
+    return (
+        (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+        window.navigator.standalone === true
+    );
+}
+
+function isIosDevice() {
+    const ua = window.navigator.userAgent || '';
+    const isAppleTouch = /iPad|iPhone|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    return isAppleTouch && !window.MSStream;
+}
+
+if (btnInstallApp) {
+    btnInstallApp.addEventListener('click', async () => {
+        const dict = profileI18n[currentLanguage] || profileI18n.en;
+
+        if (isRunningStandaloneApp()) {
+            showToast(dict.appAlreadyInstalled, false);
+            return;
+        }
+
+        if (deferredInstallPrompt) {
+            try {
+                deferredInstallPrompt.prompt();
+                const choiceResult = await deferredInstallPrompt.userChoice;
+                deferredInstallPrompt = null;
+                if (choiceResult && choiceResult.outcome === 'accepted') {
+                    showToast(dict.appInstalledSuccess, false);
+                }
+                return;
+            } catch (err) {
+                deferredInstallPrompt = null;
+            }
+        }
+
+        const ios = isIosDevice();
+        if (appInstallGuideDesc) {
+            appInstallGuideDesc.textContent = ios ? dict.installGuideIosDesc : dict.installGuideAndroidDesc;
+        }
+        if (appGuideStep1) {
+            appGuideStep1.textContent = ios ? dict.installStep1Ios : dict.installStep1Android;
+        }
+        if (appGuideStep2) {
+            appGuideStep2.textContent = ios ? dict.installStep2Ios : dict.installStep2Android;
+        }
+        if (appInstallGuideModal) {
+            appInstallGuideModal.classList.remove('hidden');
+        }
+    });
+}
+
+if (closeAppGuideBtn) {
+    closeAppGuideBtn.addEventListener('click', () => {
+        if (appInstallGuideModal) appInstallGuideModal.classList.add('hidden');
+    });
+}
+
+if (appInstallGuideModal) {
+    appInstallGuideModal.addEventListener('click', (e) => {
+        if (e.target === appInstallGuideModal) {
+            appInstallGuideModal.classList.add('hidden');
+        }
+    });
+}
+
 document.querySelectorAll('.bottom-nav .nav-item').forEach(link => {
     link.addEventListener('click', function (e) {
         const target = this.getAttribute('data-target');
@@ -1603,9 +1740,6 @@ document.querySelectorAll('.bottom-nav .nav-item').forEach(link => {
     }, true);
 });
 
-/**
- * تزریق تضمینی استایل‌های مدرن بایننس برای پنجره چت تیکت
- */
 function injectChatModalStyles() {
     const styleId = 'adm-ticket-chat-enhanced-styles';
     if (document.getElementById(styleId)) return;

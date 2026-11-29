@@ -338,7 +338,7 @@ input, select, textarea {
 }
 
 /* ==========================================================================
-   بخش ۱: کارت هویت و مشخصات کاربر (بزرگ‌تر رو به پایین، انحنا و افکت جذاب)
+   بخش ۱: کارت هویت و مشخصات کاربر
    ========================================================================== */
 .pro-card-enhanced {
     background:
@@ -586,7 +586,6 @@ input, select, textarea {
     stroke: #FF5C6C;
 }
 
-/* سه معلومات کاربر در سه ردیف افقی مجزا و بدون هیچ کادر یا قالب اضافی */
 .user-meta-grid {
     display: flex;
     flex-direction: column;
@@ -650,7 +649,7 @@ input, select, textarea {
 }
 
 /* ==========================================================================
-   بخش ۲: تب‌های ناوبری تنظیمات (انحنا، پدینگ و افکت جذاب)
+   بخش ۲: تب‌های ناوبری تنظیمات
    ========================================================================== */
 .profile-tabs-nav {
     display: grid;
@@ -711,7 +710,6 @@ input, select, textarea {
     box-shadow: 0 6px 18px rgba(0, 0, 0, 0.38);
 }
 
-/* نشانگر اعلان پاسخ جدید ادمین روی تب پشتیبانی */
 .tab-notif-badge {
     display: inline-flex;
     align-items: center;
@@ -883,7 +881,6 @@ input[type="date"].binance-form-input {
     height: 16px;
 }
 
-/* سنجش قدرت رمز عبور */
 .strength-meter-wrap {
     margin-top: 6px;
 }
@@ -1182,7 +1179,6 @@ input[type="date"].binance-form-input {
     z-index: 2;
 }
 
-/* دکمه ضربدر لغو / حذف عکس اضافه‌شده در بخش احراز هویت */
 .remove-doc-img-btn {
     position: absolute;
     top: 8px;
@@ -1310,7 +1306,7 @@ input[type="date"].binance-form-input {
     color: var(--brand-yellow);
     font-weight: 500;
     margin-top: 16px;
-    margin-bottom: 26px;
+    margin-bottom: 20px;
     line-height: 1.55;
 }
 
@@ -1319,6 +1315,167 @@ input[type="date"].binance-form-input {
     height: 20px;
     stroke: var(--brand-yellow);
     flex-shrink: 0;
+}
+
+/* ================= کادر افقی زیبای دانلود اپلیکیشن (بالاتر از دکمه خروج) ================= */
+.app-download-card {
+    border: 1px solid rgba(240, 185, 11, 0.32);
+    border-radius: 18px;
+    margin-bottom: 22px;
+    overflow: hidden;
+    position: relative;
+    transition: var(--transition-fast);
+}
+
+.app-download-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 24px;
+    right: 24px;
+    height: 1.5px;
+    background: linear-gradient(90deg, transparent, var(--brand-yellow), rgba(14, 203, 129, 0.75), transparent);
+    pointer-events: none;
+}
+
+.app-download-card:hover {
+    border-color: rgba(240, 185, 11, 0.65);
+    transform: translateY(-1px);
+}
+
+.btn-download-app {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 13px 18px;
+    background: transparent;
+    color: var(--text-primary);
+    cursor: pointer;
+}
+
+.app-dl-left {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    overflow: hidden;
+    flex-shrink: 0;
+    border: 1.5px solid rgba(240, 185, 11, 0.45);
+    background: #0B0E11;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.app-dl-icon {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.app-dl-center {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    min-width: 0;
+}
+
+.app-dl-text {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--brand-yellow);
+    letter-spacing: 0.25px;
+    white-space: nowrap;
+}
+
+.app-dl-right {
+    width: 40px;
+    height: 40px;
+    border-radius: 11px;
+    background: linear-gradient(135deg, #FCD535 0%, #F0B90B 100%);
+    color: #0B0E11;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-shadow: 0 4px 14px rgba(240, 185, 11, 0.35);
+    transition: var(--transition-fast);
+}
+
+.app-dl-right svg {
+    width: 20px;
+    height: 20px;
+    stroke: #0B0E11;
+}
+
+.btn-download-app:hover .app-dl-right {
+    background: var(--brand-yellow-hover);
+    transform: scale(1.06);
+}
+
+/* مودال راهنمای نصب اپلیکیشن (آیفون / راهنمای دستی) */
+.app-guide-icon-wrap {
+    width: 66px;
+    height: 66px;
+    border-radius: 16px;
+    overflow: hidden;
+    border: 2px solid rgba(240, 185, 11, 0.45);
+    box-shadow: 0 6px 20px rgba(240, 185, 11, 0.28);
+    margin-bottom: 4px;
+    background: #0B0E11;
+}
+
+.app-guide-logo {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.app-guide-steps {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    text-align: start;
+    margin-bottom: 8px;
+}
+
+.app-guide-step {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--input-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 12.5px;
+    color: var(--text-primary);
+    line-height: 1.5;
+}
+
+.step-num {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--brand-yellow);
+    color: #0B0E11;
+    font-weight: 800;
+    font-size: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.app-guide-close-btn {
+    width: 100%;
+    margin-top: 4px;
 }
 
 /* ================= دکمه خروج قرمز خالص و استاندارد جهانی ================= */
@@ -1557,7 +1714,6 @@ input[type="date"].binance-form-input {
         padding: 3px 9px;
     }
 
-    /* نمایش سه ردیف افقی مجزا و خوانا در موبایل بدون کادر */
     .user-meta-grid {
         gap: 9px;
     }
@@ -1579,7 +1735,6 @@ input[type="date"].binance-form-input {
         height: 14px;
     }
 
-    /* کادر تب‌های سه‌گانه با افکت، پدینگ و انحنای جذاب در موبایل */
     .profile-tabs-nav {
         grid-template-columns: repeat(3, minmax(0, 1fr));
         gap: 7px;
@@ -1641,6 +1796,24 @@ input[type="date"].binance-form-input {
         gap: 10px;
     }
 
+    .btn-download-app {
+        padding: 12px 14px;
+    }
+
+    .app-dl-left {
+        width: 40px;
+        height: 40px;
+    }
+
+    .app-dl-text {
+        font-size: 14px;
+    }
+
+    .app-dl-right {
+        width: 36px;
+        height: 36px;
+    }
+
     .btn-logout {
         width: 100%;
         padding: 12px;
@@ -1661,7 +1834,8 @@ html, body, body.binance-dark {
 .profile-tabs-nav,
 .settings-card,
 .session-item,
-.logout-modal-card {
+.logout-modal-card,
+.app-download-card {
     background:
         radial-gradient(circle at 88% 14%, rgba(240, 185, 11, 0.14) 0%, transparent 48%),
         radial-gradient(circle at 12% 88%, rgba(14, 203, 129, 0.09) 0%, transparent 48%),

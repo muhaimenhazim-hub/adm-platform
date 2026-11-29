@@ -5,6 +5,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Platform - Profile &amp; Security</title>
 
+    <!-- تنظیمات اپلیکیشن موبایل (PWA برای اندروید و آیفون) -->
+    <meta name="theme-color" content="#0B0E11">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="ADM Pro">
+    <link rel="manifest" href="/manifest.json">
+    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+    <link rel="apple-touch-icon" href="/icon-192.png">
+
     <!-- تنظیم فوری زبان و جهت صفحه در ثانیه صفر جهت حذف کامل پرش زبانی -->
     <script>
         (function () {
@@ -15,7 +25,7 @@
         })();
     </script>
 
-    <link rel="stylesheet" href="profile.css?v=aura1">
+    <link rel="stylesheet" href="profile.css?v=pwa1">
     <!-- فونت‌های استاندارد بین‌المللی بایننس -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -471,6 +481,25 @@
                 <span data-i18n="kycYieldRuleText">قانون سیستم: حساب‌هایی که احراز هویت نشده باشند سود روزانه دریافت نمی‌کنند.</span>
             </div>
 
+            <!-- ================= کادر افقی زیبای دانلود اپلیکیشن (بالاتر از دکمه خروج) ================= -->
+            <div class="app-download-card" id="appDownloadCard">
+                <button type="button" class="btn-download-app" id="btnInstallApp">
+                    <span class="app-dl-left">
+                        <img src="/icon-192.png" alt="ADM App" class="app-dl-icon" onerror="this.src='photo_2026-11-29_13-41-32.jpg'">
+                    </span>
+                    <span class="app-dl-center">
+                        <span class="app-dl-text" data-i18n="downloadAppBtn">دانلود اپلیکیشن</span>
+                    </span>
+                    <span class="app-dl-right">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                            <polyline points="7 10 12 15 17 10"></polyline>
+                            <line x1="12" y1="15" x2="12" y2="3"></line>
+                        </svg>
+                    </span>
+                </button>
+            </div>
+
             <!-- ================= دکمه خروج ================= -->
             <div class="logout-action-area">
                 <button type="button" class="btn-logout" id="directLogoutBtn">
@@ -548,6 +577,28 @@
         </div>
     </div>
 
+    <!-- ================= مودال راهنمای نصب اپلیکیشن (برای آیفون / راهنمای دستی) ================= -->
+    <div id="appInstallGuideModal" class="chat-modal-overlay hidden">
+        <div class="logout-modal-card app-guide-modal-card">
+            <div class="app-guide-icon-wrap">
+                <img src="/icon-192.png" alt="ADM App" class="app-guide-logo" onerror="this.src='photo_2026-11-29_13-41-32.jpg'">
+            </div>
+            <h3 class="logout-modal-title" data-i18n="installGuideTitle">نصب اپلیکیشن ADM</h3>
+            <p class="logout-modal-desc" id="appInstallGuideDesc" data-i18n="installGuideIosDesc">برای نصب روی آیفون، دکمه Share (اشتراک‌گذاری) را در پایین مرورگر Safari بزنید و گزینه Add to Home Screen را انتخاب کنید.</p>
+            <div class="app-guide-steps">
+                <div class="app-guide-step">
+                    <span class="step-num">1</span>
+                    <span id="appGuideStep1" data-i18n="installStep1Ios">روی آیکون Share (مربع و فلش رو به بالا) کلیک کنید.</span>
+                </div>
+                <div class="app-guide-step">
+                    <span class="step-num">2</span>
+                    <span id="appGuideStep2" data-i18n="installStep2Ios">گزینه Add to Home Screen را بزنید و Add را تایید کنید.</span>
+                </div>
+            </div>
+            <button type="button" class="btn-primary-binance app-guide-close-btn" id="closeAppGuideBtn" data-i18n="installGuideGotIt">متوجه شدم</button>
+        </div>
+    </div>
+
     <!-- ================= نوار ناوبری ۵ گزینه‌ای پایین صفحه (Sticky Bottom Nav) ================= -->
     <nav class="bottom-nav">
         <a href="home.html" class="nav-item" data-target="home">
@@ -608,6 +659,6 @@
 
     <!-- بارگذاری کانفیگ مرکزی قبل از اسکریپت پروفایل -->
     <script src="config.js"></script>
-    <script src="profile.js"></script>
+    <script src="profile.js?v=pwa1"></script>
 </body>
 </html>
