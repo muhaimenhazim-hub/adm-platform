@@ -1,17 +1,34 @@
+# -*- coding: utf-8 -*-
 """
-اسکریپت راه‌اندازی خودکار دیتابیس ابری Aiven برای پلتفرم ADM
-شامل: ۱۰ جدول، ۳ پروسیجر مالی، ۵ تریگر هوشمند و داده‌های اولیه
+اسکریپت راه‌اندازی و به‌روزرسانی خودکار دیتابیس MySQL برای پلتفرم ADM
+شامل: ۱۴ جدول، بررسی امن ستون‌های تکمیلی، ۳ پروسیجر مالی اتمی و ۵ تریگر هوشمند
 """
 import pymysql
 from config import DB_CONFIG
 
+
+def ensure_column(cursor, db_name, table_name, column_name, column_def):
+    cursor.execute(
+        """
+        SELECT COUNT(*) AS cnt
+        FROM INFORMATION_SCHEMA.COLUMNS
+        WHERE TABLE_SCHEMA = %s AND TABLE_NAME = %s AND COLUMN_NAME = %s
+        """,
+        (db_name, table_name, column_name),
+    )
+    row = cursor.fetchone()
+    cnt = row["cnt"] if isinstance(row, dict) else row[0]
+    if cnt == 0:
+        cursor.execute(f"ALTER TABLE `{table_name}` ADD COLUMN `{column_name}` {column_def}")
+
+
 def setup_database():
-    print("⏳ در حال برقراری ارتباط امن SSL با سرور دیتابیس Aiven...")
+    print("⏳ در حال برقراری ارتباط با دیتابیس MySQL...")
     conn = pymysql.connect(**DB_CONFIG, autocommit=True)
     cursor = conn.cursor()
-    print("✅ اتصال امن به سرور ابری با موفقیت برقرار شد!")
+    db_name = DB_CONFIG["database"]
+    print("✅ اتصال به دیتابیس با موفقیت برقرار شد!")
 
-    # ۱. ساخت ۱۰ جدول اصلی
     tables = [
         """
         CREATE TABLE IF NOT EXISTS `users` (
@@ -62,10 +79,28 @@ def setup_database():
           `yield_date` date NOT NULL,
           `rate_percent` decimal(6,4) NOT NULL,
           `is_distributed` tinyint(1) DEFAULT 0,
+          `is_matured` tinyint(1) DEFAULT 0,
           `distributed_at` datetime DEFAULT NULL,
           `created_at` datetime DEFAULT CURRENT_TIMESTAMP,
           PRIMARY KEY (`id`),
           UNIQUE KEY `uq_yield_date` (`yield_date`)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+        """,
+        """
+        CREATE TABLE IF NOT EXISTS `user_daily_yields` (
+          `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT,
+          `user_id` bigint(20) UNSIGNED NOT NULL,
+          `yield_date` date NOT NULL,
+          `eligible_capital` decimal(18,4) NOT NULL DEFAULT 0.0000,
+          `rate_percent` decimal(6,4) NOT NULL DEFAULT 0.0000,
+          `profit_amount` decimal(18,4) NOT NULL DEFAULT 0.0000,
+          `is_matured` tinyint(1) DEFAULT 0,
+          `matured_at` datetime DEFAULT NULL,
+          `created_at` datetime DEFAULT CURRENT_TIMESTAMP,
+          PRIMARY KEY (`id`),
+          UNIQUE KEY `uq_user_yield_date` (`user_id`,`yield_date`),
+          KEY `idx_udy_matured` (`is_matured`,`yield_date`),
+          CONSTRAINT `fk_udy_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
         """,
         """
@@ -90,6 +125,10 @@ def setup_database():
           `user_id` bigint(20) UNSIGNED NOT NULL,
           `doc_type` varchar(50) NOT NULL,
           `doc_number` varchar(100) NOT NULL,
+          `full_name` varchar(150) DEFAULT NULL,
+          `birth_date` date DEFAULT NULL,
+          `front_image` longtext DEFAULT NULL,
+          `back_image` longtext DEFAULT NULL,
           `front_image_path` varchar(255) DEFAULT '/assets/kyc/default_front.jpg',
           `back_image_path` varchar(255) DEFAULT NULL,
           `status` enum('pending','verified','rejected') DEFAULT 'pending',
@@ -122,12 +161,14 @@ def setup_database():
           `commission_amount` decimal(18,4) DEFAULT 0.0000,
           `amount` decimal(18,4) DEFAULT 0.0000,
           `is_capped` tinyint(1) DEFAULT 0,
+          `is_matured` tinyint(1) DEFAULT 0,
           `created_at` datetime DEFAULT CURRENT_TIMESTAMP,
           PRIMARY KEY (`id`),
           KEY `idx_rc_leader` (`leader_id`),
           KEY `idx_rc_downline` (`downline_user_id`),
           KEY `idx_rc_member` (`member_id`),
           KEY `idx_rc_user` (`user_id`),
+          KEY `idx_rc_matured` (`is_matured`,`created_at`),
           CONSTRAINT `fk_rc_leader` FOREIGN KEY (`leader_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
         """,
@@ -207,54 +248,109 @@ def setup_database():
           KEY `idx_session_user` (`user_id`),
           CONSTRAINT `fk_us_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+        """,
+        """
+        CREATE TABLE IF NOT EXISTS `user_wallets` (
+          `user_id` bigint(20) UNSIGNED NOT NULL,
+          `derivation_index` int(10) UNSIGNED NOT NULL,
+          `trc20_address` varchar(100) NOT NULL,
+          `bep20_address` varchar(100) NOT NULL,
+          `created_at` datetime DEFAULT CURRENT_TIMESTAMP,
+          PRIMARY KEY (`user_id`),
+          UNIQUE KEY `uq_uw_index` (`derivation_index`),
+          CONSTRAINT `fk_uw_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+        """,
+        """
+        CREATE TABLE IF NOT EXISTS `blockchain_deposits` (
+          `id` bigint(20) UNSIGNED NOT NULL AUTO_INCREMENT,
+          `user_id` bigint(20) UNSIGNED NOT NULL,
+          `network` varchar(20) NOT NULL,
+          `to_address` varchar(100) NOT NULL,
+          `from_address` varchar(100) DEFAULT NULL,
+          `tx_hash` varchar(120) NOT NULL,
+          `block_number` bigint(20) UNSIGNED DEFAULT 0,
+          `amount` decimal(18,6) NOT NULL,
+          `status` varchar(20) DEFAULT 'credited',
+          `is_swept` tinyint(1) DEFAULT 0,
+          `sweep_tx_hash` varchar(120) DEFAULT NULL,
+          `detected_at` datetime DEFAULT CURRENT_TIMESTAMP,
+          PRIMARY KEY (`id`),
+          UNIQUE KEY `uq_network_tx` (`network`,`tx_hash`),
+          KEY `idx_bd_user` (`user_id`),
+          CONSTRAINT `fk_bd_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+        """,
+        """
+        CREATE TABLE IF NOT EXISTS `blockchain_sync_state` (
+          `network` varchar(20) NOT NULL,
+          `last_block` bigint(20) UNSIGNED DEFAULT 0,
+          `last_timestamp_ms` bigint(20) UNSIGNED DEFAULT 0,
+          `updated_at` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+          PRIMARY KEY (`network`)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
         """
     ]
 
     for sql in tables:
         cursor.execute(sql)
-    print("✅ تمام ۱۰ جدول اصلی با موفقیت ساخته شدند.")
+    print("✅ تمام ۱۴ جدول دیتابیس بررسی و ساخته شدند.")
 
-    # ۲. ثبت داده‌های اولیه
-    cursor.execute("""
-    INSERT INTO `users` (`id`, `uid`, `username`, `email`, `phone`, `password_hash`, `role`, `avatar_url`, `referred_by`, `referral_code`, `kyc_status`, `two_fa_enabled`, `two_fa_secret`, `status`, `created_at`, `updated_at`) VALUES
-    (1, '49949318', '0000', 'abca1994000@gmail.com', NULL, 'scrypt:32768:8:1$3rTjGiZ3REtfJ9LP$53e3caf9205a008c4661cfe7139b5d56a0c34fce62adb8da522e6c5765050d66f139fcf7e808a345690f73cfb479659f48acd9d1104d4710004e5cb1e34803ff', 'admin', '/assets/avatars/default.png', NULL, 'ADM2026', 'verified', 0, NULL, 'active', '2026-09-27 12:20:22', '2026-09-27 12:20:22'),
-    (2, '57497305', 'aaa', 'aaa@gmail.com', NULL, 'scrypt:32768:8:1$8wJoNoT7L52F32s6$8f2a9ea5706dea301581710df61d25325b6d9334b89941a65d38adeaebc0b2e10e17800be7c05fbef6a6ae390ffcf8d3b43b9d3492ec0c32b411f15a4d9da4dc', 'user', '/assets/avatars/default.png', 'ADM2026', 'TH3B32EE', 'verified', 0, NULL, 'active', '2026-09-27 12:20:22', '2026-09-27 12:20:22')
-    ON DUPLICATE KEY UPDATE updated_at = NOW();
-    """)
-    cursor.execute("""
-    INSERT INTO `user_balances` (`user_id`, `active_capital`, `locked_principal`, `unlocked_principal`, `withdrawable_profit`, `pending_withdrawal`, `total_lifetime_profit`, `last_compound_date`, `last_profit_action_date`, `updated_at`) VALUES
-    (1, 0.0000, 0.0000, 0.0000, 150.0000, 0.0000, 150.0000, NULL, '2026-09-11 12:20:22', '2026-09-27 13:33:31'),
-    (2, 0.0000, 500.0000, 0.0000, 80.0000, 0.0000, 80.0000, NULL, '2026-09-07 12:20:22', '2026-09-27 15:08:43')
-    ON DUPLICATE KEY UPDATE updated_at = NOW();
-    """)
-    print("✅ داده‌های اولیه (کاربر ادمین و موجودی‌ها) ثبت شدند.")
+    ensure_column(cursor, db_name, "daily_yield_rates", "is_matured", "tinyint(1) DEFAULT 0")
+    ensure_column(cursor, db_name, "referral_commissions", "is_matured", "tinyint(1) DEFAULT 0")
+    ensure_column(cursor, db_name, "kyc_verifications", "full_name", "varchar(150) DEFAULT NULL")
+    ensure_column(cursor, db_name, "kyc_verifications", "birth_date", "date DEFAULT NULL")
+    ensure_column(cursor, db_name, "kyc_verifications", "front_image", "longtext DEFAULT NULL")
+    ensure_column(cursor, db_name, "kyc_verifications", "back_image", "longtext DEFAULT NULL")
+    print("✅ ستون‌های تکمیلی جداول با موفقیت همگام‌سازی شدند.")
 
-    # ۳. ثبت ۳ پروسیجر محاسباتی
+    cursor.execute("SELECT COUNT(*) AS cnt FROM users")
+    cnt_row = cursor.fetchone()
+    user_count = cnt_row["cnt"] if isinstance(cnt_row, dict) else cnt_row[0]
+    if user_count == 0:
+        cursor.execute("""
+        INSERT INTO `users` (`id`, `uid`, `username`, `email`, `phone`, `password_hash`, `role`, `avatar_url`, `referred_by`, `referral_code`, `kyc_status`, `two_fa_enabled`, `two_fa_secret`, `status`, `created_at`, `updated_at`) VALUES
+        (1, '49949318', '0000', 'abca1994000@gmail.com', NULL, 'scrypt:32768:8:1$3rTjGiZ3REtfJ9LP$53e3caf9205a008c4661cfe7139b5d56a0c34fce62adb8da522e6c5765050d66f139fcf7e808a345690f73cfb479659f48acd9d1104d4710004e5cb1e34803ff', 'admin', '/assets/avatars/default.png', NULL, 'ADM2026', 'verified', 0, NULL, 'active', NOW(), NOW())
+        ON DUPLICATE KEY UPDATE updated_at = NOW();
+        """)
+        cursor.execute("""
+        INSERT INTO `user_balances` (`user_id`, `active_capital`, `locked_principal`, `unlocked_principal`, `withdrawable_profit`, `pending_withdrawal`, `total_lifetime_profit`, `last_compound_date`, `last_profit_action_date`, `updated_at`) VALUES
+        (1, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000, NULL, NOW(), NOW())
+        ON DUPLICATE KEY UPDATE updated_at = NOW();
+        """)
+        print("✅ حساب ادمین اولیه ثبت شد.")
+    else:
+        print("ℹ️ دیتابیس دارای کاربر است؛ داده‌های فعلی دست‌نخورده باقی ماندند.")
+
     cursor.execute("DROP PROCEDURE IF EXISTS `sp_execute_compound`;")
     cursor.execute("""
     CREATE PROCEDURE `sp_execute_compound` (IN `p_user_id` BIGINT, IN `p_amount` DECIMAL(18,4), OUT `p_status` INT, OUT `p_msg` VARCHAR(255))
     BEGIN
         DECLARE v_withdrawable DECIMAL(18,4) DEFAULT 0.0000;
-        DECLARE v_days INT DEFAULT 999;
+        DECLARE v_days INT DEFAULT 0;
         DECLARE v_last_date DATETIME;
+        DECLARE v_user_status VARCHAR(20) DEFAULT 'active';
         DECLARE v_fee_rate DECIMAL(6,4) DEFAULT 0.0000;
         DECLARE v_fee DECIMAL(18,4) DEFAULT 0.0000;
         DECLARE v_bonus DECIMAL(18,4) DEFAULT 0.0000;
         DECLARE v_total_lot DECIMAL(18,4) DEFAULT 0.0000;
         DECLARE v_tx_id VARCHAR(60);
 
-        SELECT withdrawable_profit, COALESCE(last_profit_action_date, last_compound_date)
-        INTO v_withdrawable, v_last_date
-        FROM user_balances
-        WHERE user_id = p_user_id;
+        SELECT b.withdrawable_profit,
+               COALESCE(b.last_profit_action_date, b.last_compound_date, u.created_at),
+               u.status
+        INTO v_withdrawable, v_last_date, v_user_status
+        FROM user_balances b
+        JOIN users u ON b.user_id = u.id
+        WHERE b.user_id = p_user_id
+        FOR UPDATE;
 
-        IF v_last_date IS NOT NULL THEN
-            SET v_days = DATEDIFF(NOW(), v_last_date);
-        ELSE
-            SELECT DATEDIFF(NOW(), created_at) INTO v_days FROM users WHERE id = p_user_id;
-        END IF;
+        SET v_days = GREATEST(0, TIMESTAMPDIFF(DAY, v_last_date, NOW()));
 
-        IF p_amount <= 0.0000 THEN
+        IF v_user_status != 'active' THEN
+            SET p_status = 403;
+            SET p_msg = 'حساب کاربری غیرفعال است.';
+        ELSEIF p_amount <= 0.0000 THEN
             SET p_status = 400;
             SET p_msg = 'مبلغ وارد شده برای ترکیب نامعتبر است.';
         ELSEIF v_withdrawable < p_amount THEN
@@ -310,15 +406,22 @@ def setup_database():
     CREATE PROCEDURE `sp_request_withdraw_principal` (IN `p_user_id` BIGINT, IN `p_amount` DECIMAL(18,4), IN `p_network` VARCHAR(30), IN `p_address` VARCHAR(255), OUT `p_status` INT, OUT `p_msg` VARCHAR(255))
     BEGIN
         DECLARE v_unlocked DECIMAL(18,4) DEFAULT 0.0000;
+        DECLARE v_user_status VARCHAR(20) DEFAULT 'active';
         DECLARE v_fee DECIMAL(18,4) DEFAULT 0.0000;
         DECLARE v_net DECIMAL(18,4) DEFAULT 0.0000;
         DECLARE v_tx_id VARCHAR(60);
 
-        SELECT unlocked_principal INTO v_unlocked
-        FROM user_balances
-        WHERE user_id = p_user_id;
+        SELECT b.unlocked_principal, u.status
+        INTO v_unlocked, v_user_status
+        FROM user_balances b
+        JOIN users u ON b.user_id = u.id
+        WHERE b.user_id = p_user_id
+        FOR UPDATE;
 
-        IF p_amount <= 0.0000 THEN
+        IF v_user_status != 'active' THEN
+            SET p_status = 403;
+            SET p_msg = 'حساب کاربری غیرفعال است.';
+        ELSEIF p_amount <= 0.0000 THEN
             SET p_status = 400;
             SET p_msg = 'مبلغ وارد شده نامعتبر است.';
         ELSEIF p_amount > v_unlocked THEN
@@ -352,27 +455,30 @@ def setup_database():
         DECLARE v_active DECIMAL(18,4) DEFAULT 0.0000;
         DECLARE v_withdrawable DECIMAL(18,4) DEFAULT 0.0000;
         DECLARE v_last_date DATETIME;
-        DECLARE v_days INT DEFAULT 999;
+        DECLARE v_days INT DEFAULT 0;
         DECLARE v_fee_rate DECIMAL(6,4) DEFAULT 0.0000;
         DECLARE v_fee DECIMAL(18,4) DEFAULT 0.0000;
         DECLARE v_bonus DECIMAL(18,4) DEFAULT 0.0000;
         DECLARE v_net DECIMAL(18,4) DEFAULT 0.0000;
         DECLARE v_tx_id VARCHAR(60);
         DECLARE v_kyc VARCHAR(30) DEFAULT 'unverified';
+        DECLARE v_user_status VARCHAR(20) DEFAULT 'active';
 
-        SELECT b.active_capital, b.withdrawable_profit, COALESCE(b.last_profit_action_date, b.last_compound_date), u.kyc_status
-        INTO v_active, v_withdrawable, v_last_date, v_kyc
+        SELECT b.active_capital, b.withdrawable_profit,
+               COALESCE(b.last_profit_action_date, b.last_compound_date, u.created_at),
+               u.kyc_status, u.status
+        INTO v_active, v_withdrawable, v_last_date, v_kyc, v_user_status
         FROM user_balances b
         JOIN users u ON b.user_id = u.id
-        WHERE b.user_id = p_user_id;
+        WHERE b.user_id = p_user_id
+        FOR UPDATE;
 
-        IF v_last_date IS NOT NULL THEN
-            SET v_days = DATEDIFF(NOW(), v_last_date);
-        ELSE
-            SELECT DATEDIFF(NOW(), created_at) INTO v_days FROM users WHERE id = p_user_id;
-        END IF;
+        SET v_days = GREATEST(0, TIMESTAMPDIFF(DAY, v_last_date, NOW()));
 
-        IF v_active < 50.0000 OR v_kyc != 'verified' THEN
+        IF v_user_status != 'active' THEN
+            SET p_status = 403;
+            SET p_msg = 'حساب کاربری غیرفعال است.';
+        ELSEIF v_active < 50.0000 OR v_kyc != 'verified' THEN
             SET p_status = 400;
             SET p_msg = 'برداشت سود نیازمند احراز هویت تاییدشده و حداقل ۵۰ دلار سرمایه فعال است.';
         ELSEIF p_amount <= 0.0000 THEN
@@ -425,7 +531,6 @@ def setup_database():
     """)
     print("✅ تمام ۳ پروسیجر مالی با موفقیت ثبت شدند.")
 
-    # ۴. ثبت ۵ تریگر هوشمند
     triggers = [
         ("DROP TRIGGER IF EXISTS `trg_after_kyc_update`;",
          """CREATE TRIGGER `trg_after_kyc_update` AFTER UPDATE ON `kyc_verifications` FOR EACH ROW BEGIN
@@ -505,7 +610,8 @@ def setup_database():
 
     cursor.close()
     conn.close()
-    print("\n🎉 دیتابیس ابری Aiven با موفقیت کامل ۱۰۰٪ راه‌اندازی و آماده به کار شد!")
+    print("\n🎉 دیتابیس MySQL با موفقیت کامل همگام‌سازی و آماده به کار شد!")
+
 
 if __name__ == '__main__':
     setup_database()

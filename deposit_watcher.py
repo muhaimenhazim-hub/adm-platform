@@ -3,6 +3,10 @@
 ADM Platform - Real-Time Free HD Wallet Deposit Watcher
 Monitors BOTH Tron (TRC20 USDT) and BNB Smart Chain (BEP20 USDT) 24/7.
 Uses 100% free public JSON-RPC nodes (zero API key needed, zero HTTP 429).
+Includes:
+  - Atomic deposit crediting + First-Deposit Referral Bonus (8% / 2% / 1%)
+  - Zero missed blocks during downtime (sequential catch-up without skipping)
+  - Background 1-hour auto-KYC evaluation
 """
 
 import logging
@@ -38,6 +42,7 @@ BSC_CONFIRMATIONS = 12
 
 MIN_DEPOSIT_USDT = Decimal("1.0")
 POLL_INTERVAL_SECONDS = 8
+MAX_BLOCKS_PER_CYCLE = 1000
 
 
 def tron_b58_to_evm_hex(t_addr: str) -> str:
@@ -68,10 +73,11 @@ def load_user_address_maps(conn):
                     pass
             if b_addr:
                 bep20_map[b_addr.lower()] = (uid, b_addr)
+    conn.commit()
     return trc20_map, bep20_map
 
 
-def credit_user_deposit(conn, user_id: int, network: str, to_address: str, from_address: str, tx_hash: str, block_number: int, amount: Decimal) -> bool:
+def credit_user_deposit(conn, user_id: int, network: str, to_address: str, from_address: str, tx_hash: str, block_number: int, amount: Decimal) -> str:
     tx_hash_clean = tx_hash.strip()
     if network == "BEP20":
         tx_hash_clean = tx_hash_clean.lower()
@@ -87,7 +93,7 @@ def credit_user_deposit(conn, user_id: int, network: str, to_address: str, from_
             )
             if cursor.fetchone():
                 conn.rollback()
-                return False
+                return "duplicate"
 
             if amount < MIN_DEPOSIT_USDT:
                 cursor.execute(
@@ -100,7 +106,7 @@ def credit_user_deposit(conn, user_id: int, network: str, to_address: str, from_
                 )
                 conn.commit()
                 log.info(f"[{network}] Ignored dust deposit {amount} USDT for user {user_id} (tx={tx_hash_clean})")
-                return False
+                return "ignored"
 
             credit_amt = amount.quantize(Decimal("0.0001"))
 
@@ -143,13 +149,22 @@ def credit_user_deposit(conn, user_id: int, network: str, to_address: str, from_
                 (tx_id, user_id, str(credit_amt), str(credit_amt), network, to_address, tx_hash_clean),
             )
 
+            try:
+                from team import try_distribute_first_deposit_bonus
+                try_distribute_first_deposit_bonus(cursor, conn, user_id, credit_amt, auto_commit=False)
+            except Exception as bonus_exc:
+                log.warning(f"[{network}] Direct bonus check notice for user_id={user_id}: {bonus_exc}")
+
         conn.commit()
         log.info(f"[{network}] CREDITED {credit_amt} USDT to user_id={user_id} (tx={tx_hash_clean})")
-        return True
+        return "credited"
     except Exception as exc:
-        conn.rollback()
+        try:
+            conn.rollback()
+        except Exception:
+            pass
         log.error(f"[{network}] Failed crediting tx={tx_hash_clean}: {exc}")
-        return False
+        return "error"
 
 
 def rpc_call(rpc_urls: list, method: str, params: list):
@@ -190,17 +205,17 @@ def scan_evm_usdt(conn, network: str, rpc_urls: list, contract_addr: str, decima
             conn.commit()
             return
         last_block = int(row["last_block"])
+    conn.commit()
 
     if safe_block <= last_block:
         return
 
     scan_from = last_block + 1
-    if safe_block - scan_from > 400:
-        scan_from = safe_block - 400
+    cycle_end = min(safe_block, scan_from + MAX_BLOCKS_PER_CYCLE - 1)
 
     chunk_start = scan_from
-    while chunk_start <= safe_block:
-        chunk_end = min(chunk_start + chunk_size - 1, safe_block)
+    while chunk_start <= cycle_end:
+        chunk_end = min(chunk_start + chunk_size - 1, cycle_end)
         logs = rpc_call(
             rpc_urls,
             "eth_getLogs",
@@ -215,6 +230,7 @@ def scan_evm_usdt(conn, network: str, rpc_urls: list, contract_addr: str, decima
             log.warning(f"[{network}] RPC failed for blocks {chunk_start}-{chunk_end}")
             break
 
+        chunk_failed = False
         for item in logs:
             topics = item.get("topics") or []
             if len(topics) < 3:
@@ -229,14 +245,21 @@ def scan_evm_usdt(conn, network: str, rpc_urls: list, contract_addr: str, decima
                 tx_hash = item.get("transactionHash", "")
                 block_num = int(item.get("blockNumber", "0x0"), 16)
                 if tx_hash:
-                    credit_user_deposit(conn, user_id, network, to_addr, from_addr, tx_hash, block_num, amount)
+                    res_status = credit_user_deposit(conn, user_id, network, to_addr, from_addr, tx_hash, block_num, amount)
+                    if res_status == "error":
+                        chunk_failed = True
+                        break
+
+        if chunk_failed:
+            log.warning(f"[{network}] Halted advancing sync state at block {chunk_start - 1} due to DB error")
+            break
 
         with conn.cursor() as cursor:
             cursor.execute(
                 "UPDATE blockchain_sync_state SET last_block = %s WHERE network = %s",
                 (chunk_end, network),
             )
-            conn.commit()
+        conn.commit()
 
         chunk_start = chunk_end + 1
 
@@ -250,6 +273,12 @@ def run_forever():
             trc20_map, bep20_map = load_user_address_maps(conn)
             scan_evm_usdt(conn, "BEP20", BSC_RPCS, BSC_USDT_CONTRACT, 18, BSC_CONFIRMATIONS, 40, bep20_map)
             scan_evm_usdt(conn, "TRC20", TRON_RPCS, TRON_USDT_EVM_HEX, 6, TRON_CONFIRMATIONS, 15, trc20_map)
+
+            try:
+                from profile import evaluate_expired_kyc_batch
+                evaluate_expired_kyc_batch(conn)
+            except Exception as kyc_exc:
+                log.warning(f"Background KYC check notice: {kyc_exc}")
         except Exception as exc:
             log.error(f"Watcher cycle error: {exc}")
         finally:

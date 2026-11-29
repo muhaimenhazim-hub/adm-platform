@@ -1,11 +1,13 @@
+# -*- coding: utf-8 -*-
 """
 ================================================================================
 ADM Investment Platform - Main Flask Application & Central Gateway
 File: index.py
 Database: Configured centrally via config.py (Unified Connection Hub)
 Includes:
-  - Stable 30-Day Sessions
+  - Stable 30-Day Cryptographically Signed Sessions
   - Secure Authentication (Login, Register, Logout, User Status)
+  - Strict Active Account & Role Enforcement
   - Seamless 5-Page User Portal Integration
   - Master Admin Panel Engine Integration (/api/admin & /admin)
 ================================================================================
@@ -22,13 +24,13 @@ from werkzeug.security import generate_password_hash, check_password_hash
 
 # اتصال ایمن به فایل تنظیمات مرکزی
 from config import (
-    DB_CONFIG, 
-    get_db, 
-    SECRET_KEY, 
-    CORS_ORIGINS, 
-    SESSION_CONFIG, 
-    SERVER_HOST, 
-    SERVER_PORT, 
+    DB_CONFIG,
+    get_db,
+    SECRET_KEY,
+    CORS_ORIGINS,
+    SESSION_CONFIG,
+    SERVER_HOST,
+    SERVER_PORT,
     DEBUG_MODE
 )
 
@@ -44,12 +46,12 @@ app.config['SESSION_COOKIE_HTTPONLY'] = SESSION_CONFIG['SESSION_COOKIE_HTTPONLY'
 app.config['SESSION_COOKIE_SAMESITE'] = SESSION_CONFIG['SESSION_COOKIE_SAMESITE']
 app.config['SESSION_COOKIE_SECURE'] = SESSION_CONFIG['SESSION_COOKIE_SECURE']
 
-# اتصال تنظیمات CORS مستقیم از config.py (کاملاً ماژولار و مستقل از هاست)
+# اتصال تنظیمات CORS مستقیم از config.py
 CORS(
-    app, 
-    supports_credentials=True, 
-    origins=CORS_ORIGINS, 
-    allow_headers=["Content-Type", "Authorization"], 
+    app,
+    supports_credentials=True,
+    origins=CORS_ORIGINS,
+    allow_headers=["Content-Type", "Authorization"],
     methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"]
 )
 
@@ -145,52 +147,64 @@ def register():
     invite_code = data.get('inviteCode', '').strip().upper()
 
     username = full_name or data.get('username', '').strip()
-    email = ident if '@' in ident else data.get('email', '').strip().lower()
-    phone = ident if '@' not in ident else data.get('phone', '').strip()
+    email = ident.lower() if '@' in ident else data.get('email', '').strip().lower()
+    phone = ident if (ident and '@' not in ident) else data.get('phone', '').strip()
     ref_code = invite_code or data.get('referral_code', '').strip().upper()
 
     if not username or not (email or phone) or not password or not ref_code:
         return jsonify({"status": "error", "success": False, "message": "All required fields must be provided"}), 400
 
+    if len(password) < 8:
+        return jsonify({"status": "error", "success": False, "message": "Password must be at least 8 characters"}), 400
+
+    final_email = email if email else f"{phone}@adm.local"
+
     conn = None
     try:
         conn = get_db()
         with conn.cursor() as cursor:
-            if email:
-                cursor.execute("SELECT id FROM users WHERE email = %s", (email,))
+            cursor.execute("SELECT id FROM users WHERE email = %s", (final_email,))
+            if cursor.fetchone():
+                return jsonify({"status": "error", "success": False, "message": "Email or phone is already registered"}), 400
+
+            if phone:
+                cursor.execute("SELECT id FROM users WHERE phone = %s", (phone,))
                 if cursor.fetchone():
-                    return jsonify({"status": "error", "success": False, "message": "Email is already registered"}), 400
+                    return jsonify({"status": "error", "success": False, "message": "Phone number is already registered"}), 400
 
+            cursor.execute("SELECT id FROM users WHERE username = %s", (username,))
+            if cursor.fetchone():
+                return jsonify({"status": "error", "success": False, "message": "This username is already taken. Please choose another."}), 400
+
+            cursor.execute("SELECT referral_code FROM users WHERE referral_code = %s", (ref_code,))
+            parent = cursor.fetchone()
+            if not parent:
+                return jsonify({"status": "error", "success": False, "message": "Invalid referral code"}), 400
+
+            # تمام کاربران جدید صرف‌نظر از کد معرف، همیشه با نقش عادی user ثبت‌نام می‌شوند
             role = 'user'
-            referred_by = None
-
-            if ref_code == 'ADM2026':
-                role = 'admin'
-                referred_by = 'ADM2026'
-            else:
-                cursor.execute("SELECT referral_code FROM users WHERE referral_code = %s", (ref_code,))
-                parent = cursor.fetchone()
-                if not parent:
-                    return jsonify({"status": "error", "success": False, "message": "Invalid referral code"}), 400
-                referred_by = parent['referral_code']
+            referred_by = parent['referral_code']
 
             uid = generate_unique_uid(cursor)
             my_ref_code = generate_referral_code(cursor)
             pass_hash = generate_password_hash(password, method='scrypt')
 
             cursor.execute("""
-                INSERT INTO users (uid, username, email, phone, password_hash, role, referral_code, referred_by, kyc_status, created_at)
-                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, 'unverified', NOW())
-            """, (uid, username, email or f"{phone}@adm.local", phone, pass_hash, role, my_ref_code, referred_by))
+                INSERT INTO users (uid, username, email, phone, password_hash, role, referral_code, referred_by, kyc_status, status, created_at)
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, 'unverified', 'active', NOW())
+            """, (uid, username, final_email, phone or None, pass_hash, role, my_ref_code, referred_by))
 
             user_id = cursor.lastrowid
-            
+
             cursor.execute("""
                 INSERT INTO user_balances (user_id, active_capital, locked_principal, unlocked_principal, withdrawable_profit, total_lifetime_profit)
-                VALUES (%s, 0.00, 0.00, 0.00, 0.00, 0.00)
+                VALUES (%s, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000)
                 ON DUPLICATE KEY UPDATE user_id = user_id
             """, (user_id,))
 
+            conn.commit()
+
+            session.clear()
             session.permanent = True
             session['user_id'] = user_id
             session['role'] = role
@@ -200,23 +214,26 @@ def register():
                 "userId": user_id,
                 "uid": uid,
                 "username": username,
-                "email": email,
+                "email": final_email,
                 "role": role,
                 "referral_code": my_ref_code,
                 "referralCode": my_ref_code
             }
 
-            resp = make_response(jsonify({
+            return jsonify({
                 "status": "success",
                 "success": True,
                 "message": "User registered successfully",
                 "user": user_payload,
                 "data": user_payload
-            }), 201)
-            resp.set_cookie('logged_in_uid', str(uid), max_age=3600*24*30, path='/')
-            return resp
+            }), 201
 
     except Exception as e:
+        if conn:
+            try:
+                conn.rollback()
+            except Exception:
+                pass
         return jsonify({"status": "error", "success": False, "message": str(e)}), 500
     finally:
         if conn:
@@ -236,15 +253,20 @@ def login():
         conn = get_db()
         with conn.cursor() as cursor:
             cursor.execute("""
-                SELECT id, uid, username, email, password_hash, role, referral_code, kyc_status
-                FROM users 
+                SELECT id, uid, username, email, password_hash, role, referral_code, kyc_status, status
+                FROM users
                 WHERE email = %s OR username = %s OR phone = %s
+                LIMIT 1
             """, (identifier.lower(), identifier, identifier))
             user = cursor.fetchone()
 
             if not user or not check_password_hash(user['password_hash'], password):
                 return jsonify({"status": "error", "success": False, "message": "Invalid credentials"}), 401
 
+            if user.get('status') != 'active':
+                return jsonify({"status": "error", "success": False, "message": "Account is suspended or banned."}), 403
+
+            session.clear()
             session.permanent = True
             session['user_id'] = user['id']
             session['role'] = user['role']
@@ -261,15 +283,13 @@ def login():
                 "kyc_status": user['kyc_status']
             }
 
-            resp = make_response(jsonify({
+            return jsonify({
                 "status": "success",
                 "success": True,
                 "message": "Logged in successfully",
                 "user": user_payload,
                 "data": user_payload
-            }), 200)
-            resp.set_cookie('logged_in_uid', str(user['uid']), max_age=3600*24*30, path='/')
-            return resp
+            }), 200
 
     except Exception as e:
         return jsonify({"status": "error", "success": False, "message": str(e)}), 500
@@ -284,31 +304,20 @@ def logout():
     resp.set_cookie('logged_in_uid', '', expires=0, path='/')
     return resp
 
-# ==================== بررسی وضعیت ورود کاربر (اصلاح شده و کاملاً ایمن) ====================
+# ==================== بررسی وضعیت ورود کاربر (فقط بر اساس سشن امضاشده) ====================
 
 @app.route('/api/user_status', methods=['GET'])
 def user_status():
     user_id = session.get('user_id')
-    cookie_uid = request.cookies.get('logged_in_uid')
-    conn = None
+    if not user_id:
+        return jsonify({"status": "unauthenticated", "success": False}), 401
 
+    conn = None
     try:
         conn = get_db()
         with conn.cursor() as cursor:
-            # اگر سشن نبود، فقط در صورت وجود کوکی معتبر همان کاربر مشخص را پیدا کن
-            if not user_id and cookie_uid:
-                cursor.execute("SELECT id FROM users WHERE uid = %s", (cookie_uid,))
-                found_u = cursor.fetchone()
-                if found_u:
-                    user_id = found_u['id']
-                    session['user_id'] = user_id
-
-            # اگر کاربر لاگین نبود، قطعی خطای 401 برگردانده شود (بدون لاگین خودکار ادمین)
-            if not user_id:
-                return jsonify({"status": "unauthenticated", "success": False}), 401
-
             cursor.execute("""
-                SELECT u.id, u.uid, u.username, u.email, u.phone, u.role, u.referral_code, u.kyc_status,
+                SELECT u.id, u.uid, u.username, u.email, u.phone, u.role, u.referral_code, u.kyc_status, u.status,
                        COALESCE(b.active_capital, 0.00) as active_capital,
                        COALESCE(b.withdrawable_profit, 0.00) as withdrawable_profit
                 FROM users u
@@ -317,11 +326,13 @@ def user_status():
             """, (user_id,))
             user = cursor.fetchone()
 
-            if not user:
+            if not user or user.get('status') != 'active':
                 session.clear()
                 resp = make_response(jsonify({"status": "unauthenticated", "success": False}), 401)
                 resp.set_cookie('logged_in_uid', '', expires=0, path='/')
                 return resp
+
+            session['role'] = user['role']
 
             return jsonify({
                 "status": "success",

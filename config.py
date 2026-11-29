@@ -1,8 +1,11 @@
-# ==============================================================================
-# ADM Investment Platform - Central Configuration Hub
-# File: config.py
-# Cloud Database: filess.io MySQL v8.0.29 (Native Connection Hub)
-# ==============================================================================
+# -*- coding: utf-8 -*-
+"""
+==============================================================================
+ADM Investment Platform - Central Configuration Hub
+File: config.py
+Database: MySQL 8 (Local VPS / Configurable via Environment Variables)
+==============================================================================
+"""
 
 import os
 import ssl
@@ -30,17 +33,17 @@ SECRET_KEY = os.getenv('SECRET_KEY', 'ADM_BINANCE_PRO_SECRET_KEY_#2026!@$')
 SESSION_CONFIG = {
     'PERMANENT_SESSION_LIFETIME_DAYS': 30,
     'SESSION_COOKIE_NAME': 'adm_session',
-    'SESSION_COOKIE_HTTPONLY': False,
+    'SESSION_COOKIE_HTTPONLY': True,
     'SESSION_COOKIE_SAMESITE': 'Lax',
-    'SESSION_COOKIE_SECURE': False
+    'SESSION_COOKIE_SECURE': os.getenv('SESSION_COOKIE_SECURE', 'False').lower() in ('true', '1', 't')
 }
 
-# ==================== ۳. تنظیمات اجرای سرور لوکال ====================
+# ==================== ۳. تنظیمات اجرای سرور ====================
 SERVER_HOST = os.getenv('SERVER_HOST', '0.0.0.0')
 SERVER_PORT = int(os.getenv('SERVER_PORT', 5000))
-DEBUG_MODE = os.getenv('FLASK_DEBUG', 'True').lower() in ('true', '1', 't')
+DEBUG_MODE = os.getenv('FLASK_DEBUG', 'False').lower() in ('true', '1', 't')
 
-# ==================== ۴. اتصال به دیتابیس جدید ابری filess.io ====================
+# ==================== ۴. تنظیمات اتصال به دیتابیس MySQL ====================
 DB_CONFIG = {
     'host': os.getenv('DB_HOST', '127.0.0.1'),
     'port': int(os.getenv('DB_PORT', 3306)),
@@ -52,18 +55,18 @@ DB_CONFIG = {
 
 def get_db():
     """
-    تابع مرکزی اتصال پایدار به دیتابیس filess.io جهت استفاده در تمام ماژول‌ها
+    تابع مرکزی اتصال پایدار به دیتابیس جهت استفاده در تمام ماژول‌ها.
+    حالت autocommit=False فعال است تا قفل‌های FOR UPDATE و تراکنش‌های اتمی
+    (Commit / Rollback) به صورت واقعی و ایمن عمل کنند.
     """
     conn_params = DB_CONFIG.copy()
     conn_params['cursorclass'] = pymysql.cursors.DictCursor
-    conn_params['autocommit'] = True
+    conn_params['autocommit'] = False
     conn_params['connect_timeout'] = 20
 
     try:
-        # اتصال مستقیم و استاندارد به پورت ۳۳۰۷
         return pymysql.connect(**conn_params)
     except Exception:
-        # در صورت نیاز به SSL در ارتباطات خارجی
         try:
             ssl_ctx = ssl.create_default_context()
             ssl_ctx.check_hostname = False
