@@ -28,6 +28,7 @@ body {
     background-color: var(--bg-body);
     color: var(--text-white);
     min-height: 100vh;
+    min-height: 100dvh;
     display: flex;
     justify-content: center;
     align-items: center;
@@ -36,14 +37,14 @@ body {
 .auth-wrapper {
     width: 100%;
     max-width: 460px;
-    padding: 24px 16px;
+    padding: 8px 14px;
 }
 
 .auth-card {
     background-color: var(--bg-card);
     border: 1px solid var(--border-color);
     border-radius: 20px;
-    padding: 32px 28px;
+    padding: 12px 24px 10px;
     box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6);
     position: relative;
 }
@@ -52,7 +53,7 @@ body {
 .card-top-bar {
     display: flex;
     justify-content: flex-end;
-    margin-bottom: 12px;
+    margin-bottom: 2px;
 }
 
 [dir="rtl"] .card-top-bar {
@@ -71,7 +72,7 @@ body {
     background-color: var(--bg-input);
     border: 1px solid var(--border-color);
     color: var(--text-white);
-    padding: 7px 12px;
+    padding: 5px 10px;
     border-radius: 10px;
     cursor: pointer;
     font-size: 13px;
@@ -167,39 +168,39 @@ body {
     justify-content: center;
     align-items: center;
     width: 100%;
-    margin-bottom: 24px;
+    margin-bottom: 12px;
 }
 
 .brand-logo-img {
     width: 100%;
-    height: 135px;
+    height: 100px;
     object-fit: contain;
     background-color: #ffffff;
     border-radius: 14px;
-    padding: 10px 20px;
+    padding: 6px 16px;
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
     display: block;
 }
 
 /* ================= متون و عناوین ================= */
 .card-title {
-    font-size: 26px;
+    font-size: 23px;
     font-weight: 700;
     color: var(--text-white);
-    margin-bottom: 6px;
+    margin-bottom: 4px;
     letter-spacing: -0.4px;
 }
 
 .card-subtitle {
     font-size: 13px;
     color: var(--text-gray);
-    margin-bottom: 24px;
+    margin-bottom: 14px;
     line-height: 1.5;
 }
 
 /* ================= کادرهای ورودی مدرن ================= */
 .input-group {
-    margin-bottom: 18px;
+    margin-bottom: 12px;
     display: flex;
     flex-direction: column;
 }
@@ -208,7 +209,7 @@ body {
     font-size: 13px;
     font-weight: 500;
     color: var(--text-gray);
-    margin-bottom: 7px;
+    margin-bottom: 5px;
 }
 
 .modern-input-wrapper {
@@ -236,7 +237,7 @@ body {
     background: transparent;
     border: none;
     outline: none;
-    padding: 13px 16px;
+    padding: 11px 14px;
     color: var(--text-white);
     font-size: 14px;
     font-weight: 400;
@@ -270,8 +271,8 @@ body {
 .error-msg {
     color: var(--error-red);
     font-size: 11px;
-    margin-top: 5px;
-    min-height: 16px;
+    margin-top: 0;
+    min-height: 0;
 }
 
 /* ================= شرایط و قوانین ================= */
@@ -279,7 +280,7 @@ body {
     display: flex;
     align-items: flex-start;
     gap: 10px;
-    margin: 18px 0 22px 0;
+    margin: 10px 0 14px 0;
 }
 
 .terms-group input[type="checkbox"] {
@@ -308,7 +309,7 @@ body {
     border: none;
     outline: none;
     border-radius: 10px;
-    padding: 14px;
+    padding: 12px;
     cursor: pointer;
     transition: all 0.2s ease;
 }
@@ -331,7 +332,7 @@ body {
 
 /* لینک زیر فرم برای جابجایی */
 .switch-auth {
-    margin-top: 24px;
+    margin-top: 12px;
     text-align: center;
     font-size: 13px;
     color: var(--text-gray);
@@ -446,6 +447,57 @@ body {
     display: none !important;
 }
 
+.error-msg:not(:empty) {
+    margin-top: 4px;
+}
+
+#registerSection .card-subtitle {
+    margin-bottom: 10px;
+}
+
+#registerSection .input-group {
+    margin-bottom: 8px;
+}
+
+#registerSection .input-group label {
+    font-size: 12px;
+    margin-bottom: 3px;
+}
+
+#registerSection .modern-input-wrapper input {
+    padding: 9px 12px;
+    font-size: 13px;
+}
+
+#registerSection .terms-group {
+    margin: 6px 0 10px 0;
+}
+
+#registerSection .submit-btn {
+    padding: 11px;
+}
+
+#registerSection .switch-auth {
+    margin-top: 10px;
+}
+
+@media (max-width: 480px) {
+    .auth-wrapper { padding: 4px 10px; }
+    .auth-card { padding: 10px 16px 8px; border-radius: 16px; }
+    .card-top-bar { margin-bottom: 2px; }
+    .lang-trigger { padding: 4px 9px; font-size: 12px; }
+    .auth-brand-logo { margin-bottom: 8px; }
+    .brand-logo-img { height: 74px; padding: 5px 14px; }
+    .card-title { font-size: 20px; margin-bottom: 2px; }
+    .card-subtitle { font-size: 12px; margin-bottom: 10px; }
+    #registerSection .card-subtitle { margin-bottom: 8px; }
+    #registerSection .input-group { margin-bottom: 6px; }
+    #registerSection .input-group label { margin-bottom: 2px; }
+    #registerSection .modern-input-wrapper input { padding: 8px 12px; }
+    #registerSection .terms-group { margin: 4px 0 8px 0; }
+    #registerSection .submit-btn { padding: 10px; font-size: 14px; }
+    #registerSection .switch-auth { margin-top: 8px; font-size: 12.5px; }
+}
 /* === ADM UNIFIED PRO AURA THEME === */
 html, body, body.binance-dark {
     background:
