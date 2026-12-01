@@ -24,11 +24,20 @@
     -webkit-tap-highlight-color: transparent;
 }
 
+html {
+    height: 100%;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
+}
+
 body {
     background-color: var(--bg-body);
     color: var(--text-white);
-    min-height: 100vh;
-    min-height: 100dvh;
+    min-height: 100%;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
     display: flex;
     justify-content: center;
     align-items: center;
@@ -37,14 +46,16 @@ body {
 .auth-wrapper {
     width: 100%;
     max-width: 460px;
-    padding: 8px 14px;
+    padding: 4px 14px;
+    min-width: 0;
 }
 
 .auth-card {
     background-color: var(--bg-card);
     border: 1px solid var(--border-color);
     border-radius: 20px;
-    padding: 12px 24px 10px;
+    padding: 8px 24px 10px;
+    min-width: 0;
     box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6);
     position: relative;
 }
@@ -53,7 +64,7 @@ body {
 .card-top-bar {
     display: flex;
     justify-content: flex-end;
-    margin-bottom: 2px;
+    margin-bottom: 0;
 }
 
 [dir="rtl"] .card-top-bar {
@@ -173,7 +184,7 @@ body {
 
 .brand-logo-img {
     width: 100%;
-    height: 100px;
+    height: 120px;
     object-fit: contain;
     background-color: #ffffff;
     border-radius: 14px;
@@ -203,6 +214,7 @@ body {
     margin-bottom: 12px;
     display: flex;
     flex-direction: column;
+    min-width: 0;
 }
 
 .input-group label {
@@ -241,6 +253,7 @@ body {
     color: var(--text-white);
     font-size: 14px;
     font-weight: 400;
+    min-width: 0;
 }
 
 .modern-input-wrapper input::placeholder {
@@ -423,6 +436,7 @@ body {
     opacity: 0;
     transition: all 0.35s cubic-bezier(0.18, 0.89, 0.32, 1.28);
     z-index: 9999;
+    max-width: calc(100vw - 24px);
 }
 
 [dir="rtl"] .toast-alert {
@@ -482,22 +496,23 @@ body {
 }
 
 @media (max-width: 480px) {
-    .auth-wrapper { padding: 4px 10px; }
-    .auth-card { padding: 10px 16px 8px; border-radius: 16px; }
-    .card-top-bar { margin-bottom: 2px; }
-    .lang-trigger { padding: 4px 9px; font-size: 12px; }
+    .auth-wrapper { padding: 2px 10px; }
+    .auth-card { padding: 6px 14px 6px; border-radius: 16px; }
+    .card-top-bar { margin-bottom: 0; }
+    .lang-trigger { padding: 4px 8px; font-size: 12px; }
     .auth-brand-logo { margin-bottom: 8px; }
-    .brand-logo-img { height: 74px; padding: 5px 14px; }
+    .brand-logo-img { height: 95px; padding: 5px 14px; }
     .card-title { font-size: 20px; margin-bottom: 2px; }
     .card-subtitle { font-size: 12px; margin-bottom: 10px; }
-    #registerSection .card-subtitle { margin-bottom: 8px; }
-    #registerSection .input-group { margin-bottom: 6px; }
+    #registerSection .card-subtitle { margin-bottom: 6px; }
+    #registerSection .input-group { margin-bottom: 5px; }
     #registerSection .input-group label { margin-bottom: 2px; }
-    #registerSection .modern-input-wrapper input { padding: 8px 12px; }
-    #registerSection .terms-group { margin: 4px 0 8px 0; }
-    #registerSection .submit-btn { padding: 10px; font-size: 14px; }
-    #registerSection .switch-auth { margin-top: 8px; font-size: 12.5px; }
+    #registerSection .modern-input-wrapper input { padding: 7px 12px; }
+    #registerSection .terms-group { margin: 4px 0 6px 0; }
+    #registerSection .submit-btn { padding: 9px; font-size: 14px; }
+    #registerSection .switch-auth { margin-top: 6px; font-size: 12.5px; }
 }
+
 /* === ADM UNIFIED PRO AURA THEME === */
 html, body, body.binance-dark {
     background:
