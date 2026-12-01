@@ -23,11 +23,19 @@
     -webkit-tap-highlight-color: transparent;
 }
 
+html {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
+}
+
 body {
     background-color: var(--bg-body);
     color: var(--text-primary);
     min-height: 100vh;
     padding-bottom: calc(var(--bottom-nav-height) + 30px);
+    width: 100%;
+    max-width: 100%;
     overflow-x: hidden;
 }
 
@@ -36,6 +44,8 @@ body {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    width: 100%;
+    max-width: 100%;
     padding: 12px 24px;
     background-color: var(--bg-card);
     border-bottom: 1px solid var(--border-color);
@@ -214,6 +224,8 @@ body {
 .main-content-area {
     max-width: 1140px;
     margin: 0 auto;
+    width: 100%;
+    overflow-x: hidden;
     padding: 24px 16px;
 }
 
@@ -241,6 +253,7 @@ body {
     background-color: var(--bg-card);
     border: 1px solid var(--border-color);
     border-radius: 14px;
+    min-width: 0;
     padding: 22px;
     box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3);
     transition: transform 0.2s, border-color 0.2s;
@@ -291,7 +304,7 @@ body {
 /* دکمه‌های عملیات سریع */
 .quick-actions-grid {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 14px;
     margin-bottom: 28px;
 }
@@ -300,6 +313,7 @@ body {
     background-color: var(--bg-card);
     border: 1px solid var(--border-color);
     border-radius: 12px;
+    min-width: 0;
     padding: 18px 12px;
     display: flex;
     flex-direction: column;
@@ -330,7 +344,7 @@ body {
 .invite-icon { background-color: rgba(59, 130, 246, 0.15); stroke: #3B82F6; }
 
 .action-icon svg { width: 22px; height: 22px; }
-.action-label { font-size: 13px; font-weight: 600; color: var(--text-primary); }
+.action-label { font-size: 13px; font-weight: 600; color: var(--text-primary); max-width: 100%; }
 
 /* ================= فریم ویدیوی بدون پرش، پایدار و کاملاً پرشده ================= */
 .video-card-wrapper {
@@ -544,7 +558,13 @@ body {
 .compound-status-msg.error { display: block; background-color: rgba(246, 70, 93, 0.1); color: var(--text-red); }
 .compound-status-msg.success { display: block; background-color: rgba(14, 203, 129, 0.1); color: var(--text-green); }
 
-.invite-body { text-align: center; }
+.invite-html {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
+}
+
+body { text-align: center; }
 .qr-mockup { width: 130px; height: 130px; background-color: #fff; margin: 0 auto 18px; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: #000; font-weight: 700; }
 .invite-field { text-align: left; margin-bottom: 14px; }
 [dir="rtl"] .invite-field { text-align: right; }
@@ -585,9 +605,12 @@ body {
     transform: translateX(-50%) translateY(-100px);
     background-color: #1E2329; border: 1px solid #363C45;
     border-left: 4px solid var(--primary-yellow);
-    color: var(--text-primary); padding: 12px 24px; border-radius: 8px;
+    color: var(--text-primary); width: 100%;
+    max-width: 100%;
+    padding: 12px 24px; border-radius: 8px;
     font-size: 13px; font-weight: 500; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7);
-    opacity: 0; transition: all 0.35s cubic-bezier(0.18, 0.89, 0.32, 1.28); z-index: 9999;
+    opacity: 0; transition: all 0.35s cubic-bezier(0.18, 0.89, 0.32, 1.28); max-width: calc(100vw - 24px);
+    z-index: 9999;
 }
 [dir="rtl"] .toast-alert { border-left: 1px solid #363C45; border-right: 4px solid var(--primary-yellow); }
 .toast-alert.show { transform: translateX(-50%) translateY(0); opacity: 1; }
@@ -596,7 +619,13 @@ body {
 
 /* ================= راهکار اول: شبکه متقارن برای موبایل ================= */
 @media screen and (max-width: 768px) {
-    body {
+    html {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
+}
+
+body {
         padding-bottom: calc(var(--bottom-nav-height) + 20px);
     }
 
@@ -662,7 +691,7 @@ body {
 
     /* ۴ دکمه عملیات در یک ردیف منظم و استاندارد */
     .quick-actions-grid {
-        grid-template-columns: repeat(4, 1fr);
+        grid-template-columns: repeat(4, minmax(0, 1fr));
         gap: 8px;
         margin-bottom: 20px;
     }
@@ -723,6 +752,8 @@ body {
         max-height: 100%;
     }
 }
+
+.copy-box span { min-width: 0; overflow-wrap: anywhere; }
 
 /* === ADM UNIFIED PRO AURA THEME === */
 html, body, body.binance-dark {

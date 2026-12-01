@@ -58,6 +58,7 @@ const dashboardI18n = {
         withdrawSuccess: 'Settlement request submitted successfully.',
         compoundErrUnder10: 'Cannot reallocate yet! You must wait another {days} day(s) to reach 10 days.',
         compoundSuccessMsg: 'Conditions met. Tiered fees apply upon reallocation.',
+        compoundDoneMsg: 'Yield reallocated to base balance successfully.',
         comingSoon: 'This section will be available soon.',
         errFetchDashboard: 'Error fetching dashboard data.',
         errWithdraw: 'Error submitting settlement request.',
@@ -124,6 +125,7 @@ const dashboardI18n = {
         withdrawSuccess: 'Demande de règlement transmise.',
         compoundErrUnder10: 'Impossible de réallouer ! Veuillez attendre encore {days} jour(s) pour atteindre 10 jours.',
         compoundSuccessMsg: 'Conditions remplies. Les frais échelonnés seront appliqués.',
+        compoundDoneMsg: 'Rendement réalloué au solde de base avec succès.',
         comingSoon: 'Bientôt disponible.',
         errFetchDashboard: 'Erreur lors de la récupération des données.',
         errWithdraw: 'Erreur lors de la transmission du règlement.',
@@ -190,6 +192,7 @@ const dashboardI18n = {
         withdrawSuccess: 'Заявка на расчет отправлена.',
         compoundErrUnder10: 'Перераспределение недоступно! Подождите еще {days} дн.',
         compoundSuccessMsg: 'Условия соблюдены. Действует ступенчатая комиссия.',
+        compoundDoneMsg: 'Доход успешно перераспределен в базовый баланс.',
         comingSoon: 'Раздел скоро будет доступен.',
         errFetchDashboard: 'Ошибка при получении данных.',
         errWithdraw: 'Ошибка при отправке заявки.',
@@ -256,6 +259,7 @@ const dashboardI18n = {
         withdrawSuccess: 'تم إرسال طلب التسوية بنجاح.',
         compoundErrUnder10: 'لا يمكن إعادة التخصيص الآن! يجب الانتظار {days} يوم/أيام إضافية.',
         compoundSuccessMsg: 'الشروط مستوفاة. سيتم تطبيق جدول الرسوم المتدرج.',
+        compoundDoneMsg: 'تمت إعادة تخصيص العائد إلى الرصيد الأساسي بنجاح.',
         comingSoon: 'سيتوفر هذا القسم قريباً.',
         errFetchInvest: 'خطأ في استرداد البيانات.',
         errWithdraw: 'خطأ في إرسال طلب التسوية.',
@@ -322,6 +326,7 @@ const dashboardI18n = {
         withdrawSuccess: 'درخواست تسویه شما با موفقیت ثبت شد.',
         compoundErrUnder10: 'شما در حال حاضر مجاز به تخصیص مجدد نیستید! برای سپری شدن ۱۰ روز، باید {days} روز دیگر صبر کنید.',
         compoundSuccessMsg: 'شرایط فراهم است. کارمزد طبق جدول پله‌ای اعمال می‌گردد.',
+        compoundDoneMsg: 'ترکیب سود و انتقال به موجودی پایه با موفقیت انجام شد.',
         comingSoon: 'این بخش به زودی فعال خواهد شد.',
         errFetchDashboard: 'خطا در دریافت اطلاعات داشبورد.',
         errWithdraw: 'خطا در ارسال درخواست تسویه.',
@@ -940,7 +945,7 @@ if (confirmWithdrawBtn) {
             const result = await response.json();
             if (response.ok && (result.success || result.status === 'success')) {
                 closeWithdrawModal();
-                showToast(result.message || dict.withdrawSuccess, false);
+                showToast(dict.withdrawSuccess, false);
 
                 if (currentWithdrawType === 'profit') {
                     platformUser.withdrawableProfit = Math.max(0, platformUser.withdrawableProfit - amount);
@@ -1019,7 +1024,7 @@ if (confirmCompoundBtn) {
             const result = await response.json();
             if (response.ok && (result.success || result.status === 'success')) {
                 closeCompoundModal();
-                showToast(result.message || dict.compoundSuccessMsg, false);
+                showToast(dict.compoundDoneMsg || dict.compoundSuccessMsg, false);
 
                 platformUser.withdrawableProfit = 0.00;
                 platformUser.activeCapital += compoundAmount;
