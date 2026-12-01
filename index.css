@@ -131,8 +131,8 @@ body {
 }
 
 [dir="rtl"] .lang-menu {
-    right: auto;
-    left: 0;
+    right: 0;
+    left: auto;
 }
 
 .custom-dropdown.open .lang-menu {
