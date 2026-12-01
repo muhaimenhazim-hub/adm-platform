@@ -34,16 +34,22 @@
     -webkit-tap-highlight-color: transparent;
 }
 
+html { height: 100%; }
+
 html, body {
     width: 100%;
-    min-height: 100vh;
+    min-height: 100%;
     background: radial-gradient(circle at 50% 0%, rgba(240, 185, 11, 0.05) 0%, #0B0E11 55%);
     background-color: var(--bg-main);
     color: var(--text-primary);
     font-family: 'Inter', 'Vazirmatn', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     font-size: 14px;
     line-height: 1.5;
+    max-width: 100%;
     overflow-x: hidden;
+    overflow-x: clip;
+    overscroll-behavior-x: none;
+    touch-action: pan-y;
 }
 
 a {
@@ -332,7 +338,7 @@ input, select, textarea {
    کانتینر اصلی صفحه پروفایل
    ========================================================================== */
 .profile-main-wrapper {
-    padding: 24px 16px 105px;
+    padding: 24px 16px 64px;
     max-width: 1100px;
     margin: 0 auto;
 }
@@ -1482,7 +1488,7 @@ input[type="date"].binance-form-input {
 .logout-action-area {
     display: flex;
     justify-content: center;
-    margin-bottom: 24px;
+    margin-bottom: 0;
 }
 
 .btn-logout {
@@ -1676,7 +1682,7 @@ input[type="date"].binance-form-input {
     }
 
     .profile-main-wrapper {
-        padding: 16px 10px 90px;
+        padding: 16px 10px 64px;
     }
 
     .pro-card-enhanced {
