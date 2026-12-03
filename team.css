@@ -1652,3 +1652,185 @@ html, body, body.binance-dark {
     color: var(--brand-yellow);
     font-weight: 700;
 }
+
+
+/* === TEAM INVITE & SOCIAL SHARE CARD === */
+.team-invite-card {
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.team-invite-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.team-invite-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--brand-yellow);
+}
+
+.team-invite-link-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  background: var(--bg-input);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-btn);
+  padding: 5px;
+  transition: var(--transition-smooth);
+}
+
+.team-invite-link-row:focus-within {
+  border-color: var(--brand-yellow);
+}
+
+.team-invite-input {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 600;
+  padding: 8px 10px;
+  direction: ltr;
+  text-align: left;
+}
+
+.team-invite-copy-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: var(--brand-yellow);
+  color: #0B0E11;
+  border: none;
+  border-radius: 6px;
+  padding: 9px 14px;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: var(--transition-smooth);
+}
+
+.team-invite-copy-btn:hover {
+  background: var(--brand-yellow-hover);
+  box-shadow: var(--shadow-glow);
+}
+
+.team-social-share-row {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+  width: 100%;
+}
+
+.social-share-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 9px 6px;
+  border-radius: 8px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--transition-smooth);
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.social-share-btn svg {
+  flex-shrink: 0;
+}
+
+.social-share-btn.social-facebook {
+  color: #1877F2;
+  border-color: rgba(24, 119, 242, 0.35);
+  background: rgba(24, 119, 242, 0.1);
+}
+.social-share-btn.social-facebook:hover {
+  background: #1877F2;
+  color: #fff;
+}
+
+.social-share-btn.social-whatsapp {
+  color: #25D366;
+  border-color: rgba(37, 211, 102, 0.35);
+  background: rgba(37, 211, 102, 0.1);
+}
+.social-share-btn.social-whatsapp:hover {
+  background: #25D366;
+  color: #0B0E11;
+}
+
+.social-share-btn.social-telegram {
+  color: #26A5E4;
+  border-color: rgba(38, 165, 228, 0.35);
+  background: rgba(38, 165, 228, 0.1);
+}
+.social-share-btn.social-telegram:hover {
+  background: #26A5E4;
+  color: #fff;
+}
+
+.social-share-btn.social-tiktok {
+  color: #EAECEF;
+  border-color: rgba(254, 44, 85, 0.4);
+  background: linear-gradient(135deg, rgba(37, 244, 238, 0.12), rgba(254, 44, 85, 0.14));
+}
+.social-share-btn.social-tiktok:hover {
+  background: #010101;
+  border-color: #FE2C55;
+  color: #fff;
+}
+
+.social-share-btn.social-instagram {
+  color: #F56040;
+  border-color: rgba(225, 48, 108, 0.4);
+  background: linear-gradient(135deg, rgba(245, 133, 41, 0.12), rgba(221, 42, 123, 0.14));
+}
+.social-share-btn.social-instagram:hover {
+  background: linear-gradient(135deg, #F58529, #DD2A7B, #8134AF);
+  color: #fff;
+}
+
+@media (max-width: 768px) {
+  .team-invite-card {
+    padding: 14px 12px;
+    gap: 12px;
+  }
+  .team-invite-input {
+    font-size: 11.5px;
+    padding: 7px 8px;
+  }
+  .team-invite-copy-btn {
+    padding: 8px 10px;
+    font-size: 11.5px;
+  }
+  .team-social-share-row {
+    gap: 6px;
+  }
+  .social-share-btn {
+    flex-direction: column;
+    gap: 4px;
+    padding: 8px 2px;
+    font-size: 10px;
+  }
+  .social-share-btn svg {
+    width: 17px;
+    height: 17px;
+  }
+}

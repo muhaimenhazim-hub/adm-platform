@@ -74,7 +74,13 @@
       profit_prefix: "شاخص:",
       no_results: "هیچ رکوردی در شبکه یافت نشد.",
       error_network: "خطا در برقراری ارتباط با سرور پلتفرم.",
-      error_occurred: "خطایی رخ داده است. لطفاً مجدداً تلاش نمایید."
+      error_occurred: "خطایی رخ داده است. لطفاً مجدداً تلاش نمایید.",
+      invite_link_title: "لینک دعوت اختصاصی شما",
+      copy_invite_link: "کپی لینک",
+      invite_copied: "لینک دعوت شما با موفقیت کپی شد!",
+      invite_share_text: "با لینک دعوت اختصاصی من در پلتفرم ADM عضو شوید:",
+      invite_copied_open_social: "لینک دعوت کپی شد! می‌توانید در {app} به اشتراک بگذارید.",
+      invite_loading_wait: "در حال دریافت لینک دعوت اختصاصی شما..."
     },
 
     en: {
@@ -135,7 +141,13 @@
       profit_prefix: "Rate:",
       no_results: "No team records found.",
       error_network: "Network connection error with backend server.",
-      error_occurred: "An error occurred. Please try again."
+      error_occurred: "An error occurred. Please try again.",
+      invite_link_title: "Your Personal Invitation Link",
+      copy_invite_link: "Copy Link",
+      invite_copied: "Your invitation link has been copied!",
+      invite_share_text: "Join me on ADM Platform using my personal invitation link:",
+      invite_copied_open_social: "Invite link copied! Ready to share on {app}.",
+      invite_loading_wait: "Loading your personal invitation link..."
     },
 
     fr: {
@@ -196,7 +208,13 @@
       profit_prefix: "Taux :",
       no_results: "Aucun enregistrement trouvé.",
       error_network: "Erreur de connexion au serveur.",
-      error_occurred: "Une erreur est survenue. Veuillez réessayer."
+      error_occurred: "Une erreur est survenue. Veuillez réessayer.",
+      invite_link_title: "Votre lien d'invitation personnel",
+      copy_invite_link: "Copier le lien",
+      invite_copied: "Votre lien d'invitation a été copié !",
+      invite_share_text: "Rejoignez-moi sur ADM Platform avec mon lien d'invitation :",
+      invite_copied_open_social: "Lien copié ! Prêt à partager sur {app}.",
+      invite_loading_wait: "Chargement de votre lien d'invitation..."
     },
 
     ru: {
@@ -257,7 +275,13 @@
       profit_prefix: "Показатель:",
       no_results: "Данные не найдены.",
       error_network: "Ошибка подключения к серверу.",
-      error_occurred: "Произошла ошибка. Пожалуйста, попробуйте еще раз."
+      error_occurred: "Произошла ошибка. Пожалуйста, попробуйте еще раз.",
+      invite_link_title: "Ваша персональная ссылка-приглашение",
+      copy_invite_link: "Копировать",
+      invite_copied: "Ваша ссылка-приглашение скопирована!",
+      invite_share_text: "Присоединяйтесь к ADM Platform по моей персональной ссылке:",
+      invite_copied_open_social: "Ссылка скопирована! Можно поделиться в {app}.",
+      invite_loading_wait: "Загрузка вашей ссылки-приглашения..."
     },
 
     ar: {
@@ -318,7 +342,13 @@
       profit_prefix: "المعدل:",
       no_results: "لا توجد سجلات مطابقة.",
       error_network: "خطأ في الاتصال بالخادم.",
-      error_occurred: "حدث خطأ. يرجى المحاولة مرة أخرى."
+      error_occurred: "حدث خطأ. يرجى المحاولة مرة أخرى.",
+      invite_link_title: "رابط الدعوة الخاص بك",
+      copy_invite_link: "نسخ الرابط",
+      invite_copied: "تم نسخ رابط الدعوة الخاص بك بنجاح!",
+      invite_share_text: "انضم إليّ في منصة ADM عبر رابط الدعوة الخاص بي:",
+      invite_copied_open_social: "تم نسخ الرابط! يمكنك مشاركته الآن عبر {app}.",
+      invite_loading_wait: "جاري تحميل رابط الدعوة الخاص بك..."
     }
   };
 
@@ -350,6 +380,7 @@
   let activeGenMemberFilter = "ALL";
   let currentFilterGen = "ALL";
   let currentFilterType = "ALL";
+  let currentUserInviteLink = "";
 
   function escapeHtml(str) {
     return String(str || '')
@@ -480,6 +511,86 @@
   function renderTable() {
     const transactionsTableBody = document.getElementById('transactionsTableBody');
     if (!transactionsTableBody) return;
+
+    function copyInviteToClipboard(text, onDone) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(onDone).catch(() => {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          onDone();
+        });
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        onDone();
+      }
+    }
+
+    const btnCopyTeamInviteLink = document.getElementById('btnCopyTeamInviteLink');
+    if (btnCopyTeamInviteLink) {
+      btnCopyTeamInviteLink.onclick = () => {
+        const t = translations[currentLang] || translations.en;
+        const inputEl = document.getElementById('teamInviteLinkInput');
+        const linkVal = currentUserInviteLink || (inputEl ? inputEl.value.trim() : '');
+        if (!linkVal) {
+          showToast(t.invite_loading_wait);
+          return;
+        }
+        copyInviteToClipboard(linkVal, () => showToast(t.invite_copied));
+      };
+    }
+
+    document.querySelectorAll('.social-share-btn[data-platform]').forEach(btn => {
+      btn.onclick = () => {
+        const t = translations[currentLang] || translations.en;
+        const inputEl = document.getElementById('teamInviteLinkInput');
+        const linkVal = currentUserInviteLink || (inputEl ? inputEl.value.trim() : '');
+        if (!linkVal) {
+          showToast(t.invite_loading_wait);
+          return;
+        }
+        const platform = btn.getAttribute('data-platform');
+        const shareMsg = `${t.invite_share_text} ${linkVal}`;
+
+        if (platform === 'facebook') {
+          window.open(
+            `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(linkVal)}&quote=${encodeURIComponent(t.invite_share_text)}`,
+            '_blank',
+            'noopener,noreferrer'
+          );
+        } else if (platform === 'whatsapp') {
+          window.open(
+            `https://api.whatsapp.com/send?text=${encodeURIComponent(shareMsg)}`,
+            '_blank',
+            'noopener,noreferrer'
+          );
+        } else if (platform === 'telegram') {
+          window.open(
+            `https://t.me/share/url?url=${encodeURIComponent(linkVal)}&text=${encodeURIComponent(t.invite_share_text)}`,
+            '_blank',
+            'noopener,noreferrer'
+          );
+        } else if (platform === 'tiktok') {
+          copyInviteToClipboard(linkVal, () => {
+            showToast(t.invite_copied_open_social.replace('{app}', 'TikTok'));
+            window.open('https://www.tiktok.com/', '_blank', 'noopener,noreferrer');
+          });
+        } else if (platform === 'instagram') {
+          copyInviteToClipboard(linkVal, () => {
+            showToast(t.invite_copied_open_social.replace('{app}', 'Instagram'));
+            window.open('https://www.instagram.com/', '_blank', 'noopener,noreferrer');
+          });
+        }
+      };
+    });
 
     const memberSearchInput = document.getElementById('memberSearchInput');
     const searchTerm = memberSearchInput ? memberSearchInput.value.trim().toLowerCase() : '';
@@ -637,6 +748,12 @@
         const d = json.data;
 
         const role = (d.user && d.user.role) ? d.user.role : (localStorage.getItem('user_role') || 'user');
+        const userRefCode = (d.user && d.user.referral_code) ? String(d.user.referral_code).trim() : '';
+        currentUserInviteLink = userRefCode ? `${window.location.origin}/index.html?ref=${userRefCode}` : '';
+        const teamInviteInput = document.getElementById('teamInviteLinkInput');
+        if (teamInviteInput) {
+          teamInviteInput.value = currentUserInviteLink;
+        }
         localStorage.setItem('user_role', role);
         const adminBadgeBtn = document.getElementById('adminBadgeBtn');
         if (adminBadgeBtn) {
