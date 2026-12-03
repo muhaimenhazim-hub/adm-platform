@@ -21,7 +21,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   
-  <link rel="stylesheet" href="team.css?v=aura2">
+  <link rel="stylesheet" href="team.css?v=aura3">
 </head>
 <body class="binance-dark">
 
@@ -267,16 +267,26 @@
       </div>
     </section>
 
-    <!-- بخش ۳: جدول جامع تراکنش‌ها -->
-    <section class="binance-card ledger-table-card">
-      <div class="ledger-top-row">
+    <!-- بخش ۳: جدول جامع تراکنش‌ها (کشویی با صفحه‌بندی واقعی) -->
+    <section class="binance-card ledger-table-card" id="teamLedgerSection">
+      <div class="ledger-accordion-header" id="ledgerAccordionToggle" role="button" tabindex="0" aria-expanded="false" aria-controls="ledgerAccordionBody">
         <div class="ledger-heading">
           <h3 data-i18n="network_tx_title">ریز تراکنش‌ها و تاریخچه پاداش‌های شبکه</h3>
           <span class="live-status-tag" data-i18n="live_sync">همگام‌سازی لحظه‌ای</span>
+          <span class="ledger-tx-count-badge" id="ledgerTxCount">(0)</span>
         </div>
 
+        <div class="ledger-toggle-pill">
+          <span class="ledger-toggle-text" id="ledgerToggleLabel" data-i18n="ledger_toggle_show">مشاهده</span>
+          <svg class="ledger-chevron" width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M7 10l5 5 5-5z"/>
+          </svg>
+        </div>
+      </div>
+
+      <div class="ledger-accordion-body hidden" id="ledgerAccordionBody">
         <!-- فیلترها و کادر جستجوی پیشرفته -->
-        <div class="ledger-actions-group">
+        <div class="ledger-actions-group ledger-actions-drawer">
           <div class="modern-search-box">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <circle cx="11" cy="11" r="8"></circle>
@@ -318,34 +328,34 @@
             </ul>
           </div>
         </div>
-      </div>
 
-      <!-- جدول واکنش‌گرا -->
-      <div class="table-responsive-wrapper">
-        <table class="binance-custom-table" id="teamTable">
-          <thead>
-            <tr>
-              <th data-i18n="col_member_info">عضو تیم (نام / ایمیل / موبایل)</th>
-              <th data-i18n="col_gen">سطح</th>
-              <th data-i18n="col_type">نوع پاداش</th>
-              <th data-i18n="col_capital_calc">موجودی عضو / مبنای محاسبه</th>
-              <th data-i18n="col_rate_earned">درصد اعمال‌شده</th>
-              <th data-i18n="col_amount">مبلغ دریافتی (USDT)</th>
-              <th data-i18n="col_date">تاریخ و ساعت</th>
-            </tr>
-          </thead>
-          <tbody id="transactionsTableBody">
-            <!-- با دریافت داده از سرور پر می‌شود -->
-          </tbody>
-        </table>
-      </div>
+        <!-- جدول واکنش‌گرا -->
+        <div class="table-responsive-wrapper">
+          <table class="binance-custom-table" id="teamTable">
+            <thead>
+              <tr>
+                <th data-i18n="col_member_info">عضو تیم (نام / ایمیل / موبایل)</th>
+                <th data-i18n="col_gen">سطح</th>
+                <th data-i18n="col_type">نوع پاداش</th>
+                <th data-i18n="col_capital_calc">موجودی عضو / مبنای محاسبه</th>
+                <th data-i18n="col_rate_earned">درصد اعمال‌شده</th>
+                <th data-i18n="col_amount">مبلغ دریافتی (USDT)</th>
+                <th data-i18n="col_date">تاریخ و ساعت</th>
+              </tr>
+            </thead>
+            <tbody id="transactionsTableBody">
+              <!-- با دریافت داده از سرور پر می‌شود -->
+            </tbody>
+          </table>
+        </div>
 
-      <!-- صفحه‌بندی -->
-      <div class="table-pagination-clean">
-        <div class="modern-pagination-cluster">
-          <button class="pg-icon-btn" disabled>&laquo;</button>
-          <button class="pg-digit-btn active">1</button>
-          <button class="pg-icon-btn" disabled>&raquo;</button>
+        <!-- صفحه‌بندی پویا -->
+        <div class="table-pagination-clean">
+          <div class="modern-pagination-cluster" id="ledgerPaginationCluster">
+            <button type="button" class="pg-icon-btn" disabled>&laquo;</button>
+            <button type="button" class="pg-digit-btn active">1</button>
+            <button type="button" class="pg-icon-btn" disabled>&raquo;</button>
+          </div>
         </div>
       </div>
     </section>
@@ -471,6 +481,6 @@
 
   <!-- بارگذاری کانفیگ مرکزی قبل از اسکریپت تیم -->
   <script src="config.js"></script>
-  <script src="team.js?v=2"></script>
+  <script src="team.js?v=3"></script>
 </body>
 </html>

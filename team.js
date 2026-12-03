@@ -80,7 +80,9 @@
       invite_copied: "لینک دعوت شما با موفقیت کپی شد!",
       invite_share_text: "با لینک دعوت اختصاصی من در پلتفرم ADM عضو شوید:",
       invite_copied_open_social: "لینک دعوت کپی شد! می‌توانید در {app} به اشتراک بگذارید.",
-      invite_loading_wait: "در حال دریافت لینک دعوت اختصاصی شما..."
+      invite_loading_wait: "در حال دریافت لینک دعوت اختصاصی شما...",
+      ledger_toggle_show: "مشاهده",
+      ledger_toggle_hide: "بستن"
     },
 
     en: {
@@ -147,7 +149,9 @@
       invite_copied: "Your invitation link has been copied!",
       invite_share_text: "Join me on ADM Platform using my personal invitation link:",
       invite_copied_open_social: "Invite link copied! Ready to share on {app}.",
-      invite_loading_wait: "Loading your personal invitation link..."
+      invite_loading_wait: "Loading your personal invitation link...",
+      ledger_toggle_show: "Show",
+      ledger_toggle_hide: "Hide"
     },
 
     fr: {
@@ -214,7 +218,9 @@
       invite_copied: "Votre lien d'invitation a été copié !",
       invite_share_text: "Rejoignez-moi sur ADM Platform avec mon lien d'invitation :",
       invite_copied_open_social: "Lien copié ! Prêt à partager sur {app}.",
-      invite_loading_wait: "Chargement de votre lien d'invitation..."
+      invite_loading_wait: "Chargement de votre lien d'invitation...",
+      ledger_toggle_show: "Afficher",
+      ledger_toggle_hide: "Masquer"
     },
 
     ru: {
@@ -281,7 +287,9 @@
       invite_copied: "Ваша ссылка-приглашение скопирована!",
       invite_share_text: "Присоединяйтесь к ADM Platform по моей персональной ссылке:",
       invite_copied_open_social: "Ссылка скопирована! Можно поделиться в {app}.",
-      invite_loading_wait: "Загрузка вашей ссылки-приглашения..."
+      invite_loading_wait: "Загрузка вашей ссылки-приглашения...",
+      ledger_toggle_show: "Показать",
+      ledger_toggle_hide: "Скрыть"
     },
 
     ar: {
@@ -348,7 +356,9 @@
       invite_copied: "تم نسخ رابط الدعوة الخاص بك بنجاح!",
       invite_share_text: "انضم إليّ في منصة ADM عبر رابط الدعوة الخاص بي:",
       invite_copied_open_social: "تم نسخ الرابط! يمكنك مشاركته الآن عبر {app}.",
-      invite_loading_wait: "جاري تحميل رابط الدعوة الخاص بك..."
+      invite_loading_wait: "جاري تحميل رابط الدعوة الخاص بك...",
+      ledger_toggle_show: "عرض",
+      ledger_toggle_hide: "إخفاء"
     }
   };
 
@@ -381,6 +391,9 @@
   let currentFilterGen = "ALL";
   let currentFilterType = "ALL";
   let currentUserInviteLink = "";
+  let isLedgerOpen = false;
+  let currentLedgerPage = 1;
+  const LEDGER_PAGE_SIZE = 10;
 
   function escapeHtml(str) {
     return String(str || '')
@@ -508,89 +521,83 @@
     });
   }
 
+  function renderLedgerPagination(totalItems, totalPages) {
+    const cluster = document.getElementById('ledgerPaginationCluster');
+    if (!cluster) return;
+    cluster.innerHTML = '';
+
+    const prevBtn = document.createElement('button');
+    prevBtn.type = 'button';
+    prevBtn.className = 'pg-icon-btn';
+    prevBtn.innerHTML = '&laquo;';
+    prevBtn.disabled = (currentLedgerPage <= 1 || totalItems === 0);
+    prevBtn.onclick = () => {
+      if (currentLedgerPage > 1) {
+        currentLedgerPage--;
+        renderTable();
+      }
+    };
+    cluster.appendChild(prevBtn);
+
+    if (totalItems === 0) {
+      const p1 = document.createElement('button');
+      p1.type = 'button';
+      p1.className = 'pg-digit-btn active';
+      p1.textContent = '1';
+      cluster.appendChild(p1);
+    } else {
+      const pages = [];
+      if (totalPages <= 7) {
+        for (let i = 1; i <= totalPages; i++) pages.push(i);
+      } else {
+        pages.push(1);
+        if (currentLedgerPage > 3) pages.push('...');
+        const startP = Math.max(2, currentLedgerPage - 1);
+        const endP = Math.min(totalPages - 1, currentLedgerPage + 1);
+        for (let i = startP; i <= endP; i++) pages.push(i);
+        if (currentLedgerPage < totalPages - 2) pages.push('...');
+        pages.push(totalPages);
+      }
+
+      pages.forEach(p => {
+        if (p === '...') {
+          const dots = document.createElement('span');
+          dots.className = 'pg-ellipsis';
+          dots.textContent = '...';
+          cluster.appendChild(dots);
+        } else {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `pg-digit-btn${p === currentLedgerPage ? ' active' : ''}`;
+          btn.textContent = String(p);
+          btn.onclick = () => {
+            if (currentLedgerPage !== p) {
+              currentLedgerPage = p;
+              renderTable();
+            }
+          };
+          cluster.appendChild(btn);
+        }
+      });
+    }
+
+    const nextBtn = document.createElement('button');
+    nextBtn.type = 'button';
+    nextBtn.className = 'pg-icon-btn';
+    nextBtn.innerHTML = '&raquo;';
+    nextBtn.disabled = (currentLedgerPage >= totalPages || totalItems === 0);
+    nextBtn.onclick = () => {
+      if (currentLedgerPage < totalPages) {
+        currentLedgerPage++;
+        renderTable();
+      }
+    };
+    cluster.appendChild(nextBtn);
+  }
+
   function renderTable() {
     const transactionsTableBody = document.getElementById('transactionsTableBody');
     if (!transactionsTableBody) return;
-
-    function copyInviteToClipboard(text, onDone) {
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(onDone).catch(() => {
-          const ta = document.createElement('textarea');
-          ta.value = text;
-          document.body.appendChild(ta);
-          ta.select();
-          document.execCommand('copy');
-          document.body.removeChild(ta);
-          onDone();
-        });
-      } else {
-        const ta = document.createElement('textarea');
-        ta.value = text;
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand('copy');
-        document.body.removeChild(ta);
-        onDone();
-      }
-    }
-
-    const btnCopyTeamInviteLink = document.getElementById('btnCopyTeamInviteLink');
-    if (btnCopyTeamInviteLink) {
-      btnCopyTeamInviteLink.onclick = () => {
-        const t = translations[currentLang] || translations.en;
-        const inputEl = document.getElementById('teamInviteLinkInput');
-        const linkVal = currentUserInviteLink || (inputEl ? inputEl.value.trim() : '');
-        if (!linkVal) {
-          showToast(t.invite_loading_wait);
-          return;
-        }
-        copyInviteToClipboard(linkVal, () => showToast(t.invite_copied));
-      };
-    }
-
-    document.querySelectorAll('.social-share-btn[data-platform]').forEach(btn => {
-      btn.onclick = () => {
-        const t = translations[currentLang] || translations.en;
-        const inputEl = document.getElementById('teamInviteLinkInput');
-        const linkVal = currentUserInviteLink || (inputEl ? inputEl.value.trim() : '');
-        if (!linkVal) {
-          showToast(t.invite_loading_wait);
-          return;
-        }
-        const platform = btn.getAttribute('data-platform');
-        const shareMsg = `${t.invite_share_text} ${linkVal}`;
-
-        if (platform === 'facebook') {
-          window.open(
-            `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(linkVal)}&quote=${encodeURIComponent(t.invite_share_text)}`,
-            '_blank',
-            'noopener,noreferrer'
-          );
-        } else if (platform === 'whatsapp') {
-          window.open(
-            `https://api.whatsapp.com/send?text=${encodeURIComponent(shareMsg)}`,
-            '_blank',
-            'noopener,noreferrer'
-          );
-        } else if (platform === 'telegram') {
-          window.open(
-            `https://t.me/share/url?url=${encodeURIComponent(linkVal)}&text=${encodeURIComponent(t.invite_share_text)}`,
-            '_blank',
-            'noopener,noreferrer'
-          );
-        } else if (platform === 'tiktok') {
-          copyInviteToClipboard(linkVal, () => {
-            showToast(t.invite_copied_open_social.replace('{app}', 'TikTok'));
-            window.open('https://www.tiktok.com/', '_blank', 'noopener,noreferrer');
-          });
-        } else if (platform === 'instagram') {
-          copyInviteToClipboard(linkVal, () => {
-            showToast(t.invite_copied_open_social.replace('{app}', 'Instagram'));
-            window.open('https://www.instagram.com/', '_blank', 'noopener,noreferrer');
-          });
-        }
-      };
-    });
 
     const memberSearchInput = document.getElementById('memberSearchInput');
     const searchTerm = memberSearchInput ? memberSearchInput.value.trim().toLowerCase() : '';
@@ -608,6 +615,10 @@
       return matchSearch && matchGen && matchType;
     });
 
+    const totalPages = Math.max(1, Math.ceil(filtered.length / LEDGER_PAGE_SIZE));
+    if (currentLedgerPage > totalPages) currentLedgerPage = totalPages;
+    if (currentLedgerPage < 1) currentLedgerPage = 1;
+
     transactionsTableBody.innerHTML = '';
 
     if (filtered.length === 0) {
@@ -617,21 +628,25 @@
             ${t.no_results}
           </td>
         </tr>`;
+      renderLedgerPagination(0, 1);
       return;
     }
 
-    filtered.forEach(tx => {
+    const startIdx = (currentLedgerPage - 1) * LEDGER_PAGE_SIZE;
+    const pageRows = filtered.slice(startIdx, startIdx + LEDGER_PAGE_SIZE);
+
+    pageRows.forEach(tx => {
       const tr = document.createElement('tr');
       const isDirect = tx.type === 'DIRECT';
       const typeBadgeClass = isDirect ? 'direct' : 'daily';
       const typeText = isDirect ? t.type_direct : t.type_daily;
 
-      const capTagHtml = tx.isCapped 
-        ? `<span class="cap-tag-alert">⚠️ ${t.cap_triggered_tag}</span>` 
+      const capTagHtml = tx.isCapped
+        ? `<span class="cap-tag-alert">\u26a0\ufe0f ${t.cap_triggered_tag}</span>`
         : '';
 
-      const capitalDisplay = isDirect 
-        ? `${tx.memberCapital.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} USDT` 
+      const capitalDisplay = isDirect
+        ? `${tx.memberCapital.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} USDT`
         : `${t.profit_prefix} ${tx.memberDailyProfit.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} USDT`;
 
       tr.innerHTML = `
@@ -656,6 +671,8 @@
 
       transactionsTableBody.appendChild(tr);
     });
+
+    renderLedgerPagination(filtered.length, totalPages);
   }
 
   function applyLanguage(lang) {
@@ -699,6 +716,11 @@
     updateFilterDropdownLabels();
     renderGenerationsTab(activeGenerationTab);
     renderTable();
+    const ledgerToggleLabel = document.getElementById('ledgerToggleLabel');
+    if (ledgerToggleLabel) {
+      const t = translations[lang] || translations.en;
+      ledgerToggleLabel.textContent = isLedgerOpen ? t.ledger_toggle_hide : t.ledger_toggle_show;
+    }
   }
 
   let toastTimer = null;
@@ -790,6 +812,10 @@
 
         if (d.generations) serverGenerationsData = d.generations;
         if (d.transactions) serverTransactionsData = d.transactions;
+        const ledgerTxCountEl = document.getElementById('ledgerTxCount');
+        if (ledgerTxCountEl) {
+          ledgerTxCountEl.textContent = `(${Array.isArray(serverTransactionsData) ? serverTransactionsData.length : 0})`;
+        }
 
         applyLanguage(currentLang);
       }
@@ -884,6 +910,7 @@
           if (selectedGenLabel) selectedGenLabel.textContent = li.textContent;
           menuDropdownGen.classList.remove('show');
           if (dropdownGenWrapper) dropdownGenWrapper.classList.remove('open');
+          currentLedgerPage = 1;
           renderTable();
         };
       });
@@ -911,6 +938,7 @@
           if (selectedTypeLabel) selectedTypeLabel.textContent = li.textContent;
           menuDropdownType.classList.remove('show');
           if (dropdownTypeWrapper) dropdownTypeWrapper.classList.remove('open');
+          currentLedgerPage = 1;
           renderTable();
         };
       });
@@ -918,9 +946,37 @@
 
     document.onclick = () => closeAllDropdowns();
 
+    const ledgerToggleBtn = document.getElementById('ledgerAccordionToggle');
+    const ledgerSection = document.getElementById('teamLedgerSection');
+    const ledgerBody = document.getElementById('ledgerAccordionBody');
+    if (ledgerToggleBtn && ledgerBody) {
+      const toggleLedger = () => {
+        isLedgerOpen = !isLedgerOpen;
+        ledgerBody.classList.toggle('hidden', !isLedgerOpen);
+        if (ledgerSection) ledgerSection.classList.toggle('open', isLedgerOpen);
+        ledgerToggleBtn.classList.toggle('open', isLedgerOpen);
+        ledgerToggleBtn.setAttribute('aria-expanded', isLedgerOpen ? 'true' : 'false');
+        const ledgerToggleLabel = document.getElementById('ledgerToggleLabel');
+        if (ledgerToggleLabel) {
+          const t = translations[currentLang] || translations.en;
+          ledgerToggleLabel.textContent = isLedgerOpen ? t.ledger_toggle_hide : t.ledger_toggle_show;
+        }
+      };
+      ledgerToggleBtn.onclick = toggleLedger;
+      ledgerToggleBtn.onkeydown = (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          toggleLedger();
+        }
+      };
+    }
+
     const memberSearchInput = document.getElementById('memberSearchInput');
     if (memberSearchInput) {
-      memberSearchInput.oninput = renderTable;
+      memberSearchInput.oninput = () => {
+        currentLedgerPage = 1;
+        renderTable();
+      };
     }
 
     document.querySelectorAll('.bottom-nav .nav-item').forEach(navItem => {

@@ -1834,3 +1834,106 @@ html, body, body.binance-dark {
     height: 17px;
   }
 }
+
+
+/* === LEDGER COLLAPSIBLE ACCORDION === */
+.ledger-accordion-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  cursor: pointer;
+  user-select: none;
+  padding: 2px 0;
+  transition: var(--transition-smooth);
+}
+
+.ledger-accordion-header .ledger-heading {
+  flex-wrap: wrap;
+}
+
+.ledger-tx-count-badge {
+  background: rgba(240, 185, 11, 0.12);
+  color: var(--brand-yellow);
+  border: 1px solid rgba(240, 185, 11, 0.3);
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 12px;
+  font-family: monospace;
+}
+
+.ledger-toggle-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--bg-surface);
+  border: 1px solid rgba(240, 185, 11, 0.35);
+  color: var(--brand-yellow);
+  padding: 7px 12px;
+  border-radius: 8px;
+  font-size: 12.5px;
+  font-weight: 700;
+  flex-shrink: 0;
+  transition: var(--transition-smooth);
+}
+
+.ledger-accordion-header:hover .ledger-toggle-pill {
+  background: var(--brand-yellow);
+  color: #0B0E11;
+}
+
+.ledger-chevron {
+  transition: transform 0.25s ease;
+}
+
+.ledger-accordion-header.open .ledger-chevron {
+  transform: rotate(180deg);
+}
+
+.ledger-accordion-body {
+  margin-top: 18px;
+  padding-top: 18px;
+  border-top: 1px solid var(--border-subtle);
+  animation: ledgerSlideDown 0.22s ease forwards;
+}
+
+.ledger-accordion-body.hidden {
+  display: none !important;
+}
+
+.ledger-actions-drawer {
+  margin-bottom: 18px;
+}
+
+.pg-ellipsis {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 32px;
+  color: var(--text-secondary);
+  font-weight: 700;
+}
+
+@keyframes ledgerSlideDown {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 768px) {
+  .ledger-accordion-header {
+    gap: 8px;
+  }
+  .ledger-accordion-header .ledger-heading h3 {
+    font-size: 14.5px;
+  }
+  .ledger-toggle-pill {
+    padding: 6px 10px;
+    font-size: 11.5px;
+  }
+  .ledger-accordion-body {
+    margin-top: 14px;
+    padding-top: 14px;
+  }
+}
