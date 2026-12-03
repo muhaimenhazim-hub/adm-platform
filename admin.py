@@ -340,23 +340,69 @@ def list_users():
     q = request.args.get('q', '').strip()
     role = request.args.get('role', '').strip()
     kyc = request.args.get('kyc', '').strip()
+    investor_filter = request.args.get('investor_filter', '').strip().lower()
 
     conn = None
     try:
         conn = get_db()
         with conn.cursor() as cursor:
+            cursor.execute("""
+                SELECT
+                    COUNT(*) AS total_users,
+                    COALESCE(SUM(CASE WHEN COALESCE(b.active_capital, 0.0000) > 0 OR EXISTS (SELECT 1 FROM investment_lots il WHERE il.user_id = u.id) THEN 1 ELSE 0 END), 0) AS active_investors,
+                    COALESCE(SUM(CASE WHEN COALESCE(b.active_capital, 0.0000) <= 0 AND NOT EXISTS (SELECT 1 FROM investment_lots il WHERE il.user_id = u.id) THEN 1 ELSE 0 END), 0) AS inactive_users
+                FROM users u
+                LEFT JOIN user_balances b ON u.id = b.user_id
+            """)
+            sum_row = cursor.fetchone() or {}
+
+            cursor.execute("SELECT id, referral_code, referred_by FROM users")
+            ref_rows = cursor.fetchall() or []
+            ref_children_map = {}
+            for rr in ref_rows:
+                rb = rr.get('referred_by')
+                if rb:
+                    ref_children_map.setdefault(rb, []).append(rr)
+
+            def _count_5gen_team(root_id, root_ref_code):
+                if not root_ref_code:
+                    return 0
+                curr_codes = [root_ref_code]
+                seen = {root_id}
+                count = 0
+                for _ in range(5):
+                    next_codes = []
+                    for c in curr_codes:
+                        for ch in ref_children_map.get(c, []):
+                            ch_id = ch['id']
+                            if ch_id not in seen:
+                                seen.add(ch_id)
+                                count += 1
+                                if ch.get('referral_code'):
+                                    next_codes.append(ch['referral_code'])
+                    curr_codes = next_codes
+                    if not curr_codes:
+                        break
+                return count
+
             sql = """
-                SELECT u.id, u.uid, u.username, u.email, u.phone, u.role, u.referral_code,
+                SELECT u.id, u.uid, u.username, u.email, u.phone, u.role, u.referral_code, u.referred_by,
                        u.kyc_status, u.status, u.created_at,
                        COALESCE(b.active_capital, 0.0000) AS active_capital,
                        COALESCE(b.withdrawable_profit, 0.0000) AS withdrawable_profit,
                        COALESCE(b.locked_principal, 0.0000) AS locked_principal,
                        COALESCE(b.unlocked_principal, 0.0000) AS unlocked_principal,
                        COALESCE(b.total_lifetime_profit, 0.0000) AS total_lifetime_profit,
-                       uw.derivation_index, uw.trc20_address, uw.bep20_address
+                       uw.derivation_index, uw.trc20_address, uw.bep20_address,
+                       l.id AS leader_id, l.uid AS leader_uid, l.username AS leader_username,
+                       l.email AS leader_email, l.phone AS leader_phone, l.referral_code AS leader_referral_code,
+                       (COALESCE(b.active_capital, 0.0000) > 0 OR EXISTS (SELECT 1 FROM investment_lots il WHERE il.user_id = u.id)) AS has_invested,
+                       (k.id IS NOT NULL) AS has_kyc_record
                 FROM users u
                 LEFT JOIN user_balances b ON u.id = b.user_id
                 LEFT JOIN user_wallets uw ON u.id = uw.user_id
+                LEFT JOIN users l ON u.referred_by = l.referral_code
+                LEFT JOIN kyc_verifications k ON u.id = k.user_id
                 WHERE 1=1
             """
             params = []
@@ -374,18 +420,340 @@ def list_users():
                 sql += " AND u.kyc_status = %s"
                 params.append(kyc)
 
-            sql += " ORDER BY u.id DESC LIMIT 100"
+            if investor_filter == 'active':
+                sql += " AND (COALESCE(b.active_capital, 0.0000) > 0 OR EXISTS (SELECT 1 FROM investment_lots il WHERE il.user_id = u.id))"
+            elif investor_filter == 'inactive':
+                sql += " AND (COALESCE(b.active_capital, 0.0000) <= 0 AND NOT EXISTS (SELECT 1 FROM investment_lots il WHERE il.user_id = u.id))"
+
+            sql += " ORDER BY u.id DESC LIMIT 500"
             cursor.execute(sql, tuple(params))
             raw_users = cursor.fetchall() or []
             users = []
             for u in raw_users:
                 u_dict = dict(u)
                 u_dict['contact'] = _format_admin_contact(u_dict.get('email'), u_dict.get('phone'))
+                u_dict['leader_contact'] = _format_admin_contact(u_dict.get('leader_email'), u_dict.get('leader_phone')) if u_dict.get('leader_id') else ''
+                u_dict['team_count'] = _count_5gen_team(u_dict['id'], u_dict.get('referral_code'))
+                u_dict['has_invested'] = bool(u_dict.get('has_invested'))
+                u_dict['has_kyc_record'] = bool(u_dict.get('has_kyc_record'))
                 if isinstance(u_dict.get('created_at'), datetime):
                     u_dict['created_at'] = u_dict['created_at'].strftime('%Y-%m-%d %H:%M')
                 users.append(u_dict)
 
-            return jsonify({"status": "success", "success": True, "users": users}), 200
+            return jsonify({
+                "status": "success",
+                "success": True,
+                "users": users,
+                "summary": {
+                    "total_users": int(sum_row.get('total_users') or 0),
+                    "active_investors": int(sum_row.get('active_investors') or 0),
+                    "inactive_users": int(sum_row.get('inactive_users') or 0)
+                }
+            }), 200
+    except Exception as e:
+        return jsonify({"status": "error", "success": False, "message": str(e)}), 500
+    finally:
+        if conn:
+            conn.close()
+
+
+@admin_bp.route('/users/<int:target_user_id>/team', methods=['GET'])
+@admin_required
+def get_user_team_details(target_user_id):
+    conn = None
+    try:
+        conn = get_db()
+        with conn.cursor() as cursor:
+            cursor.execute("""
+                SELECT u.id, u.uid, u.username, u.email, u.phone, u.referral_code, u.referred_by,
+                       u.kyc_status, u.status, COALESCE(b.active_capital, 0.0000) AS active_capital,
+                       l.id AS leader_id, l.uid AS leader_uid, l.username AS leader_username,
+                       l.email AS leader_email, l.phone AS leader_phone, l.referral_code AS leader_referral_code
+                FROM users u
+                LEFT JOIN user_balances b ON u.id = b.user_id
+                LEFT JOIN users l ON u.referred_by = l.referral_code
+                WHERE u.id = %s
+            """, (target_user_id,))
+            target = cursor.fetchone()
+            if not target:
+                return jsonify({"status": "error", "success": False, "message": "User not found"}), 404
+
+            referral_code = target.get('referral_code') or ''
+
+            cursor.execute("""
+                SELECT u.id, u.uid, u.username, u.email, u.phone, u.referral_code, u.referred_by,
+                       u.kyc_status, u.created_at,
+                       COALESCE(b.active_capital, 0.0000) AS active_capital,
+                       b.updated_at AS balance_updated_at,
+                       (SELECT MAX(il.start_date) FROM investment_lots il WHERE il.user_id = u.id AND il.status IN ('locked', 'unlocked')) AS lot_invest_date,
+                       (SELECT MAX(t.created_at) FROM transactions t WHERE t.user_id = u.id AND t.type = 'deposit' AND t.status = 'completed' AND t.net_amount > 0 AND (t.admin_note IS NULL OR t.admin_note NOT LIKE 'Manual %' OR t.admin_note LIKE 'Manual CREDIT on active_capital%')) AS tx_invest_date
+                FROM users u
+                LEFT JOIN user_balances b ON u.id = b.user_id
+                ORDER BY u.id DESC
+            """)
+            all_users = cursor.fetchall() or []
+
+            ref_to_children = {}
+            for u in all_users:
+                ref = u.get('referred_by')
+                if ref:
+                    ref_to_children.setdefault(ref, []).append(u)
+
+            generations = {
+                f"L{i}": {
+                    "members": 0,
+                    "activeMembers": 0,
+                    "inactiveMembers": 0,
+                    "membersList": [],
+                    "totalCapital": 0.00,
+                    "directBonus": 0.00,
+                    "dailyComm": 0.00
+                }
+                for i in range(1, 6)
+            }
+
+            current_codes = [referral_code] if referral_code else []
+            all_downline_ids = {target_user_id}
+
+            for level in range(1, 6):
+                key = f"L{level}"
+                next_codes = []
+                for p_code in current_codes:
+                    for child in ref_to_children.get(p_code, []):
+                        if child['id'] not in all_downline_ids:
+                            all_downline_ids.add(child['id'])
+                            child_cap = float(child.get('active_capital') or 0.0)
+                            is_member_active = (child_cap >= 50.00)
+
+                            generations[key]['members'] += 1
+                            if is_member_active:
+                                generations[key]['activeMembers'] += 1
+                            else:
+                                generations[key]['inactiveMembers'] += 1
+
+                            contact_info = _format_admin_contact(child.get('email'), child.get('phone')) or '-'
+                            child_created = child.get('created_at')
+                            reg_time_str = child_created.strftime("%Y-%m-%d %H:%M") if isinstance(child_created, datetime) else str(child_created or '---')[:16]
+
+                            inv_dt = child.get('lot_invest_date') or child.get('tx_invest_date') or (child.get('balance_updated_at') if child_cap > 0 else None)
+                            if child_cap > 0 and inv_dt:
+                                inv_time_str = inv_dt.strftime("%Y-%m-%d %H:%M") if isinstance(inv_dt, datetime) else str(inv_dt)[:16]
+                            else:
+                                inv_time_str = '---'
+
+                            generations[key]['membersList'].append({
+                                "id": child['id'],
+                                "uid": child.get('uid') or '',
+                                "username": child.get('username') or 'Member',
+                                "contact": contact_info,
+                                "registeredAt": reg_time_str,
+                                "investedAt": inv_time_str,
+                                "activeCapital": round(child_cap, 2),
+                                "isActive": is_member_active
+                            })
+                            generations[key]['totalCapital'] += child_cap
+                            if child.get('referral_code'):
+                                next_codes.append(child['referral_code'])
+                current_codes = next_codes
+
+            cursor.execute("""
+                SELECT generation, type, amount
+                FROM referral_commissions
+                WHERE leader_id = %s
+            """, (target_user_id,))
+            comm_rows = cursor.fetchall() or []
+            for cr in comm_rows:
+                amt = float(cr.get('amount') or 0.0)
+                gen_val = str(cr.get('generation') or 'L1').upper()
+                gen_key = gen_val if gen_val.startswith('L') else f"L{gen_val}"
+                if gen_key in generations:
+                    raw_type = str(cr.get('type') or '').upper()
+                    if raw_type in ('DIRECT', 'FIRST_DEPOSIT'):
+                        generations[gen_key]['directBonus'] += amt
+                    else:
+                        generations[gen_key]['dailyComm'] += amt
+
+            for k in generations:
+                generations[k]['totalCapital'] = round(generations[k]['totalCapital'], 2)
+                generations[k]['directBonus'] = round(generations[k]['directBonus'], 2)
+                generations[k]['dailyComm'] = round(generations[k]['dailyComm'], 2)
+
+            total_team_members = sum(generations[f"L{i}"]['members'] for i in range(1, 6))
+            total_active_members = sum(generations[f"L{i}"]['activeMembers'] for i in range(1, 6))
+            total_inactive_members = sum(generations[f"L{i}"]['inactiveMembers'] for i in range(1, 6))
+
+            leader_payload = None
+            if target.get('leader_id'):
+                leader_payload = {
+                    "id": target['leader_id'],
+                    "uid": target.get('leader_uid') or '',
+                    "username": target.get('leader_username') or '',
+                    "contact": _format_admin_contact(target.get('leader_email'), target.get('leader_phone')) or '---',
+                    "referral_code": target.get('leader_referral_code') or ''
+                }
+
+            return jsonify({
+                "status": "success",
+                "success": True,
+                "user": {
+                    "id": target['id'],
+                    "uid": target.get('uid') or '',
+                    "username": target.get('username') or '',
+                    "contact": _format_admin_contact(target.get('email'), target.get('phone')) or '---',
+                    "referral_code": referral_code,
+                    "active_capital": float(target.get('active_capital') or 0.0)
+                },
+                "leader": leader_payload,
+                "generations": generations,
+                "total_team_members": total_team_members,
+                "total_active_members": total_active_members,
+                "total_inactive_members": total_inactive_members
+            }), 200
+    except Exception as e:
+        return jsonify({"status": "error", "success": False, "message": str(e)}), 500
+    finally:
+        if conn:
+            conn.close()
+
+
+@admin_bp.route('/users/kyc', methods=['GET'])
+@admin_required
+def list_kyc_records():
+    q = request.args.get('q', '').strip()
+    status_filter = request.args.get('status', '').strip().lower()
+
+    conn = None
+    try:
+        conn = get_db()
+        with conn.cursor() as cursor:
+            sql = """
+                SELECT u.id AS user_id, u.uid, u.username, u.email, u.phone, u.kyc_status, u.created_at,
+                       k.id AS kyc_id, k.doc_type, k.doc_number, k.full_name, k.birth_date,
+                       k.status AS kyc_record_status, k.submitted_at, k.reviewed_at,
+                       (k.front_image IS NOT NULL AND CHAR_LENGTH(k.front_image) > 20) AS has_front_base64,
+                       (k.back_image IS NOT NULL AND CHAR_LENGTH(k.back_image) > 20) AS has_back_base64,
+                       k.front_image_path, k.back_image_path
+                FROM users u
+                LEFT JOIN kyc_verifications k ON u.id = k.user_id
+                WHERE (k.id IS NOT NULL OR u.kyc_status = 'verified')
+            """
+            params = []
+
+            if status_filter in ('verified', 'pending', 'rejected'):
+                sql += " AND COALESCE(k.status, u.kyc_status) = %s"
+                params.append(status_filter)
+
+            if q:
+                sql += " AND (u.uid LIKE %s OR u.username LIKE %s OR u.email LIKE %s OR u.phone LIKE %s OR k.full_name LIKE %s OR k.doc_number LIKE %s)"
+                term = f"%{q}%"
+                params.extend([term, term, term, term, term, term])
+
+            sql += " ORDER BY COALESCE(k.submitted_at, u.created_at) DESC, u.id DESC LIMIT 500"
+            cursor.execute(sql, tuple(params))
+            rows = cursor.fetchall() or []
+
+            records = []
+            for r in rows:
+                bdate = r.get('birth_date')
+                bdate_str = bdate.strftime('%Y-%m-%d') if isinstance(bdate, (datetime, date)) else (str(bdate)[:10] if bdate else '---')
+                sub_dt = r.get('submitted_at') or r.get('created_at')
+                sub_str = sub_dt.strftime('%Y-%m-%d %H:%M') if isinstance(sub_dt, datetime) else str(sub_dt or '---')[:16]
+                rev_dt = r.get('reviewed_at')
+                rev_str = rev_dt.strftime('%Y-%m-%d %H:%M') if isinstance(rev_dt, datetime) else (str(rev_dt)[:16] if rev_dt else '---')
+
+                has_front = bool(r.get('has_front_base64')) or bool(r.get('front_image_path') and r.get('front_image_path') != '/assets/kyc/default_front.jpg')
+                has_back = bool(r.get('has_back_base64')) or bool(r.get('back_image_path'))
+
+                records.append({
+                    "user_id": int(r['user_id']),
+                    "uid": r.get('uid') or '',
+                    "username": r.get('username') or '',
+                    "contact": _format_admin_contact(r.get('email'), r.get('phone')) or '---',
+                    "kyc_status": r.get('kyc_record_status') or r.get('kyc_status') or 'unverified',
+                    "doc_type": (r.get('doc_type') or '').lower(),
+                    "doc_number": r.get('doc_number') or '---',
+                    "full_name": r.get('full_name') or '---',
+                    "birth_date": bdate_str,
+                    "submitted_at": sub_str,
+                    "reviewed_at": rev_str,
+                    "has_front_image": has_front,
+                    "has_back_image": has_back
+                })
+
+            return jsonify({"status": "success", "success": True, "records": records}), 200
+    except Exception as e:
+        return jsonify({"status": "error", "success": False, "message": str(e)}), 500
+    finally:
+        if conn:
+            conn.close()
+
+
+@admin_bp.route('/users/<int:target_user_id>/kyc', methods=['GET'])
+@admin_required
+def get_user_kyc_detail(target_user_id):
+    conn = None
+    try:
+        conn = get_db()
+        with conn.cursor() as cursor:
+            cursor.execute("""
+                SELECT u.id AS user_id, u.uid, u.username, u.email, u.phone, u.kyc_status, u.created_at,
+                       k.doc_type, k.doc_number, k.full_name, k.birth_date,
+                       k.front_image, k.back_image, k.front_image_path, k.back_image_path,
+                       k.status AS kyc_record_status, k.admin_notes, k.submitted_at, k.reviewed_at
+                FROM users u
+                LEFT JOIN kyc_verifications k ON u.id = k.user_id
+                WHERE u.id = %s
+                LIMIT 1
+            """, (target_user_id,))
+            row = cursor.fetchone()
+            if not row:
+                return jsonify({"status": "error", "success": False, "message": "User not found"}), 404
+
+            bdate = row.get('birth_date')
+            bdate_str = bdate.strftime('%Y-%m-%d') if isinstance(bdate, (datetime, date)) else (str(bdate)[:10] if bdate else '---')
+            sub_dt = row.get('submitted_at')
+            sub_str = sub_dt.strftime('%Y-%m-%d %H:%M') if isinstance(sub_dt, datetime) else (str(sub_dt)[:16] if sub_dt else '---')
+            rev_dt = row.get('reviewed_at')
+            rev_str = rev_dt.strftime('%Y-%m-%d %H:%M') if isinstance(rev_dt, datetime) else (str(rev_dt)[:16] if rev_dt else '---')
+
+            raw_front = row.get('front_image') or ''
+            raw_front_path = row.get('front_image_path') or ''
+            if len(str(raw_front)) > 20:
+                front_img = raw_front
+            elif raw_front_path and raw_front_path != '/assets/kyc/default_front.jpg':
+                front_img = raw_front_path
+            else:
+                front_img = ''
+
+            raw_back = row.get('back_image') or ''
+            raw_back_path = row.get('back_image_path') or ''
+            if len(str(raw_back)) > 20:
+                back_img = raw_back
+            elif raw_back_path:
+                back_img = raw_back_path
+            else:
+                back_img = ''
+
+            return jsonify({
+                "status": "success",
+                "success": True,
+                "kyc": {
+                    "user_id": int(row['user_id']),
+                    "uid": row.get('uid') or '',
+                    "username": row.get('username') or '',
+                    "contact": _format_admin_contact(row.get('email'), row.get('phone')) or '---',
+                    "kyc_status": row.get('kyc_record_status') or row.get('kyc_status') or 'unverified',
+                    "doc_type": (row.get('doc_type') or '').lower(),
+                    "doc_number": row.get('doc_number') or '---',
+                    "full_name": row.get('full_name') or '---',
+                    "birth_date": bdate_str,
+                    "admin_notes": row.get('admin_notes') or '',
+                    "submitted_at": sub_str,
+                    "reviewed_at": rev_str,
+                    "front_image": front_img,
+                    "back_image": back_img
+                }
+            }), 200
     except Exception as e:
         return jsonify({"status": "error", "success": False, "message": str(e)}), 500
     finally:

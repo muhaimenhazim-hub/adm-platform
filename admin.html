@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>ADM - Master Administration Panel</title>
     <meta name="description" content="ADM Master Control and Administration Panel">
-    <link rel="stylesheet" href="admin.css?v=aura3">
+    <link rel="stylesheet" href="admin.css?v=aura4">
     <link rel="icon" type="image/x-icon" href="favicon.ico">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -311,47 +311,141 @@
 
                 <!-- 2. USER MANAGEMENT TAB -->
                 <section class="tab-pane" id="pane-users">
-                    <div class="adm-card users-directory-card">
-                        <div class="card-header users-toolbar flex-wrap-mobile">
-                            <div class="search-box-wrapper">
-                                <svg class="search-icon" viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
-                                <input type="text" id="userSearchInput" class="adm-input search-users-input" data-i18n="search_users_ph" placeholder="Search by UID, Email, Username, Phone, Referral Code...">
+                    <!-- Clickable User Statistics Bar -->
+                    <div class="stats-grid users-stats-grid">
+                        <div class="stat-card user-stat-filter-card active-stat-filter" id="statCardTotalUsers" data-investor-filter="all" role="button" tabindex="0">
+                            <div class="stat-header">
+                                <span class="stat-label" data-i18n="users_stat_total">Total Users</span>
+                                <div class="stat-icon-box cyan">
+                                    <svg viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+                                </div>
                             </div>
-                            <div class="card-actions users-filter-group">
-                                <select id="filterUserRole" class="adm-select">
-                                    <option value="" data-i18n="filter_all_roles">All Roles</option>
-                                    <option value="user">User</option>
-                                    <option value="admin">Admin</option>
-                                </select>
-                                <select id="filterUserKyc" class="adm-select">
-                                    <option value="" data-i18n="filter_all_kyc">All KYC Statuses</option>
-                                    <option value="verified">Verified</option>
-                                    <option value="pending">Pending</option>
-                                    <option value="unverified">Unverified</option>
-                                    <option value="rejected">Rejected</option>
-                                </select>
+                            <div class="stat-value" id="usersStatTotal">0</div>
+                            <div class="stat-footer neutral">
+                                <span data-i18n="users_stat_total_sub">All registered users</span>
                             </div>
                         </div>
 
-                        <div class="card-body no-padding table-responsive">
-                            <table class="adm-table users-pro-table" id="tableUsers">
-                                <thead>
-                                    <tr>
-                                        <th>UID</th>
-                                        <th data-i18n="col_user">Identity</th>
-                                        <th data-i18n="col_unique_key">Unique Key / Wallet</th>
-                                        <th data-i18n="col_active_capital">Active Base Balance</th>
-                                        <th data-i18n="col_profit_balance">Available Settlement Balance</th>
-                                        <th data-i18n="col_kyc">KYC</th>
-                                        <th data-i18n="col_status">Status</th>
-                                        <th data-i18n="col_created">Registered</th>
-                                        <th data-i18n="col_actions">Actions</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="usersTableBody">
-                                    <tr><td colspan="9" class="text-center py-4 text-muted" data-i18n="loading_data">Loading user directory...</td></tr>
-                                </tbody>
-                            </table>
+                        <div class="stat-card user-stat-filter-card" id="statCardActiveUsers" data-investor-filter="active" role="button" tabindex="0">
+                            <div class="stat-header">
+                                <span class="stat-label" data-i18n="users_stat_active">Active Users</span>
+                                <div class="stat-icon-box green">
+                                    <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+                                </div>
+                            </div>
+                            <div class="stat-value" id="usersStatActive">0</div>
+                            <div class="stat-footer positive">
+                                <span data-i18n="users_stat_active_sub">Users who have invested</span>
+                            </div>
+                        </div>
+
+                        <div class="stat-card user-stat-filter-card" id="statCardInactiveUsers" data-investor-filter="inactive" role="button" tabindex="0">
+                            <div class="stat-header">
+                                <span class="stat-label" data-i18n="users_stat_inactive">Inactive Users</span>
+                                <div class="stat-icon-box red">
+                                    <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.42 0-8-3.58-8-8 0-1.85.63-3.55 1.69-4.9L16.9 18.31C15.55 19.37 13.85 20 12 20zm6.31-3.1L7.1 5.69C8.45 4.63 10.15 4 12 4c4.42 0 8 3.58 8 8 0 1.85-.63 3.55-1.69 4.9z"/></svg>
+                                </div>
+                            </div>
+                            <div class="stat-value" id="usersStatInactive">0</div>
+                            <div class="stat-footer neutral">
+                                <span data-i18n="users_stat_inactive_sub">Not invested yet</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- User Management Sub Navigation -->
+                    <div class="pane-sub-nav users-sub-nav">
+                        <button type="button" class="sub-nav-btn active" data-user-sub="directory" data-i18n="sub_user_directory">User Directory & Teams</button>
+                        <button type="button" class="sub-nav-btn" data-user-sub="kyc" data-i18n="sub_user_kyc">KYC Information</button>
+                    </div>
+
+                    <!-- Sub-view 1: User Directory -->
+                    <div class="user-sub-view-pane active" id="subview-user-directory">
+                        <div class="adm-card users-directory-card">
+                            <div class="card-header users-toolbar flex-wrap-mobile">
+                                <div class="search-box-wrapper">
+                                    <svg class="search-icon" viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+                                    <input type="text" id="userSearchInput" class="adm-input search-users-input" data-i18n="search_users_ph" placeholder="Search by UID, Email, Username, Phone, Referral Code...">
+                                </div>
+                                <div class="card-actions users-filter-group">
+                                    <select id="filterUserRole" class="adm-select">
+                                        <option value="" data-i18n="filter_all_roles">All Roles</option>
+                                        <option value="user">User</option>
+                                        <option value="admin">Admin</option>
+                                    </select>
+                                    <select id="filterUserKyc" class="adm-select">
+                                        <option value="" data-i18n="filter_all_kyc">All KYC Statuses</option>
+                                        <option value="verified">Verified</option>
+                                        <option value="pending">Pending</option>
+                                        <option value="unverified">Unverified</option>
+                                        <option value="rejected">Rejected</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="card-body no-padding table-responsive">
+                                <table class="adm-table users-pro-table" id="tableUsers">
+                                    <thead>
+                                        <tr>
+                                            <th>UID</th>
+                                            <th data-i18n="col_user">Identity</th>
+                                            <th data-i18n="col_leader_team">Leader & Team</th>
+                                            <th data-i18n="col_unique_key">Unique Key / Wallet</th>
+                                            <th data-i18n="col_active_capital">Active Base Balance</th>
+                                            <th data-i18n="col_profit_balance">Available Settlement Balance</th>
+                                            <th data-i18n="col_kyc">KYC</th>
+                                            <th data-i18n="col_status">Status</th>
+                                            <th data-i18n="col_created">Registered</th>
+                                            <th data-i18n="col_actions">Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="usersTableBody">
+                                        <tr><td colspan="10" class="text-center py-4 text-muted" data-i18n="loading_data">Loading user directory...</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Sub-view 2: KYC Information -->
+                    <div class="user-sub-view-pane" id="subview-user-kyc">
+                        <div class="adm-card users-directory-card">
+                            <div class="card-header users-toolbar flex-wrap-mobile">
+                                <div class="search-box-wrapper">
+                                    <svg class="search-icon" viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+                                    <input type="text" id="kycSearchInput" class="adm-input search-users-input" data-i18n="search_kyc_ph" placeholder="Search by UID, Username, Full Name, Document Number...">
+                                </div>
+                                <div class="card-actions users-filter-group">
+                                    <select id="filterKycListStatus" class="adm-select">
+                                        <option value="all" data-i18n="kyc_filter_all">All Submitted KYC</option>
+                                        <option value="verified" data-i18n="kyc_filter_verified">Verified</option>
+                                        <option value="pending" data-i18n="kyc_filter_pending">Pending</option>
+                                        <option value="rejected" data-i18n="kyc_filter_rejected">Rejected</option>
+                                    </select>
+                                    <button type="button" class="adm-btn btn-secondary btn-sm" id="btnRefreshKycList" data-i18n="refresh">Refresh</button>
+                                </div>
+                            </div>
+
+                            <div class="card-body no-padding table-responsive">
+                                <table class="adm-table users-pro-table" id="tableKycRecords">
+                                    <thead>
+                                        <tr>
+                                            <th>UID</th>
+                                            <th data-i18n="col_user">Identity</th>
+                                            <th data-i18n="col_kyc_fullname">Full Name</th>
+                                            <th data-i18n="col_kyc_birthdate">Date of Birth</th>
+                                            <th data-i18n="col_kyc_doc">Document Type & No.</th>
+                                            <th data-i18n="col_kyc_docs_status">Documents</th>
+                                            <th data-i18n="col_kyc">KYC</th>
+                                            <th data-i18n="col_date">Submitted</th>
+                                            <th data-i18n="col_actions">Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="kycRecordsTableBody">
+                                        <tr><td colspan="9" class="text-center py-4 text-muted" data-i18n="loading_data">Loading KYC records...</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
                         </div>
                     </div>
                 </section>
@@ -682,11 +776,110 @@
         </div>
     </div>
 
+    <!-- Modal 3: User Team 5-Generation Viewer -->
+    <div class="adm-modal-backdrop" id="modalUserTeam">
+        <div class="adm-modal adm-modal-xl">
+            <div class="modal-header">
+                <h3 data-i18n="modal_team_title">Team Members (Generations 1 - 5)</h3>
+                <button class="modal-close-btn" data-close="modalUserTeam">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="team-modal-brief" id="teamModalUserBrief">--</div>
+
+                <div class="team-gen-tabs" id="adminTeamGenTabs">
+                    <button type="button" class="team-gen-tab-btn active" data-gen="L1"><span data-i18n="gen_1">Level 1</span> (<span id="admGenCountL1">0</span>)</button>
+                    <button type="button" class="team-gen-tab-btn" data-gen="L2"><span data-i18n="gen_2">Level 2</span> (<span id="admGenCountL2">0</span>)</button>
+                    <button type="button" class="team-gen-tab-btn" data-gen="L3"><span data-i18n="gen_3">Level 3</span> (<span id="admGenCountL3">0</span>)</button>
+                    <button type="button" class="team-gen-tab-btn" data-gen="L4"><span data-i18n="gen_4">Level 4</span> (<span id="admGenCountL4">0</span>)</button>
+                    <button type="button" class="team-gen-tab-btn" data-gen="L5"><span data-i18n="gen_5">Level 5</span> (<span id="admGenCountL5">0</span>)</button>
+                </div>
+
+                <div class="team-gen-summary-grid" id="adminTeamGenSummary">
+                    <div class="team-gen-stat-box clickable active" data-member-filter="ALL" role="button" tabindex="0">
+                        <span class="team-gen-stat-lbl" data-i18n="gen_total">Total Members</span>
+                        <strong class="team-gen-stat-val" id="admGenTotalCount">0</strong>
+                    </div>
+                    <div class="team-gen-stat-box clickable" data-member-filter="ACTIVE" role="button" tabindex="0">
+                        <span class="team-gen-stat-lbl" data-i18n="gen_active">Active (Invested)</span>
+                        <strong class="team-gen-stat-val text-success" id="admGenActiveCount">0</strong>
+                    </div>
+                    <div class="team-gen-stat-box clickable" data-member-filter="INACTIVE" role="button" tabindex="0">
+                        <span class="team-gen-stat-lbl" data-i18n="gen_inactive">Inactive</span>
+                        <strong class="team-gen-stat-val text-danger" id="admGenInactiveCount">0</strong>
+                    </div>
+                    <div class="team-gen-stat-box">
+                        <span class="team-gen-stat-lbl" data-i18n="gen_capital">Level Capital</span>
+                        <strong class="team-gen-stat-val text-gold" id="admGenCapital">$0.00</strong>
+                    </div>
+                    <div class="team-gen-stat-box">
+                        <span class="team-gen-stat-lbl" data-i18n="gen_direct_bonus">Direct Bonus</span>
+                        <strong class="team-gen-stat-val text-success" id="admGenDirectBonus">$0.00</strong>
+                    </div>
+                    <div class="team-gen-stat-box">
+                        <span class="team-gen-stat-lbl" data-i18n="gen_daily_comm">Daily Commission</span>
+                        <strong class="team-gen-stat-val text-success" id="admGenDailyComm">$0.00</strong>
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="adm-table" id="tableAdminTeamMembers">
+                        <thead>
+                            <tr>
+                                <th data-i18n="col_user">Member / UID</th>
+                                <th data-i18n="col_contact">Email / Phone</th>
+                                <th data-i18n="col_reg_time">Registered</th>
+                                <th data-i18n="col_invest_time">Invested</th>
+                                <th data-i18n="col_active_invest">Active Investment</th>
+                            </tr>
+                        </thead>
+                        <tbody id="adminTeamMembersBody">
+                            <tr><td colspan="5" class="text-center py-4 text-muted">--</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal 4: Individual User KYC Details -->
+    <div class="adm-modal-backdrop" id="modalKycDetail">
+        <div class="adm-modal adm-modal-lg">
+            <div class="modal-header">
+                <h3 data-i18n="modal_kyc_detail_title">User KYC Verification Details</h3>
+                <button class="modal-close-btn" data-close="modalKycDetail">&times;</button>
+            </div>
+            <div class="modal-body" id="kycDetailBody">
+                <div class="text-center py-4 text-muted">--</div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="adm-btn btn-secondary" data-close="modalKycDetail" data-i18n="close_btn">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal 5: KYC Document Image Zoom Lightbox -->
+    <div class="adm-modal-backdrop" id="modalKycImageZoom">
+        <div class="adm-modal adm-modal-zoom">
+            <div class="modal-header">
+                <h3 id="kycZoomTitle">Document Preview</h3>
+                <div class="kyc-zoom-toolbar">
+                    <button type="button" class="adm-btn btn-secondary btn-sm" id="btnKycZoomOut">-</button>
+                    <button type="button" class="adm-btn btn-secondary btn-sm" id="btnKycZoomReset">100%</button>
+                    <button type="button" class="adm-btn btn-secondary btn-sm" id="btnKycZoomIn">+</button>
+                    <button type="button" class="modal-close-btn" data-close="modalKycImageZoom">&times;</button>
+                </div>
+            </div>
+            <div class="modal-body kyc-zoom-viewport" id="kycZoomViewport">
+                <img id="kycZoomImage" src="" alt="KYC Document">
+            </div>
+        </div>
+    </div>
+
     <!-- Notification Toast Element -->
     <div class="adm-toast-container" id="toastContainer"></div>
 
     <!-- Scripts: بارگذاری کانفیگ مرکزی قبل از اسکریپت ادمین -->
     <script src="config.js"></script>
-    <script src="admin.js?v=3"></script>
+    <script src="admin.js?v=4"></script>
 </body>
 </html>

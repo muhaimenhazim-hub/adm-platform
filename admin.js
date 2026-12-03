@@ -137,7 +137,56 @@
             deposits_title: "Real Network Depositors (TRC20 / BEP20)",
             deposits_subtitle: "Users who deposited real USDT via TRC20 or BEP20, with deposit addresses, notification status, and collection confirmation.",
             btn_deposit_done: "Done",
-            msg_new_deposit: "New network deposit received!"
+            msg_new_deposit: "New network deposit received!",
+            users_stat_total: "Total Users",
+            users_stat_total_sub: "All registered users",
+            users_stat_active: "Active Users",
+            users_stat_active_sub: "Users who have invested",
+            users_stat_inactive: "Inactive Users",
+            users_stat_inactive_sub: "Not invested yet",
+            sub_user_directory: "User Directory & Teams",
+            sub_user_kyc: "KYC Information",
+            col_leader_team: "Leader & Team",
+            leader_label: "Leader:",
+            no_leader_root: "No Leader (Root)",
+            btn_view_team: "View Team Members",
+            btn_view_kyc: "KYC Info",
+            btn_view_kyc_details: "View Details & Docs",
+            search_kyc_ph: "Search by UID, Username, Full Name, Document Number...",
+            kyc_filter_all: "All Submitted KYC",
+            kyc_filter_verified: "Verified",
+            kyc_filter_pending: "Pending",
+            kyc_filter_rejected: "Rejected",
+            col_kyc_fullname: "Full Name",
+            col_kyc_birthdate: "Date of Birth",
+            col_kyc_doc: "Document Type & No.",
+            col_kyc_docs_status: "Documents",
+            modal_team_title: "Team Members (Generations 1 - 5)",
+            modal_kyc_detail_title: "User KYC Verification Details",
+            close_btn: "Close",
+            doc_national_id: "National ID (Tazkira)",
+            doc_passport: "International Passport",
+            doc_driving_license: "Driver's License (If Provided)",
+            doc_not_provided: "Not Provided",
+            doc_front: "Front Image",
+            doc_back: "Back Image",
+            click_to_zoom: "Click image to enlarge & inspect",
+            gen_1: "Generation 1",
+            gen_2: "Generation 2",
+            gen_3: "Generation 3",
+            gen_4: "Generation 4",
+            gen_5: "Generation 5",
+            gen_total: "Total Members",
+            gen_active: "Active (>= $50)",
+            gen_inactive: "Inactive",
+            gen_capital: "Level Capital",
+            gen_direct_bonus: "Direct Bonus",
+            gen_daily_comm: "Daily Commission",
+            col_contact: "Email / Phone",
+            col_reg_time: "Registration Time",
+            col_invest_time: "Investment Time",
+            col_active_invest: "Active Investment",
+            no_gen_members: "No members found in this generation."
         },
         fa: {
             menu_main: "ناوبری اصلی",
@@ -258,7 +307,56 @@
             deposits_title: "واریزکنندگان واقعی شبکه (TRC20 / BEP20)",
             deposits_subtitle: "مشخصات، آدرس‌های دیپازیت، اعلان واریز جدید و تایید جمع‌آوری کاربران واریزکننده واقعی",
             btn_deposit_done: "انجام شد",
-            msg_new_deposit: "یک واریز واقعی جدید در شبکه ثبت شد!"
+            msg_new_deposit: "یک واریز واقعی جدید در شبکه ثبت شد!",
+            users_stat_total: "تعداد کل کاربران",
+            users_stat_total_sub: "مجموع تمام کاربران ثبت‌شده",
+            users_stat_active: "کاربران فعال",
+            users_stat_active_sub: "کاربران سرمایه‌گذاری‌کرده",
+            users_stat_inactive: "کاربران غیرفعال",
+            users_stat_inactive_sub: "بدون سرمایه‌گذاری تاکنون",
+            sub_user_directory: "فهرست کاربران و تیم‌ها",
+            sub_user_kyc: "اطلاعات احراز هویت",
+            col_leader_team: "لیدر و اعضای تیم",
+            leader_label: "لیدر:",
+            no_leader_root: "بدون لیدر (ریشه سیستم)",
+            btn_view_team: "مشاهده اعضای تیم",
+            btn_view_kyc: "احراز هویت",
+            btn_view_kyc_details: "مشاهده اطلاعات و اسناد",
+            search_kyc_ph: "جستجو با UID، نام کاربری، نام کامل یا شماره مدرک...",
+            kyc_filter_all: "همه مدارک ارسالی",
+            kyc_filter_verified: "تاییدشده (Verified)",
+            kyc_filter_pending: "در حال بررسی (Pending)",
+            kyc_filter_rejected: "ردشده (Rejected)",
+            col_kyc_fullname: "نام و نام خانوادگی",
+            col_kyc_birthdate: "تاریخ تولد",
+            col_kyc_doc: "نوع و شماره مدرک",
+            col_kyc_docs_status: "اسناد ارائه‌شده",
+            modal_team_title: "اعضای تیم (نسل اول تا نسل پنجم)",
+            modal_kyc_detail_title: "جزئیات احراز هویت کاربر (KYC)",
+            close_btn: "بستن",
+            doc_national_id: "تصویر تذکره",
+            doc_passport: "تصویر پاسپورت",
+            doc_driving_license: "تصویر لایسنس رانندگی (در صورت ارائه)",
+            doc_not_provided: "ارائه نشده",
+            doc_front: "تصویر روی مدرک",
+            doc_back: "تصویر پشت مدرک",
+            click_to_zoom: "برای مشاهده در اندازه بزرگ‌تر روی تصویر کلیک کنید",
+            gen_1: "نسل اول",
+            gen_2: "نسل دوم",
+            gen_3: "نسل سوم",
+            gen_4: "نسل چهارم",
+            gen_5: "نسل پنجم",
+            gen_total: "کل اعضای این نسل",
+            gen_active: "اعضای فعال (۵۰$+)",
+            gen_inactive: "اعضای غیرفعال",
+            gen_capital: "مجموع سرمایه نسل",
+            gen_direct_bonus: "پاداش معرفی",
+            gen_daily_comm: "کمیسیون روزانه",
+            col_contact: "ایمیل یا شماره",
+            col_reg_time: "زمان ثبت‌نام",
+            col_invest_time: "زمان سرمایه‌گذاری",
+            col_active_invest: "سرمایه‌گذاری فعال",
+            no_gen_members: "هیچ عضوی در این نسل یافت نشد."
         }
     };
 
@@ -267,6 +365,12 @@
     let lastPendingTicketsCount = null;
     let lastPendingDepositsCount = null;
     let adminCountersPollTimer = null;
+    let currentInvestorFilter = "all";
+    let activeUserTeamData = null;
+    let activeUserTeamGen = "L1";
+    let activeUserTeamMemberFilter = "ALL";
+    let currentKycDetailData = null;
+    let kycZoomScale = 1;
 
     function normalizeAmountInput(val) {
         if (!val) return "";
@@ -666,18 +770,36 @@
         }
     }
 
+    function updateUsersSummaryCards(summary) {
+        if (summary) {
+            const elTot = document.getElementById("usersStatTotal");
+            const elAct = document.getElementById("usersStatActive");
+            const elInact = document.getElementById("usersStatInactive");
+            if (elTot) elTot.textContent = summary.total_users || 0;
+            if (elAct) elAct.textContent = summary.active_investors || 0;
+            if (elInact) elInact.textContent = summary.inactive_users || 0;
+        }
+        document.querySelectorAll(".user-stat-filter-card").forEach(card => {
+            card.classList.toggle("active-stat-filter", card.getAttribute("data-investor-filter") === currentInvestorFilter);
+        });
+    }
+
     async function loadUsers() {
         const tbody = document.getElementById("usersTableBody");
         const query = document.getElementById("userSearchInput") ? document.getElementById("userSearchInput").value.trim() : "";
         const role = document.getElementById("filterUserRole") ? document.getElementById("filterUserRole").value : "";
         const kyc = document.getElementById("filterUserKyc") ? document.getElementById("filterUserKyc").value : "";
 
-        tbody.innerHTML = `<tr><td colspan="9" class="text-center py-4 text-muted">${t('loading_data')}</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="10" class="text-center py-4 text-muted">${t('loading_data')}</td></tr>`;
 
         try {
-            const url = resolveApiUrl(`/api/admin/users?q=${encodeURIComponent(query)}&role=${encodeURIComponent(role)}&kyc=${encodeURIComponent(kyc)}`);
+            const url = resolveApiUrl(`/api/admin/users?q=${encodeURIComponent(query)}&role=${encodeURIComponent(role)}&kyc=${encodeURIComponent(kyc)}&investor_filter=${encodeURIComponent(currentInvestorFilter)}`);
             const res = await fetch(url, { credentials: "include" });
             const data = await res.json();
+
+            if (data.success && data.summary) {
+                updateUsersSummaryCards(data.summary);
+            }
 
             if (data.success && data.users && data.users.length > 0) {
                 tbody.innerHTML = data.users.map(u => {
@@ -696,6 +818,16 @@
                         ? `<div class="address-chip" title="${escapeHtml(u.bep20_address)}"><span>BEP20: ${escapeHtml(u.bep20_address)}</span><button class="copy-icon-btn" onclick="window.AdminApp.copyText('${escapeHtml(u.bep20_address)}')"><svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg></button></div>`
                         : '';
 
+                    const leaderHtml = u.leader_id
+                        ? `<div class="leader-meta-line"><span class="text-muted">${t('leader_label')}</span> <strong>${escapeHtml(u.leader_username || '')}</strong> <small class="text-gold">(${escapeHtml(u.leader_uid || '')})</small></div>`
+                        : `<div class="leader-meta-line text-muted">${t('no_leader_root')}</div>`;
+                    const teamCountVal = parseInt(u.team_count || 0, 10);
+                    const btnTeamHtml = `<button type="button" class="adm-btn btn-view-team btn-sm" onclick="window.AdminApp.openUserTeamModal(${u.id})">${t('btn_view_team')} (${teamCountVal})</button>`;
+
+                    const btnKycHtml = (u.has_kyc_record || u.kyc_status === 'verified')
+                        ? `<button type="button" class="adm-btn btn-view-kyc btn-sm" onclick="window.AdminApp.openKycDetailModal(${u.id})">${t('btn_view_kyc')}</button>`
+                        : '';
+
                     const btnBalText = currentLang === 'fa' ? '± موجودی' : '± Balance';
                     const btnRoleText = u.role === 'admin'
                         ? (currentLang === 'fa' ? 'تنزل نقش' : 'Demote')
@@ -711,6 +843,12 @@
                             <div class="user-identity-cell">
                                 <span class="user-identity-name">${escapeHtml(u.username)}</span>
                                 <span class="user-identity-sub">${escapeHtml(contactVal)}</span>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="leader-team-cell">
+                                ${leaderHtml}
+                                ${btnTeamHtml}
                             </div>
                         </td>
                         <td>
@@ -736,6 +874,7 @@
                         <td>${formatDate(u.created_at)}</td>
                         <td>
                             <div class="user-actions-group">
+                                ${btnKycHtml}
                                 <button class="adm-btn btn-user-balance btn-sm" onclick="window.AdminApp.openBalanceModal(${u.id}, '${escapeHtml(u.username)}', '${u.uid}')">${btnBalText}</button>
                                 <button class="adm-btn btn-user-role btn-sm" onclick="window.AdminApp.toggleUserRole(${u.id}, '${u.role}')">${btnRoleText}</button>
                                 <button class="adm-btn btn-danger btn-sm" onclick="window.AdminApp.toggleUserStatus(${u.id}, '${u.status}')">${btnBanText}</button>
@@ -745,11 +884,125 @@
                 `;
                 }).join("");
             } else {
+                tbody.innerHTML = `<tr><td colspan="10" class="text-center py-4 text-muted">${t('no_records')}</td></tr>`;
+            }
+        } catch (err) {
+            tbody.innerHTML = `<tr><td colspan="10" class="text-center py-4 text-danger">Error loading users.</td></tr>`;
+        }
+    }
+
+    function formatDocTypeLabel(docType) {
+        const dt = String(docType || '').toLowerCase();
+        if (dt === 'national_id') return t('doc_national_id');
+        if (dt === 'passport') return t('doc_passport');
+        if (dt === 'driving_license') return t('doc_driving_license');
+        return '---';
+    }
+
+    async function loadKycRecords() {
+        const tbody = document.getElementById("kycRecordsTableBody");
+        if (!tbody) return;
+        const query = document.getElementById("kycSearchInput") ? document.getElementById("kycSearchInput").value.trim() : "";
+        const statusVal = document.getElementById("filterKycListStatus") ? document.getElementById("filterKycListStatus").value : "all";
+
+        tbody.innerHTML = `<tr><td colspan="9" class="text-center py-4 text-muted">${t('loading_data')}</td></tr>`;
+
+        try {
+            const url = resolveApiUrl(`/api/admin/users/kyc?q=${encodeURIComponent(query)}&status=${encodeURIComponent(statusVal)}`);
+            const res = await fetch(url, { credentials: "include" });
+            const data = await res.json();
+
+            if (data.success && data.records && data.records.length > 0) {
+                tbody.innerHTML = data.records.map(r => {
+                    const docLabel = formatDocTypeLabel(r.doc_type);
+                    const docsBadges = [];
+                    if (r.doc_type === 'national_id' && (r.has_front_image || r.has_back_image)) docsBadges.push(`<span class="badge-status badge-info">${t('doc_national_id')}</span>`);
+                    if (r.doc_type === 'passport' && (r.has_front_image || r.has_back_image)) docsBadges.push(`<span class="badge-status badge-info">${t('doc_passport')}</span>`);
+                    if (r.doc_type === 'driving_license' && (r.has_front_image || r.has_back_image)) docsBadges.push(`<span class="badge-status badge-info">${t('doc_driving_license')}</span>`);
+                    const docsSummaryHtml = docsBadges.length ? docsBadges.join(" ") : `<span class="text-muted">${t('doc_not_provided')}</span>`;
+
+                    return `
+                        <tr>
+                            <td><span class="user-uid-pill">${escapeHtml(r.uid)}</span></td>
+                            <td>
+                                <div class="user-identity-cell">
+                                    <span class="user-identity-name">${escapeHtml(r.username)}</span>
+                                    <span class="user-identity-sub">${escapeHtml(r.contact || '---')}</span>
+                                </div>
+                            </td>
+                            <td class="font-bold">${escapeHtml(r.full_name || '---')}</td>
+                            <td>${escapeHtml(r.birth_date || '---')}</td>
+                            <td>
+                                <div class="user-identity-cell">
+                                    <span class="font-bold text-gold">${escapeHtml(docLabel)}</span>
+                                    <span class="user-identity-sub">${escapeHtml(r.doc_number || '---')}</span>
+                                </div>
+                            </td>
+                            <td>${docsSummaryHtml}</td>
+                            <td>${renderKycBadge(r.kyc_status)}</td>
+                            <td>${escapeHtml(r.submitted_at || '---')}</td>
+                            <td>
+                                <button type="button" class="adm-btn btn-primary btn-sm" onclick="window.AdminApp.openKycDetailModal(${r.user_id})">${t('btn_view_kyc_details')}</button>
+                            </td>
+                        </tr>
+                    `;
+                }).join("");
+            } else {
                 tbody.innerHTML = `<tr><td colspan="9" class="text-center py-4 text-muted">${t('no_records')}</td></tr>`;
             }
         } catch (err) {
-            tbody.innerHTML = `<tr><td colspan="9" class="text-center py-4 text-danger">Error loading users.</td></tr>`;
+            tbody.innerHTML = `<tr><td colspan="9" class="text-center py-4 text-danger">Error loading KYC records.</td></tr>`;
         }
+    }
+
+    function renderAdminUserTeamGeneration(genKey) {
+        if (!activeUserTeamData || !activeUserTeamData.generations) return;
+        activeUserTeamGen = genKey;
+
+        document.querySelectorAll("#adminTeamGenTabs .team-gen-tab-btn").forEach(btn => {
+            btn.classList.toggle("active", btn.getAttribute("data-gen") === genKey);
+        });
+
+        document.querySelectorAll("#adminTeamGenSummary .team-gen-stat-box.clickable").forEach(box => {
+            box.classList.toggle("active", box.getAttribute("data-member-filter") === activeUserTeamMemberFilter);
+        });
+
+        const g = activeUserTeamData.generations[genKey] || {
+            members: 0, activeMembers: 0, inactiveMembers: 0,
+            totalCapital: 0, directBonus: 0, dailyComm: 0, membersList: []
+        };
+
+        document.getElementById("admGenTotalCount").textContent = g.members || 0;
+        document.getElementById("admGenActiveCount").textContent = g.activeMembers || 0;
+        document.getElementById("admGenInactiveCount").textContent = g.inactiveMembers || 0;
+        document.getElementById("admGenCapital").textContent = `$${parseFloat(g.totalCapital || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+        document.getElementById("admGenDirectBonus").textContent = `$${parseFloat(g.directBonus || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+        document.getElementById("admGenDailyComm").textContent = `$${parseFloat(g.dailyComm || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+        const tbody = document.getElementById("adminTeamMembersBody");
+        const list = (g.membersList || []).filter(m => {
+            if (activeUserTeamMemberFilter === "ACTIVE") return Boolean(m.isActive);
+            if (activeUserTeamMemberFilter === "INACTIVE") return !m.isActive;
+            return true;
+        });
+
+        if (list.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="5" class="text-center py-4 text-muted">${t('no_gen_members')}</td></tr>`;
+            return;
+        }
+
+        tbody.innerHTML = list.map(m => `
+            <tr>
+                <td>
+                    <strong>${escapeHtml(m.username || 'Member')}</strong>
+                    <small class="text-muted"> (UID: ${escapeHtml(m.uid || '')})</small>
+                </td>
+                <td>${escapeHtml(m.contact || '-')}</td>
+                <td>${escapeHtml(m.registeredAt || '---')}</td>
+                <td>${escapeHtml(m.investedAt || '---')}</td>
+                <td class="font-bold ${m.isActive ? 'text-success' : 'text-muted'}">$${parseFloat(m.activeCapital || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} USDT</td>
+            </tr>
+        `).join("");
     }
 
     async function loadRealDeposits() {
@@ -1082,6 +1335,79 @@
         if (roleFilter) roleFilter.addEventListener("change", loadUsers);
         const kycFilter = document.getElementById("filterUserKyc");
         if (kycFilter) kycFilter.addEventListener("change", loadUsers);
+
+        document.querySelectorAll(".user-stat-filter-card").forEach(card => {
+            const onSelectStat = function () {
+                currentInvestorFilter = card.getAttribute("data-investor-filter") || "all";
+                document.querySelectorAll(".users-sub-nav .sub-nav-btn").forEach(b => {
+                    b.classList.toggle("active", b.getAttribute("data-user-sub") === "directory");
+                });
+                document.querySelectorAll(".user-sub-view-pane").forEach(p => {
+                    p.classList.toggle("active", p.id === "subview-user-directory");
+                });
+                loadUsers();
+            };
+            card.addEventListener("click", onSelectStat);
+            card.addEventListener("keydown", function (e) {
+                if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    onSelectStat();
+                }
+            });
+        });
+
+        document.querySelectorAll(".users-sub-nav .sub-nav-btn").forEach(btn => {
+            btn.addEventListener("click", function () {
+                const sub = this.getAttribute("data-user-sub");
+                document.querySelectorAll(".users-sub-nav .sub-nav-btn").forEach(b => b.classList.remove("active"));
+                this.classList.add("active");
+                document.querySelectorAll(".user-sub-view-pane").forEach(p => p.classList.remove("active"));
+                const targetPane = document.getElementById(`subview-user-${sub}`);
+                if (targetPane) targetPane.classList.add("active");
+                if (sub === "directory") loadUsers();
+                if (sub === "kyc") loadKycRecords();
+            });
+        });
+
+        const kycSearchInput = document.getElementById("kycSearchInput");
+        if (kycSearchInput) kycSearchInput.addEventListener("input", debounce(loadKycRecords, 400));
+        const kycListStatusFilter = document.getElementById("filterKycListStatus");
+        if (kycListStatusFilter) kycListStatusFilter.addEventListener("change", loadKycRecords);
+        const btnRefreshKycList = document.getElementById("btnRefreshKycList");
+        if (btnRefreshKycList) btnRefreshKycList.addEventListener("click", loadKycRecords);
+
+        document.querySelectorAll("#adminTeamGenTabs .team-gen-tab-btn").forEach(btn => {
+            btn.addEventListener("click", function () {
+                activeUserTeamMemberFilter = "ALL";
+                renderAdminUserTeamGeneration(this.getAttribute("data-gen"));
+            });
+        });
+
+        document.querySelectorAll("#adminTeamGenSummary .team-gen-stat-box.clickable").forEach(box => {
+            const onFilterBox = function () {
+                activeUserTeamMemberFilter = box.getAttribute("data-member-filter") || "ALL";
+                renderAdminUserTeamGeneration(activeUserTeamGen);
+            };
+            box.addEventListener("click", onFilterBox);
+            box.addEventListener("keydown", function (e) {
+                if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    onFilterBox();
+                }
+            });
+        });
+
+        const btnZoomIn = document.getElementById("btnKycZoomIn");
+        const btnZoomOut = document.getElementById("btnKycZoomOut");
+        const btnZoomReset = document.getElementById("btnKycZoomReset");
+        const zoomImg = document.getElementById("kycZoomImage");
+        const applyZoom = () => {
+            if (zoomImg) zoomImg.style.transform = `scale(${kycZoomScale})`;
+            if (btnZoomReset) btnZoomReset.textContent = `${Math.round(kycZoomScale * 100)}%`;
+        };
+        if (btnZoomIn) btnZoomIn.addEventListener("click", () => { kycZoomScale = Math.min(3, kycZoomScale + 0.25); applyZoom(); });
+        if (btnZoomOut) btnZoomOut.addEventListener("click", () => { kycZoomScale = Math.max(0.5, kycZoomScale - 0.25); applyZoom(); });
+        if (btnZoomReset) btnZoomReset.addEventListener("click", () => { kycZoomScale = 1; applyZoom(); });
 
         const ticketFilter = document.getElementById("filterTicketStatus");
         if (ticketFilter) ticketFilter.addEventListener("change", loadTickets);
@@ -1476,6 +1802,138 @@
 
         openTicketConversation: function (ticketId) {
             openTicketConversation(ticketId);
+        },
+
+        openUserTeamModal: async function (userId) {
+            const briefEl = document.getElementById("teamModalUserBrief");
+            const tbody = document.getElementById("adminTeamMembersBody");
+            if (briefEl) briefEl.textContent = t('loading_data');
+            if (tbody) tbody.innerHTML = `<tr><td colspan="5" class="text-center py-4 text-muted">${t('loading_data')}</td></tr>`;
+            openModal("modalUserTeam");
+
+            try {
+                const res = await fetch(resolveApiUrl(`/api/admin/users/${userId}/team`), { credentials: "include" });
+                const data = await res.json();
+                if (!data.success) {
+                    showToast(data.message || "Failed to load team", "error");
+                    return;
+                }
+                activeUserTeamData = data;
+                activeUserTeamGen = "L1";
+                activeUserTeamMemberFilter = "ALL";
+
+                for (let i = 1; i <= 5; i++) {
+                    const cntEl = document.getElementById(`admGenCountL${i}`);
+                    if (cntEl) cntEl.textContent = (data.generations && data.generations[`L${i}`]) ? data.generations[`L${i}`].members : 0;
+                }
+
+                const u = data.user || {};
+                const ld = data.leader;
+                const leaderInfo = ld
+                    ? `${escapeHtml(ld.username)} (UID: ${escapeHtml(ld.uid)} | ${escapeHtml(ld.referral_code)})`
+                    : t('no_leader_root');
+
+                if (briefEl) {
+                    briefEl.innerHTML = `
+                        <div><strong>${escapeHtml(u.username || '')}</strong> <span class="user-uid-pill">UID: ${escapeHtml(u.uid || '')}</span> <span class="key-mini-chip">${escapeHtml(u.referral_code || '')}</span></div>
+                        <div style="margin-top:6px; font-size:12.5px; color:var(--text-secondary);">${t('leader_label')} <span style="color:var(--primary);">${leaderInfo}</span></div>
+                    `;
+                }
+
+                renderAdminUserTeamGeneration("L1");
+            } catch (err) {
+                showToast("Error loading user team", "error");
+            }
+        },
+
+        openKycDetailModal: async function (userId) {
+            const bodyEl = document.getElementById("kycDetailBody");
+            if (bodyEl) bodyEl.innerHTML = `<div class="text-center py-4 text-muted">${t('loading_data')}</div>`;
+            openModal("modalKycDetail");
+
+            try {
+                const res = await fetch(resolveApiUrl(`/api/admin/users/${userId}/kyc`), { credentials: "include" });
+                const data = await res.json();
+                if (!data.success || !data.kyc) {
+                    if (bodyEl) bodyEl.innerHTML = `<div class="text-center py-4 text-danger">${escapeHtml(data.message || 'KYC not found')}</div>`;
+                    return;
+                }
+                const k = data.kyc;
+                currentKycDetailData = k;
+
+                const renderDocCard = (title, isMatchedType) => {
+                    const hasFront = isMatchedType && Boolean(k.front_image);
+                    const hasBack = isMatchedType && Boolean(k.back_image);
+                    if (!hasFront && !hasBack) {
+                        return `
+                            <div class="kyc-doc-card">
+                                <div class="kyc-doc-card-title">${escapeHtml(title)}</div>
+                                <div class="kyc-doc-empty">${t('doc_not_provided')}</div>
+                            </div>
+                        `;
+                    }
+                    const frontHtml = hasFront ? `
+                        <div class="kyc-doc-thumb-item">
+                            <span class="kyc-doc-side-lbl">${t('doc_front')}</span>
+                            <div class="kyc-doc-thumb-wrap" onclick="window.AdminApp.openKycZoomModal('front', '${escapeHtml(title)} - ${escapeHtml(t('doc_front'))}')">
+                                <img class="kyc-doc-thumb" src="${escapeHtml(k.front_image)}" alt="${escapeHtml(title)}">
+                            </div>
+                        </div>
+                    ` : '';
+                    const backHtml = hasBack ? `
+                        <div class="kyc-doc-thumb-item">
+                            <span class="kyc-doc-side-lbl">${t('doc_back')}</span>
+                            <div class="kyc-doc-thumb-wrap" onclick="window.AdminApp.openKycZoomModal('back', '${escapeHtml(title)} - ${escapeHtml(t('doc_back'))}')">
+                                <img class="kyc-doc-thumb" src="${escapeHtml(k.back_image)}" alt="${escapeHtml(title)}">
+                            </div>
+                        </div>
+                    ` : '';
+                    return `
+                        <div class="kyc-doc-card has-doc">
+                            <div class="kyc-doc-card-title">${escapeHtml(title)}</div>
+                            <div class="kyc-doc-thumbs-row">${frontHtml}${backHtml}</div>
+                            <div class="kyc-doc-zoom-hint">${t('click_to_zoom')}</div>
+                        </div>
+                    `;
+                };
+
+                bodyEl.innerHTML = `
+                    <div class="kyc-detail-grid">
+                        <div class="kyc-info-item"><span class="kyc-info-lbl">UID / Username:</span> <strong>${escapeHtml(k.uid)} — ${escapeHtml(k.username)}</strong></div>
+                        <div class="kyc-info-item"><span class="kyc-info-lbl">${t('col_contact')}:</span> <strong>${escapeHtml(k.contact)}</strong></div>
+                        <div class="kyc-info-item"><span class="kyc-info-lbl">${t('col_kyc_fullname')}:</span> <strong class="text-gold">${escapeHtml(k.full_name)}</strong></div>
+                        <div class="kyc-info-item"><span class="kyc-info-lbl">${t('col_kyc_birthdate')}:</span> <strong>${escapeHtml(k.birth_date)}</strong></div>
+                        <div class="kyc-info-item"><span class="kyc-info-lbl">${t('col_kyc_doc')}:</span> <strong>${escapeHtml(formatDocTypeLabel(k.doc_type))} (${escapeHtml(k.doc_number)})</strong></div>
+                        <div class="kyc-info-item"><span class="kyc-info-lbl">${t('col_kyc')}:</span> ${renderKycBadge(k.kyc_status)}</div>
+                        <div class="kyc-info-item"><span class="kyc-info-lbl">${t('col_date')}:</span> <span>${escapeHtml(k.submitted_at)}</span></div>
+                        <div class="kyc-info-item"><span class="kyc-info-lbl">Reviewed:</span> <span>${escapeHtml(k.reviewed_at)}</span></div>
+                    </div>
+                    <div class="kyc-doc-cards-grid">
+                        ${renderDocCard(t('doc_national_id'), k.doc_type === 'national_id')}
+                        ${renderDocCard(t('doc_passport'), k.doc_type === 'passport')}
+                        ${renderDocCard(t('doc_driving_license'), k.doc_type === 'driving_license')}
+                    </div>
+                `;
+            } catch (err) {
+                if (bodyEl) bodyEl.innerHTML = `<div class="text-center py-4 text-danger">Error loading KYC details.</div>`;
+            }
+        },
+
+        openKycZoomModal: function (side, title) {
+            if (!currentKycDetailData) return;
+            const src = side === 'back' ? currentKycDetailData.back_image : currentKycDetailData.front_image;
+            if (!src) return;
+            kycZoomScale = 1;
+            const zoomImg = document.getElementById("kycZoomImage");
+            const zoomTitle = document.getElementById("kycZoomTitle");
+            const btnReset = document.getElementById("btnKycZoomReset");
+            if (zoomImg) {
+                zoomImg.src = src;
+                zoomImg.style.transform = "scale(1)";
+            }
+            if (zoomTitle) zoomTitle.textContent = title || "Document Preview";
+            if (btnReset) btnReset.textContent = "100%";
+            openModal("modalKycImageZoom");
         },
 
         markDepositDone: async function (userId) {
