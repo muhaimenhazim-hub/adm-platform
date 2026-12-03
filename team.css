@@ -1937,3 +1937,60 @@ html, body, body.binance-dark {
     padding-top: 14px;
   }
 }
+
+
+/* === GENERATIONS HUB CARD & TAB CHEVRON === */
+.generations-hub-card {
+  padding: 20px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.generations-hub-card .section-title-wrap h3 {
+  margin-bottom: 0;
+}
+
+.generations-hub-card .binance-tabs-bar {
+  padding-bottom: 0;
+}
+
+.generations-hub-card .b-tab-btn {
+  background: rgba(24, 26, 32, 0.85);
+  border-color: rgba(240, 185, 11, 0.22);
+}
+
+.generations-hub-card .b-tab-btn:hover {
+  background: var(--bg-surface);
+  border-color: rgba(240, 185, 11, 0.6);
+}
+
+.generations-hub-card .b-tab-btn.active {
+  background: rgba(240, 185, 11, 0.12);
+  border-color: var(--brand-yellow);
+}
+
+.gen-tab-chevron {
+  margin-top: 2px;
+  color: var(--brand-yellow);
+  transition: transform 0.25s ease, color 0.2s ease;
+  flex-shrink: 0;
+}
+
+.b-tab-btn.active .gen-tab-chevron {
+  transform: rotate(180deg);
+}
+
+@media (max-width: 768px) {
+  .generations-hub-card {
+    padding: 14px 12px;
+    gap: 12px;
+  }
+  .generations-hub-card .section-title-wrap h3 {
+    font-size: 15px;
+  }
+  .gen-tab-chevron {
+    width: 14px;
+    height: 14px;
+  }
+}

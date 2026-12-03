@@ -21,7 +21,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   
-  <link rel="stylesheet" href="team.css?v=aura3">
+  <link rel="stylesheet" href="team.css?v=aura4">
 </head>
 <body class="binance-dark">
 
@@ -199,32 +199,39 @@
 
     <!-- بخش ۲: تحلیل و آمار تفکیکی ۵ نسل -->
     <section class="generations-hub-section">
-      <div class="section-title-wrap">
-        <h3 data-i18n="generations_breakdown_title">آمار تفکیکی ۵ سطح زیرمجموعه</h3>
-      </div>
+      <div class="binance-card generations-hub-card">
+        <div class="section-title-wrap">
+          <h3 data-i18n="generations_breakdown_title">آمار تفکیکی ۵ سطح زیرمجموعه</h3>
+        </div>
 
-      <!-- تب‌های L1 تا L5 (در حالت اولیه هیچ سطحی انتخاب نشده است) -->
-      <div class="binance-tabs-bar" id="genTabsNav">
-        <button class="b-tab-btn" data-gen="L1">
-          <span class="b-tab-title">L1</span>
-          <span class="b-tab-sub" data-i18n="gen_1">سطح اول</span>
-        </button>
-        <button class="b-tab-btn" data-gen="L2">
-          <span class="b-tab-title">L2</span>
-          <span class="b-tab-sub" data-i18n="gen_2">سطح دوم</span>
-        </button>
-        <button class="b-tab-btn" data-gen="L3">
-          <span class="b-tab-title">L3</span>
-          <span class="b-tab-sub" data-i18n="gen_3">سطح سوم</span>
-        </button>
-        <button class="b-tab-btn" data-gen="L4">
-          <span class="b-tab-title">L4</span>
-          <span class="b-tab-sub" data-i18n="gen_4">سطح چهارم</span>
-        </button>
-        <button class="b-tab-btn" data-gen="L5">
-          <span class="b-tab-title">L5</span>
-          <span class="b-tab-sub" data-i18n="gen_5">سطح پنجم</span>
-        </button>
+        <!-- تب‌های L1 تا L5 (در حالت اولیه هیچ سطحی انتخاب نشده است) -->
+        <div class="binance-tabs-bar" id="genTabsNav">
+          <button type="button" class="b-tab-btn" data-gen="L1">
+            <span class="b-tab-title">L1</span>
+            <span class="b-tab-sub" data-i18n="gen_1">سطح اول</span>
+            <svg class="gen-tab-chevron" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 10l5 5 5-5z"/></svg>
+          </button>
+          <button type="button" class="b-tab-btn" data-gen="L2">
+            <span class="b-tab-title">L2</span>
+            <span class="b-tab-sub" data-i18n="gen_2">سطح دوم</span>
+            <svg class="gen-tab-chevron" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 10l5 5 5-5z"/></svg>
+          </button>
+          <button type="button" class="b-tab-btn" data-gen="L3">
+            <span class="b-tab-title">L3</span>
+            <span class="b-tab-sub" data-i18n="gen_3">سطح سوم</span>
+            <svg class="gen-tab-chevron" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 10l5 5 5-5z"/></svg>
+          </button>
+          <button type="button" class="b-tab-btn" data-gen="L4">
+            <span class="b-tab-title">L4</span>
+            <span class="b-tab-sub" data-i18n="gen_4">سطح چهارم</span>
+            <svg class="gen-tab-chevron" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 10l5 5 5-5z"/></svg>
+          </button>
+          <button type="button" class="b-tab-btn" data-gen="L5">
+            <span class="b-tab-title">L5</span>
+            <span class="b-tab-sub" data-i18n="gen_5">سطح پنجم</span>
+            <svg class="gen-tab-chevron" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 10l5 5 5-5z"/></svg>
+          </button>
+        </div>
       </div>
 
       <!-- بخش بازشونده جزئیات سطح انتخابی (در حالت اولیه بسته است) -->
